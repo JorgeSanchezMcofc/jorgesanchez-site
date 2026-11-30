@@ -67,6 +67,7 @@ h2{font-size:30px;letter-spacing:-.03em;margin:4px 0 4px;font-weight:800}
 .mini .row b{font-size:14px}
 .mini .row small{color:var(--mut);display:block;font-size:12.5px}
 /* map */
+.tiles{filter:grayscale(1) brightness(1.06) contrast(.9)}
 #map{height:440px;border-radius:14px;border:1px solid var(--bdr);overflow:hidden;background:#EEF0F2}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -272,7 +273,7 @@ let map=null;
 const legend=$("#legend"); legend.innerHTML=TKEYS.map(t=>`<span><span class="dot" style="background:${TYPES[t].hex}"></span>${esc(TYPES[t].short)}</span>`).join("")+'<span><span class="dot" style="background:#fff;border:2px solid #1A1917"></span>1MC community, no ESOs mapped yet</span>';
 if(window.L){
  map=L.map("map",{scrollWheelZoom:false}).setView([36.5,-104],4);
- L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:18}).addTo(map);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:18,className:"tiles"}).addTo(map);
  const byCity={}; ESOS.forEach(e=>{(byCity[key(e)]=byCity[key(e)]||[]).push(e)});
  Object.keys(COORDS).forEach(k=>{
   const list=byCity[k]||[]; const [c,s]=k.split(",");
