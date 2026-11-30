@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1MC ESO Mapping Project</title>
+<meta name="description" content="Find the entrepreneur support organizations around your 1 Million Cups community: who they are, what they do, who to call, and where your ecosystem has gaps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--o:#F76B1C;--o-lt:#FFF1E8;--ink:#1A1917;--mut:#6B6760;--soft:#9A9590;--bdr:#E8E6E1;--bg:#FAFAF8;
+ --t-pol:#F76B1C;--t-net:#2563EB;--t-edu:#0F9D7A;--t-cap:#B45309;--t-inf:#7C3AED}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;line-height:1.5}
+a{color:inherit}
+.mono{font-family:'DM Mono',ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* top bar */
+.top{position:sticky;top:0;z-index:1000;background:rgba(250,250,248,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bdr)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.mark{width:22px;height:22px;background:var(--o);border-radius:5px}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.nav a{text-decoration:none;font-size:14px;color:var(--mut);padding:7px 12px;border-radius:8px;white-space:nowrap}
+.nav a:hover{background:#F0EEEA;color:var(--ink)}
+.nav a.cta{background:var(--ink);color:#fff}
+/* hero */
+.hero{padding-top:56px;padding-bottom:30px}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.035em;margin:10px 0 14px;font-weight:800;max-width:820px}
+.hero p.lead{font-size:18px;color:var(--mut);max-width:680px;margin:0 0 26px}
+.pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:10px;max-width:720px;box-shadow:0 6px 24px rgba(26,25,23,.05)}
+.pick label{font-size:13px;color:var(--mut);padding-left:6px}
+select,input[type=search],input[type=text],input[type=email],textarea{font:inherit;border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);min-width:0}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--o);outline-offset:1px;border-color:var(--o)}
+.pick select{flex:1;min-width:220px;border:0;background:#F6F5F2}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:var(--o);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(.95)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--bdr)}
+.btn.sm{padding:7px 11px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 0}
+.stat{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:34px;letter-spacing:-.03em;color:var(--o);line-height:1.05}
+.stat span{font-family:'DM Mono',monospace;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+/* sections */
+section.blk{scroll-margin-top:60px;padding:44px 0;border-top:1px solid var(--bdr)}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h2{font-size:30px;letter-spacing:-.03em;margin:4px 0 4px;font-weight:800}
+.sh p{margin:0;color:var(--mut);max-width:640px}
+/* community panel */
+#mine{display:none}
+.cov{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 22px}
+.cv{background:#fff;border:1px solid var(--bdr);border-radius:12px;padding:14px;position:relative}
+.cv .k{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.cv .num{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+.cv.gap{background:#FFF8F3;border-color:#F8C9A8}
+.cv .gtag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:16px}
+.panel h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+.panel .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.mini{display:flex;flex-direction:column;gap:8px}
+.mini .row{border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mini .row b{font-size:14px}
+.mini .row small{color:var(--mut);display:block;font-size:12.5px}
+/* map */
+#map{height:440px;border-radius:14px;border:1px solid var(--bdr);overflow:hidden;background:#EEF0F2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.leaflet-popup-content{font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px;line-height:1.45;margin:12px 14px}
+.leaflet-popup-content b{font-size:15px}
+/* directory */
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--bdr);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count{font-family:'DM Mono',monospace;font-size:12px;color:var(--soft);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 8px 26px rgba(26,25,23,.08);transform:translateY(-1px)}
+.card .tp{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px;color:var(--mut)}
+.card h4{margin:0;font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.card .loc{font-size:13px;color:var(--soft)}
+.card p{margin:0;font-size:14px;color:#3D3B37}
+.card .who{border-top:1px dashed var(--bdr);padding-top:9px;font-size:13.5px}
+.card .who small{color:var(--mut)}
+.card .acts{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.empty{padding:30px;text-align:center;color:var(--mut);background:#fff;border:1px dashed var(--bdr);border-radius:14px}
+/* email */
+.mail{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.tpls{display:flex;flex-direction:column;gap:8px}
+.tpl{font:inherit;text-align:left;border:1px solid var(--bdr);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer}
+.tpl b{display:block;font-size:14.5px}
+.tpl small{color:var(--mut)}
+.tpl.on{border-color:var(--o);box-shadow:0 0 0 2px var(--o-lt)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.form label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.preview{white-space:pre-wrap;background:#FBFAF8;border:1px solid var(--bdr);border-radius:12px;padding:16px;font-size:14.5px;min-height:220px}
+.subj{font-weight:600;margin-bottom:8px}
+/* submit + footer */
+.submit{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;background:var(--ink);color:#fff;border-radius:18px;padding:30px}
+.submit h2{color:#fff}
+.submit p{color:#C9C6C0;margin:0}
+.submit .form label{color:#C9C6C0}
+.submit input,.submit select,.submit textarea{background:#2A2926;border-color:#3A3935;color:#fff}
+footer{padding:30px 0 50px;color:var(--soft);font-size:13px}
+footer a{color:var(--o)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:all .2s;z-index:2000;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.cov{grid-template-columns:repeat(2,1fr)}.split,.mail,.submit{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#top"><span class="mark"></span>1MC ESO Mapping Project</a>
+ <nav class="nav"><a href="#mine">My community</a><a href="#map-sec">Map</a><a href="#dir">Directory</a><a href="#mail">Outreach emails</a><a class="cta" href="#add">Add an ESO</a></nav>
+</div></header>
+
+<main id="top">
+<div class="wrap hero">
+ <div class="eyebrow">For 1 Million Cups organizers</div>
+ <h1>Find the people who already help founders in your city.</h1>
+ <p class="lead">Entrepreneur support organizations (ESOs) are your best source of presenters, organizers and attendees. Pick your community to see who is around you, what kind of help is missing, and who to call.</p>
+ <div class="pick">
+  <label for="comm">My 1MC community</label>
+  <select id="comm"><option value="">Choose your community…</option></select>
+  <button class="btn" id="go">Show my ecosystem</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="s-esos">0</b><span>ESOs mapped</span></div>
+  <div class="stat"><b id="s-states">0</b><span>States</span></div>
+  <div class="stat"><b id="s-cities">0</b><span>Cities</span></div>
+  <div class="stat"><b id="s-contacts">0</b><span>Named contacts</span></div>
+ </div>
+</div>
+
+<section class="blk" id="mine"><div class="wrap">
+ <div class="sh"><div><div class="eyebrow">Your ecosystem</div><h2 id="mine-title">My community</h2><p id="mine-sub"></p></div>
+ <button class="btn ghost sm" id="mine-dir">See them in the directory &#8595;</button></div>
+ <div class="cov" id="cov"></div>
+ <div class="split">
+  <div class="panel"><h3>Closest ESOs to you</h3><div class="sub">Sorted by distance from your community.</div><div class="mini" id="near"></div></div>
+  <div class="panel"><h3>Fill your gaps</h3><div class="sub">The nearest organizations, anywhere in the network, for each kind of help your community is missing. Great for ideas, models and virtual partners.</div><div class="mini" id="gaps"></div></div>
+ </div>
+</div></section>
+
+<section class="blk" id="map-sec"><div class="wrap">
+ <div class="sh"><div><div class="eyebrow">Map</div><h2>Where support exists, and where it doesn't</h2><p>Each dot is a city; its size is the number of ESOs mapped there. Click a dot to see who is there.</p></div></div>
+ <div id="map"></div>
+ <div class="legend" id="legend"></div>
+</div></section>
+
+<section class="blk" id="dir"><div class="wrap">
+ <div class="sh"><div><div class="eyebrow">Directory</div><h2>Every ESO, searchable</h2><p>Search by name, city, program or contact. Filter by state or by the kind of help they give.</p></div></div>
+ <div class="filters">
+  <input type="search" id="q" placeholder="Search: SBDC, capital, McAllen, Maria…" aria-label="Search the directory">
+  <select id="f-state" aria-label="State"><option value="">All states</option></select>
+  <select id="f-city" aria-label="City"><option value="">All cities</option></select>
+  <select id="f-sort" aria-label="Sort"><option value="name">Sort: A to Z</option><option value="dist">Sort: nearest to me</option></select>
+ </div>
+ <div class="chips" id="chips"></div>
+ <div class="count" id="count"></div>
+ <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="blk" id="mail"><div class="wrap">
+ <div class="sh"><div><div class="eyebrow">Outreach emails</div><h2>Make the ask in two minutes</h2><p>Pick what you want from an ESO, fill in the blanks, and copy the email or open it in your mail app. Tip: click "Draft email" on any directory card to fill in their details.</p></div></div>
+ <div class="mail">
+  <div class="tpls" id="tpls"></div>
+  <div>
+   <div class="form">
+    <label>Their organization<input type="text" id="m-org"></label>
+    <label>Contact first name<input type="text" id="m-name"></label>
+    <label>Their email<input type="email" id="m-email"></label>
+    <label>Your 1MC community<input type="text" id="m-comm" placeholder="e.g. McAllen"></label>
+    <label>Your name<input type="text" id="m-me"></label>
+    <label>Meeting day and time<input type="text" id="m-when" value="Wednesdays at 9:00 a.m."></label>
+   </div>
+   <div class="preview"><div class="subj" id="m-subj"></div><div id="m-body"></div></div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="m-copy">Copy email</button><a class="btn ghost" id="m-open" href="#">Open in my mail app</a></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="blk" id="add"><div class="wrap">
+ <div class="submit">
+  <div><div class="eyebrow">Grow the map</div><h2>Know an ESO we're missing?</h2><p>Send it over and it gets added to the map for every organizer in the network. Include a named contact if you have one: that's what turns a list into relationships.</p></div>
+  <div>
+   <div class="form">
+    <label>Organization<input type="text" id="a-org"></label>
+    <label>City and state<input type="text" id="a-loc" placeholder="Boise, ID"></label>
+    <label>Kind of help<select id="a-type"></select></label>
+    <label>Website<input type="text" id="a-web"></label>
+    <label>Contact name and role<input type="text" id="a-who"></label>
+    <label>Contact email<input type="email" id="a-mail"></label>
+   </div>
+   <button class="btn" id="a-send">Send it</button>
+  </div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Built by <a href="https://jorgesanchez.me" target="_blank" rel="noopener">Jorge Sanchez</a> for 1 Million Cups communities. Organization details come from public sources and partners; reach out to confirm before you share a referral. Last data update: November 2026.</div></footer>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ESOS = [{"s": "TX", "c": "McAllen", "o": "McAllen Chamber of Commerce", "t": "Policy, Advocacy & Government", "d": "InnovationTX, Latina Hope, 1MC McAllen, BID Academy, SATOP", "n": "Amy De la Hoz", "r": "Economic Development Coordinator", "e": "amy@mcallenchamber.com"}, {"s": "TX", "c": "McAllen", "o": "McAllen Creative Incubator", "t": "Infrastructure & Operations", "d": "Arts and creative business incubator; coworking and virtual office options", "n": "Michelle Rodriguez", "r": "Econ Dev Coordinator", "e": "mrodriguez@mcallenchamber.com"}, {"s": "TX", "c": "McAllen", "o": "UTRGV ECC", "t": "Networks & Community", "d": "Business incubation, commercialization support, mentorship for RGV entrepreneurs", "n": "Linda Ufland", "r": "Director", "e": "linda.ufland@utrgv.edu"}, {"s": "TX", "c": "McAllen", "o": "South Texas SBDC (UTRGV)", "t": "Policy, Advocacy & Government", "d": "Free business advising, training, access to capital for Hidalgo County entrepreneurs", "n": "Maria D. Juarez-Serna", "r": "Executive Director", "e": "Maria.Juarez@utrgv.edu"}, {"s": "TX", "c": "McAllen", "o": "LiftFund (RGV)", "t": "Capital & Finance", "d": "Microlending, small business loans, Women's Business Accelerator", "n": "Marlene R. Rodriguez", "r": "Market Director", "e": "mrodriguez@liftfund.com"}, {"s": "TX", "c": "McAllen", "o": "SCORE South Texas", "t": "Networks & Community", "d": "Free one-on-one mentoring; workshops on business planning, marketing, finance", "r": "Chapter Contact", "e": "https://www.score.org/riograndevalley"}, {"s": "TX", "c": "McAllen", "o": "Accion Opportunity Fund", "t": "Capital & Finance", "d": "Leading nonprofit small business lender; bilingual English/Spanish support", "r": "General Inquiries", "e": "info@aofund.org"}, {"s": "TX", "c": "McAllen", "o": "Workforce Solutions Lower RGV", "t": "Education & Talent", "d": "Free employer services; Hidalgo, Starr, Willacy counties", "r": "Employer Services", "e": "https://www.wfsolutions.org"}, {"s": "TX", "c": "Brownsville", "o": "eBridge Center / UTRGV ECC", "t": "Networks & Community", "d": "Regional incubator: coworking, E-Lab, USPTO resource center, prototyping lab", "n": "Linda Ufland", "r": "Director", "e": "linda.ufland@utrgv.edu"}, {"s": "TX", "c": "Brownsville", "o": "BCIC", "t": "Policy, Advocacy & Government", "d": "Type B EDO; StartUp Texas Accelerator, Advancement Fund, BIG Grants", "n": "Nelson I. Amaro", "r": "Director of Marketing", "e": "namaro@brownsvillecic.com"}, {"s": "TX", "c": "El Paso", "o": "El Paso Innovation Hub", "t": "Networks & Community", "d": "City-funded incubator + coworking; tech, clean energy, binational focus", "r": "Executive Director", "e": "https://elpasoinnovationhub.org/contact"}, {"s": "TX", "c": "El Paso", "o": "El Paso SBDC (EPCC)", "t": "Policy, Advocacy & Government", "d": "Free advising for 8-county Big Bend/El Paso region", "n": "A. Velazquez", "r": "Director", "e": "avelazc2@epcc.edu"}, {"s": "TX", "c": "El Paso", "o": "The Borderplex Alliance", "t": "Policy, Advocacy & Government", "d": "Regional EDO for El Paso-Juarez-Las Cruces", "n": "Marcos Delgado", "r": "EVP Economic Development", "e": "mdelgado@borderplexalliance.org"}, {"s": "TX", "c": "Dallas", "o": "Capital Factory Dallas", "t": "Networks & Community", "d": "Most active TX investor since 2010; coworking, accelerator, VC fund", "r": "General Inquiries", "e": "howdy@capitalfactory.com"}, {"s": "TX", "c": "Dallas", "o": "DivInc", "t": "Networks & Community", "d": "12-week accelerator for diverse founders (women, BIPOC, LGBTQ+)", "r": "General Inquiries", "e": "info@divinc.org"}, {"s": "TX", "c": "Dallas", "o": "SMU Caruth Institute", "t": "Education & Talent", "d": "Incubator for SMU students/alumni; mentorship, coworking, competitions", "n": "Emily Choi", "r": "Professor of Practice", "e": "emilychoi@smu.edu"}, {"s": "TX", "c": "Fort Worth", "o": "TechFW", "t": "Networks & Community", "d": "FW nonprofit tech incubator; equity-free; 200+ companies since 1998. New ED 2025.", "n": "Caitlin McMinn", "r": "Executive Director", "e": "caitlin@techfw.org"}, {"s": "TX", "c": "Fort Worth", "o": "Cowtown Angels", "t": "Capital & Finance", "d": "Angel investor network affiliated with TechFW; early-stage funding for DFW founders", "n": "Kaison Giles", "r": "Program Manager", "e": "kaison@techfw.org"}, {"s": "TX", "c": "San Antonio", "o": "Geekdom", "t": "Infrastructure & Operations", "d": "Collaborative coworking + startup community; cybersecurity accelerator", "n": "Charles Woodin", "r": "CEO", "e": "cwoodin@geekdom.com"}, {"s": "TX", "c": "San Antonio", "o": "LaunchSA", "t": "Policy, Advocacy & Government", "d": "City-backed navigator; 1MC SA, Pitch Tab, ImpulSA", "n": "Matthew Espinoza", "r": "Director", "e": "team@launchsa.org"}, {"s": "TX", "c": "Austin", "o": "Capital Factory (HQ)", "t": "Networks & Community", "d": "Texas most active startup accelerator and co-working hub since 2010", "r": "General Inquiries", "e": "howdy@capitalfactory.com"}, {"s": "TX", "c": "Austin", "o": "Austin SBDC", "t": "Policy, Advocacy & Government", "d": "Free advising and training for Central Texas entrepreneurs", "r": "General Inquiries", "e": "info@austinsbdc.org"}, {"s": "TX", "c": "College Station", "o": "McFerrin Center (TAMU)", "t": "Education & Talent", "d": "35+ annual programs; I-Corps, competitions, mentorship; 5,000+ participants/yr", "n": "Blake Petty", "r": "Executive Director", "e": "blakepetty@tamu.edu"}, {"s": "TX", "c": "Lubbock", "o": "Texas Tech Innovation Hub", "t": "Networks & Community", "d": "44,000 sq ft incubator; $89M raised by alumni", "n": "Taysha Williams", "r": "Managing Director", "e": "taysha.williams@ttu.edu"}, {"s": "TX", "c": "Amarillo", "o": "Amarillo SBDC at WT A&M", "t": "Policy, Advocacy & Government", "d": "Free consulting and training for Panhandle-area entrepreneurs", "r": "General Inquiries", "e": "sbdc@wtamu.edu"}, {"s": "TX", "c": "Arlington", "o": "UTA Entrepreneurship Program", "t": "Education & Talent", "d": "UT Arlington entrepreneurship education, startup competitions", "r": "General Inquiries", "e": "entrepreneurship@uta.edu"}, {"s": "TX", "c": "Plano", "o": "Plano EDC", "t": "Policy, Advocacy & Government", "d": "Business recruitment, innovation ecosystem, entrepreneurship programming", "r": "General Inquiries", "e": "info@planoedcc.org"}, {"s": "TX", "c": "Frisco", "o": "Frisco EDC", "t": "Policy, Advocacy & Government", "d": "Business recruitment, expansion support, entrepreneurship programming", "r": "General Inquiries", "e": "info@friscoedc.com"}, {"s": "TX", "c": "Wichita Falls", "o": "MSU Texas Innovation Hub", "t": "Education & Talent", "d": "Midwestern State University startup support, entrepreneurship, pitch competitions", "r": "General Inquiries", "e": "innovate@msutexas.edu"}, {"s": "CA", "c": "Irvine", "o": "EvoNexus", "t": "Networks & Community", "d": "DeepTech/5G, FinTech, MedTech accelerator; no equity taken", "r": "General Inquiries", "e": "info@evonexus.org"}, {"s": "CA", "c": "Irvine", "o": "UCI ANTrepreneur Center", "t": "Education & Talent", "d": "UC Irvine student entrepreneur accelerator; skills, resources, startup support", "r": "General Inquiries", "e": "antrepreneur@uci.edu"}, {"s": "CA", "c": "Sacramento", "o": "Sacramento Entrepreneurship Academy", "t": "Networks & Community", "d": "Real-world mentoring, training and local business leader network", "r": "General Inquiries", "e": "info@sacfounder.org"}, {"s": "CA", "c": "Sacramento", "o": "Sacramento Valley SBDC", "t": "Policy, Advocacy & Government", "d": "Free consulting + workshops; Sacramento, Sutter, Yolo, Yuba counties", "r": "General Inquiries", "e": "info@sbdc.net"}, {"s": "CA", "c": "San Diego", "o": "Startup San Diego", "t": "Policy, Advocacy & Government", "d": "Nonprofit building equitable San Diego startup ecosystem", "r": "General Inquiries", "e": "info@startupsd.org"}, {"s": "CA", "c": "San Diego", "o": "CONNECT San Diego", "t": "Networks & Community", "d": "Premier innovation catalyst; Springboard accelerator for tech/life sci startups", "r": "General Inquiries", "e": "info@connect.org"}, {"s": "CA", "c": "San Bernardino", "o": "Inland Empire SBDC", "t": "Policy, Advocacy & Government", "d": "Free advising for Inland Empire entrepreneurs", "r": "General Inquiries", "e": "info@iesbdc.org"}, {"s": "CA", "c": "San Bernardino", "o": "CSUSB IECE", "t": "Education & Talent", "d": "Cal State San Bernardino startup support, competitions, mentorship", "r": "General Inquiries", "e": "iece@csusb.edu"}, {"s": "CO", "c": "Colorado Springs", "o": "Pikes Peak SBDC", "t": "Policy, Advocacy & Government", "d": "Colorado SBDC serving El Paso and Teller counties", "r": "General Inquiries", "e": "info@pikespeaksbdc.org"}, {"s": "CO", "c": "Colorado Springs", "o": "Colorado Springs Chamber & EDC", "t": "Policy, Advocacy & Government", "d": "Startup University, EPIIC Venture Attractor, Catalyst Campus", "r": "General Inquiries", "e": "info@coloradospringschamberedc.com"}, {"s": "CO", "c": "Denver", "o": "Innosphere Ventures", "t": "Networks & Community", "d": "STEM-based incubator; clean tech, life science, software", "r": "General Inquiries", "e": "info@innosphereventures.org"}, {"s": "CO", "c": "Denver", "o": "Techstars Denver/Boulder", "t": "Networks & Community", "d": "Global accelerator; $100K investment + 6% equity", "r": "General Inquiries", "e": "https://www.techstars.com/contact"}, {"s": "CO", "c": "Fort Collins", "o": "Innosphere Ventures (HQ)", "t": "Networks & Community", "d": "HQ: clean tech + life science + software incubation; Rocky Mountain region", "r": "General Inquiries", "e": "info@innosphereventures.org"}, {"s": "CO", "c": "Fort Collins", "o": "CSU Institute for Entrepreneurship", "t": "Education & Talent", "d": "Startup resources, competitions, Immersion Lab at Colorado State", "r": "General Inquiries", "e": "entrepreneurship@colostate.edu"}, {"s": "NM", "c": "Albuquerque", "o": "FatPipe ABQ", "t": "Infrastructure & Operations", "d": "Downtown ABQ incubator + coworking; 200 Broadway Blvd NE. Hosts 1MC Wednesdays.", "r": "General Inquiries", "e": "info@fatpipeabq.com"}, {"s": "NM", "c": "Albuquerque", "o": "UNM Venture Lab", "t": "Networks & Community", "d": "UNM Science & Tech Park incubator; shared office, business services, mentoring", "r": "General Inquiries", "e": "info@unmventures.com"}, {"s": "NM", "c": "Albuquerque", "o": "WESST", "t": "Networks & Community", "d": "Women entrepreneur support: training, microlending, business counseling in NM", "r": "General Inquiries", "e": "wesst@wesst.org"}, {"s": "NM", "c": "Albuquerque", "o": "New Mexico Angels", "t": "Capital & Finance", "d": "Angel investor network funding early-stage New Mexico startups", "r": "General Inquiries", "e": "https://www.nmangels.com"}, {"s": "UT", "c": "Salt Lake City", "o": "Salt Lake SBDC (SLCC)", "t": "Policy, Advocacy & Government", "d": "Free consulting + training; serving SLC metro", "r": "Director", "e": "https://utahsbdc.org/locations/salt-lake-city/"}, {"s": "UT", "c": "Salt Lake City", "o": "University of Utah Lassonde Institute", "t": "Education & Talent", "d": "Top-ranked student entrepreneurship; Lassonde Studios live-work incubator", "r": "General Inquiries", "e": "lassonde@utah.edu"}, {"s": "UT", "c": "Salt Lake City", "o": "Silicon Slopes", "t": "Policy, Advocacy & Government", "d": "Utah premier tech industry org; startup events, investor access", "r": "General Inquiries", "e": "info@siliconslopes.com"}, {"s": "UT", "c": "Orem", "o": "UVU Center for Entrepreneurship", "t": "Education & Talent", "d": "Entrepreneurship programs, pitch competitions, Startup Sandbox", "r": "General Inquiries", "e": "entrepreneurship@uvu.edu"}, {"s": "OR", "c": "Grants Pass", "o": "SBDC at Rogue Community College", "t": "Policy, Advocacy & Government", "d": "SBDC serving Josephine + Jackson counties; free advising, workshops", "r": "General Inquiries", "e": "sbdc@roguecc.edu"}, {"s": "OR", "c": "Grants Pass", "o": "SOREDI", "t": "Policy, Advocacy & Government", "d": "Regional EDO + venture catalyst for Southern Oregon", "r": "General Inquiries", "e": "info@soredi.org"}, {"s": "OR", "c": "Cottage Grove", "o": "Oregon Community Foundation", "t": "Capital & Finance", "d": "CDFi grants, loans, equity for OR entrepreneurs", "r": "General Inquiries", "e": "hello@oregoncf.org"}, {"s": "WA", "c": "Wenatchee Valley", "o": "Wenatchee Valley Chamber", "t": "Policy, Advocacy & Government", "d": "Business networking, advocacy, and small business resources", "r": "General Inquiries", "e": "info@wenatchee.org"}, {"s": "WA", "c": "Wenatchee Valley", "o": "Chelan-Douglas SBDC", "t": "Policy, Advocacy & Government", "d": "Free advising and training for Chelan + Douglas county entrepreneurs", "r": "General Inquiries", "e": "sbdc@wvc.edu"}, {"s": "MT", "c": "Billings", "o": "Montana SBDC at MSU Billings", "t": "Policy, Advocacy & Government", "d": "Free consulting and training for Yellowstone County entrepreneurs", "r": "General Inquiries", "e": "sbdc@msubillings.edu"}, {"s": "MT", "c": "Billings", "o": "Big Sky Economic Development", "t": "Policy, Advocacy & Government", "d": "EDO supporting Billings-area business attraction and entrepreneurship", "r": "General Inquiries", "e": "info@bigskyeconomicdevelopment.org"}, {"s": "MT", "c": "Billings", "o": "Big Sky Angels", "t": "Capital & Finance", "d": "Montana angel investor network; early-stage funding for Billings startups", "r": "General Inquiries", "e": "https://bigskyangels.org"}, {"s": "NJ", "c": "Bergenfield", "o": "SBDC at Bergen Community College", "t": "Policy, Advocacy & Government", "d": "Free bilingual (English/Spanish) advising for Bergen County entrepreneurs", "r": "General Inquiries", "e": "sbdc@bergen.edu"}, {"s": "NJ", "c": "Bergenfield", "o": "Accion Opportunity Fund (NJ/NY)", "t": "Capital & Finance", "d": "Bilingual small business loans and coaching for New Jersey Latino entrepreneurs", "r": "General Inquiries", "e": "info@aofund.org"}, {"s": "KS", "c": "Kansas City", "o": "Kauffman Foundation", "t": "Networks & Community", "d": "Home of 1 Million Cups; entrepreneurship research, programs, ecosystem-building", "r": "General Inquiries", "e": "info@kauffman.org"}, {"s": "KS", "c": "Kansas City", "o": "KC SourceLink", "t": "Policy, Advocacy & Government", "d": "KC entrepreneur ecosystem navigator; connects founders to 200+ support organizations", "r": "General Inquiries", "e": "info@kcsourcelink.com"}, {"s": "KS", "c": "Kansas City", "o": "Hispanic Chamber KC", "t": "Policy, Advocacy & Government", "d": "Spanish-language business networking and entrepreneur support for KC metro", "r": "General Inquiries", "e": "info@hispanicchamberkc.com"}];
+const COORDS = {"McAllen,TX": [26.2034, -98.23], "Brownsville,TX": [25.9017, -97.4975], "El Paso,TX": [31.7619, -106.485], "Dallas,TX": [32.7767, -96.797], "Fort Worth,TX": [32.7555, -97.3308], "San Antonio,TX": [29.4241, -98.4936], "College Station,TX": [30.628, -96.3344], "Lubbock,TX": [33.5779, -101.8552], "Amarillo,TX": [35.222, -101.8313], "Arlington,TX": [32.7357, -97.1081], "Austin,TX": [30.2672, -97.7431], "Greater San Marcos,TX": [29.8833, -97.9414], "Round Rock,TX": [30.5083, -97.6789], "Pearland,TX": [29.5636, -95.286], "Plano,TX": [33.0198, -96.6989], "Frisco,TX": [33.1507, -96.8236], "Brenham,TX": [30.1669, -96.3975], "NE Tarrant County,TX": [32.9029, -97.2285], "Wichita Falls,TX": [33.9137, -98.4934], "Alton,TX": [26.2789, -98.2973], "Irvine,CA": [33.6846, -117.8265], "Sacramento,CA": [38.5816, -121.4944], "San Diego,CA": [32.7157, -117.1611], "Chico,CA": [39.7285, -121.8375], "Victor Valley,CA": [34.5362, -117.2928], "San Bernardino,CA": [34.1083, -117.2898], "Colorado Springs,CO": [38.8339, -104.8214], "Denver,CO": [39.7392, -104.9903], "Greeley,CO": [40.4233, -104.7091], "Fort Collins,CO": [40.5853, -105.0844], "Albuquerque,NM": [35.0844, -106.6504], "Salt Lake City,UT": [40.7608, -111.891], "Orem,UT": [40.2969, -111.6946], "St. George,UT": [37.1041, -113.5841], "Grants Pass,OR": [42.4393, -123.3284], "Cottage Grove,OR": [43.7957, -123.0618], "Wenatchee Valley,WA": [47.4235, -120.3103], "Billings,MT": [45.7833, -108.5007], "Bergenfield,NJ": [40.9273, -73.9975], "Kansas City,KS": [39.1142, -94.6275]};
+const CLOSED = ["Lubbock,TX","Greeley,CO"];
+const SUBMIT_TO = "jsanchez@1millioncups.com";
+const TYPES = {
+ "Capital & Finance":{short:"Capital",color:"var(--t-cap)",hex:"#B45309",ask:"money and financing"},
+ "Education & Talent":{short:"Education & Talent",color:"var(--t-edu)",hex:"#0F9D7A",ask:"training, mentoring and talent"},
+ "Networks & Community":{short:"Networks",color:"var(--t-net)",hex:"#2563EB",ask:"peer networks and community"},
+ "Infrastructure & Operations":{short:"Space & Operations",color:"var(--t-inf)",hex:"#7C3AED",ask:"space, tools and operations"},
+ "Policy, Advocacy & Government":{short:"Public & Advocacy",color:"var(--t-pol)",hex:"#F76B1C",ask:"public programs and advocacy"}
+};
+const TKEYS = Object.keys(TYPES);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key = e => e.c + "," + e.s;
+let mine = "";
+let activeType = "";
+
+function km(a,b){const R=6371,t=x=>x*Math.PI/180;const[la1,lo1]=a,[la2,lo2]=b;const d=Math.sin(t(la2-la1)/2)**2+Math.cos(t(la1))*Math.cos(t(la2))*Math.sin(t(lo2-lo1)/2)**2;return 2*R*Math.asin(Math.sqrt(d));}
+const mi = k => Math.round(k*0.621371);
+function distFromMine(e){ if(!mine||!COORDS[mine]||!COORDS[key(e)]) return Infinity; return km(COORDS[mine],COORDS[key(e)]); }
+function distLabel(d){ if(!isFinite(d)) return ""; return d<8 ? "in your city" : mi(d)+" mi away"; }
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),1800);}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+/* ---------- stats ---------- */
+function countUp(el,n){const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);}
+countUp($("#s-esos"),ESOS.length);
+countUp($("#s-states"),new Set(ESOS.map(e=>e.s)).size);
+countUp($("#s-cities"),new Set(ESOS.map(key)).size);
+countUp($("#s-contacts"),ESOS.filter(e=>e.n).length);
+
+/* ---------- community picker ---------- */
+const comms = Object.keys(COORDS).filter(k=>!CLOSED.includes(k)).sort((a,b)=>{const[ca,sa]=a.split(","),[cb,sb]=b.split(",");return sa.localeCompare(sb)||ca.localeCompare(cb)});
+let lastState="";const sel=$("#comm");
+comms.forEach(k=>{const[c,s]=k.split(",");if(s!==lastState){const g=document.createElement("optgroup");g.label=s;sel.appendChild(g);lastState=s;}sel.lastChild.appendChild(new Option(c,k));});
+function setMine(k,scroll){
+ mine=k; save("eso_mine",k); sel.value=k;
+ const ex=$("#mine"); if(!k){ex.style.display="none";return;}
+ ex.style.display="block";
+ const [city,st]=k.split(",");
+ const local = ESOS.filter(e=>isFinite(distFromMine(e)) && distFromMine(e)<=80);
+ $("#mine-title").textContent = "1MC "+city;
+ $("#mine-sub").textContent = local.length ? local.length+" ESOs mapped within 50 miles of "+city+"." : "No ESOs mapped within 50 miles of "+city+" yet. Start with the nearest ones below, and add the ones you know.";
+ $("#cov").innerHTML = TKEYS.map(t=>{const n=local.filter(e=>e.t===t).length;return `<div class="cv ${n?"":"gap"}"><div class="k"><span class="dot" style="background:${TYPES[t].hex}"></span>${esc(TYPES[t].short)}</div><div class="num">${n}</div>${n?"":'<div class="gtag">Gap</div>'}</div>`}).join("");
+ const near = ESOS.map(e=>({e,d:distFromMine(e)})).sort((a,b)=>a.d-b.d).slice(0,6);
+ $("#near").innerHTML = near.map(({e,d})=>rowHTML(e,distLabel(d))).join("");
+ const missing = TKEYS.filter(t=>!local.some(e=>e.t===t));
+ $("#gaps").innerHTML = missing.length ? missing.map(t=>{const best=ESOS.filter(e=>e.t===t).map(e=>({e,d:distFromMine(e)})).sort((a,b)=>a.d-b.d)[0];return best?`<div style="font-size:12px;color:var(--mut);margin-top:4px">Missing locally: <b style="color:${TYPES[t].hex}">${esc(TYPES[t].short)}</b></div>`+rowHTML(best.e,distLabel(best.d)):"";}).join("") : '<div class="empty" style="padding:16px">No gaps: every kind of help is mapped near you. Now put a name on each one.</div>';
+ $("#f-sort").value="dist"; $("#m-comm").value=city; renderDir(); renderMail();
+ if(map) map.flyTo(COORDS[k], 8, {duration:.8});
+ if(scroll) ex.scrollIntoView({behavior:"smooth"});
+}
+function rowHTML(e,dl){const i=ESOS.indexOf(e);return `<div class="row"><div><b>${esc(e.o)}</b><small>${esc(e.c)}, ${esc(e.s)}${dl?" · "+dl:""}${e.n?" · "+esc(e.n):""}</small></div><button class="btn ghost sm" data-draft="${i}">Draft email</button></div>`}
+$("#go").onclick=()=>{ if(!sel.value){sel.focus();toast("Pick your community first");return;} setMine(sel.value,true); };
+sel.onchange=()=>{ if(sel.value) setMine(sel.value,false); };
+$("#mine-dir").onclick=()=>$("#dir").scrollIntoView({behavior:"smooth"});
+
+/* ---------- map ---------- */
+let map=null;
+const legend=$("#legend"); legend.innerHTML=TKEYS.map(t=>`<span><span class="dot" style="background:${TYPES[t].hex}"></span>${esc(TYPES[t].short)}</span>`).join("")+'<span><span class="dot" style="background:#fff;border:2px solid #1A1917"></span>1MC community, no ESOs mapped yet</span>';
+if(window.L){
+ map=L.map("map",{scrollWheelZoom:false}).setView([36.5,-104],4);
+ L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:18}).addTo(map);
+ const byCity={}; ESOS.forEach(e=>{(byCity[key(e)]=byCity[key(e)]||[]).push(e)});
+ Object.keys(COORDS).forEach(k=>{
+  const list=byCity[k]||[]; const [c,s]=k.split(",");
+  if(CLOSED.includes(k)&&!list.length) return;
+  const top=list.length?TKEYS.map(t=>[t,list.filter(e=>e.t===t).length]).sort((a,b)=>b[1]-a[1])[0][0]:null;
+  const m=L.circleMarker(COORDS[k],{radius:list.length?6+Math.sqrt(list.length)*4:6,color:list.length?"#fff":"#1A1917",weight:2,fillColor:list.length?TYPES[top].hex:"#fff",fillOpacity:.9}).addTo(map);
+  const items=list.slice(0,8).map(e=>`<div><span class="dot" style="background:${TYPES[e.t]?.hex||"#999"}"></span> ${esc(e.o)}</div>`).join("");
+  m.bindPopup(`<b>${esc(c)}, ${esc(s)}</b><br><span style="color:#6B6760">${list.length} ESO${list.length===1?"":"s"} mapped</span><div style="margin:8px 0">${items}${list.length>8?'<div style="color:#6B6760">+'+(list.length-8)+' more</div>':""}</div><a href="#dir" data-city="${esc(k)}" style="color:#F76B1C;font-weight:600">See in directory &#8594;</a>`);
+ });
+ map.on("popupopen",ev=>{const a=ev.popup.getElement().querySelector("[data-city]");if(a)a.onclick=()=>{const k=a.dataset.city;$("#f-state").value=k.split(",")[1];fillCities();$("#f-city").value=k;renderDir();};});
+} else { $("#map").innerHTML='<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">The map could not load. The directory below has everything.</div>'; }
+
+/* ---------- directory ---------- */
+const states=[...new Set(ESOS.map(e=>e.s))].sort(); states.forEach(s=>$("#f-state").appendChild(new Option(s,s)));
+function fillCities(){const s=$("#f-state").value;const c=$("#f-city");const cur=c.value;c.innerHTML='<option value="">All cities</option>';[...new Set(ESOS.filter(e=>!s||e.s===s).map(key))].sort().forEach(k=>c.appendChild(new Option(k.replace(","," , ").replace(" , ",", "),k)));if([...c.options].some(o=>o.value===cur))c.value=cur;}
+fillCities();
+$("#chips").innerHTML=['<button class="chip on" data-t="">All kinds of help</button>'].concat(TKEYS.map(t=>`<button class="chip" data-t="${esc(t)}"><span class="dot" style="background:${TYPES[t].hex}"></span>${esc(TYPES[t].short)} <span class="mono" style="opacity:.6">${ESOS.filter(e=>e.t===t).length}</span></button>`)).join("");
+$("#chips").onclick=ev=>{const b=ev.target.closest(".chip");if(!b)return;activeType=b.dataset.t;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));renderDir();};
+["#q","#f-city","#f-sort"].forEach(s=>$(s).addEventListener("input",renderDir));
+$("#f-state").addEventListener("input",()=>{fillCities();renderDir();});
+function renderDir(){
+ const q=$("#q").value.trim().toLowerCase(), st=$("#f-state").value, ct=$("#f-city").value, sort=$("#f-sort").value;
+ let list=ESOS.filter(e=>(!st||e.s===st)&&(!ct||key(e)===ct)&&(!activeType||e.t===activeType)&&(!q||[e.o,e.c,e.s,e.d,e.n,e.r,e.t].join(" ").toLowerCase().includes(q)));
+ if(sort==="dist"&&mine) list.sort((a,b)=>distFromMine(a)-distFromMine(b)); else list.sort((a,b)=>a.o.localeCompare(b.o));
+ $("#count").textContent=`${list.length} of ${ESOS.length} organizations`+(sort==="dist"&&!mine?" · pick your community above to sort by distance":"");
+ $("#grid").innerHTML=list.length?list.map(e=>{const i=ESOS.indexOf(e);const T=TYPES[e.t]||{short:e.t,hex:"#999"};const dl=distLabel(distFromMine(e));return `<article class="card">
+  <div class="tp"><span class="dot" style="background:${T.hex}"></span>${esc(T.short)}</div>
+  <h4>${esc(e.o)}</h4><div class="loc">${esc(e.c)}, ${esc(e.s)}${dl?" · "+dl:""}</div>
+  ${e.d?`<p>${esc(e.d)}</p>`:""}
+  ${e.n?`<div class="who"><b>${esc(e.n)}</b>${e.r?`<br><small>${esc(e.r)}</small>`:""}</div>`:""}
+  <div class="acts">${e.e?`<a class="btn sm" href="mailto:${esc(e.e)}">Email</a><button class="btn ghost sm" data-copy="${esc(e.e)}">Copy address</button>`:""}<button class="btn ghost sm" data-draft="${i}">Draft email</button></div>
+ </article>`}).join(""):'<div class="empty">No organizations match. Try a broader search, or add the one you know below.</div>';
+}
+document.addEventListener("click",ev=>{
+ const c=ev.target.closest("[data-copy]"); if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast("Email address copied"),()=>toast(c.dataset.copy));}
+ const d=ev.target.closest("[data-draft]"); if(d){const e=ESOS[+d.dataset.draft];$("#m-org").value=e.o;$("#m-name").value=(e.n||"").split(" ")[0];$("#m-email").value=e.e||"";renderMail();$("#mail").scrollIntoView({behavior:"smooth"});toast("Email filled in for "+e.o);}
+});
+
+/* ---------- outreach emails ---------- */
+const TPLS=[
+ {id:"present",t:"Send us presenters",s:"Ask them to refer founders who should present.",subj:o=>`Founders for 1 Million Cups ${o.comm}`,body:o=>`Hi ${o.name},\n\nI help organize 1 Million Cups ${o.comm}, a free weekly event where a local founder shares their business for 6 minutes and the room spends 20 minutes asking how we can help. We meet ${o.when}.\n\n${o.org} works with exactly the founders who get the most out of it. Would you be open to sharing the opportunity with one or two of your clients who could use a room full of fresh eyes? Presenting is free, takes no pitch deck, and many presenters leave with new customers, mentors or partners.\n\nI'm happy to send a short blurb you can forward.\n\nThanks,\n${o.me}`},
+ {id:"organizer",t:"Join our organizer team",s:"Invite a staff member to co-organize.",subj:o=>`Would someone from ${o.org} co-organize 1MC ${o.comm}?`,body:o=>`Hi ${o.name},\n\nI'm part of the volunteer team behind 1 Million Cups ${o.comm}. We're growing the team and thought of ${o.org}, since your work already puts you next to the founders we want in the room.\n\nOrganizers take on small, clear roles (greeting, booking presenters, social media) and get a front-row seat to every new business in town. It's an easy way for ${o.org} to meet founders before they need you.\n\nWould you or someone on your team like to join us one ${o.when.replace(/s at/," at")} to see how it runs?\n\nBest,\n${o.me}`},
+ {id:"cohost",t:"Co-host a session",s:"Propose a joint 1MC with their program.",subj:o=>`Co-hosting a 1 Million Cups ${o.comm} morning`,body:o=>`Hi ${o.name},\n\nI'd love to explore co-hosting a 1 Million Cups ${o.comm} morning with ${o.org}. We'd feature a founder from your program as the presenter, give you a few minutes to share what you offer, and promote it to both of our audiences.\n\nHere's a starting point you can add to or cut:\n- Date: one of our upcoming meetings (${o.when})\n- Presenter: a founder you choose\n- Spotlight: 3 minutes on ${o.org}\n- Promotion: shared posts and a joint email\n\nLet me know what you'd change.\n\nThanks,\n${o.me}`},
+ {id:"refer",t:"Become a referral partner",s:"Swap referrals both ways.",subj:o=>`Sending founders your way (and back)`,body:o=>`Hi ${o.name},\n\nEvery week at 1 Million Cups ${o.comm}, founders tell the room what they're stuck on, and many of those asks match what ${o.org} does.\n\nI'd like to make you one of our go-to referrals: when a founder needs your kind of help, we point them to you by name. In return, you could share 1MC with founders who'd benefit from presenting or simply showing up (${o.when}).\n\nIs there a best contact or intake link I should send people to?\n\nBest,\n${o.me}`}
+];
+let tpl=TPLS[0];
+$("#tpls").innerHTML=TPLS.map(t=>`<button class="tpl${t===tpl?" on":""}" data-tpl="${t.id}"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></button>`).join("");
+$("#tpls").onclick=ev=>{const b=ev.target.closest("[data-tpl]");if(!b)return;tpl=TPLS.find(t=>t.id===b.dataset.tpl);document.querySelectorAll(".tpl").forEach(x=>x.classList.toggle("on",x===b));renderMail();};
+const mf=()=>({org:$("#m-org").value||"[Organization]",name:$("#m-name").value||"[First name]",comm:$("#m-comm").value||"[City]",me:$("#m-me").value||"[Your name]",when:$("#m-when").value||"Wednesdays at 9:00 a.m.",email:$("#m-email").value});
+function renderMail(){const o=mf();const subj=tpl.subj(o),body=tpl.body(o);$("#m-subj").textContent="Subject: "+subj;$("#m-body").textContent=body;$("#m-open").href=`mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;save("eso_me",$("#m-me").value);}
+["#m-org","#m-name","#m-email","#m-comm","#m-me","#m-when"].forEach(s=>$(s).addEventListener("input",renderMail));
+$("#m-me").value=load("eso_me")||"";
+$("#m-copy").onclick=()=>{const o=mf();const txt="Subject: "+tpl.subj(o)+"\n\n"+tpl.body(o);navigator.clipboard?.writeText(txt).then(()=>toast("Email copied"),()=>toast("Copy failed, select the text instead"));};
+
+/* ---------- submit ---------- */
+TKEYS.forEach(t=>$("#a-type").appendChild(new Option(TYPES[t].short,t)));
+$("#a-send").onclick=()=>{const v=id=>$(id).value.trim();if(!v("#a-org")||!v("#a-loc")){toast("Add at least the organization and city");return;}
+ const body=`New ESO for the 1MC ESO Mapping Project\n\nOrganization: ${v("#a-org")}\nCity, state: ${v("#a-loc")}\nKind of help: ${$("#a-type").value}\nWebsite: ${v("#a-web")}\nContact: ${v("#a-who")}\nContact email: ${v("#a-mail")}\n${mine?"Submitted from: 1MC "+mine.replace(","," , ").replace(" , ",", "):""}`;
+ location.href=`mailto:${SUBMIT_TO}?subject=${encodeURIComponent("New ESO: "+v("#a-org"))}&body=${encodeURIComponent(body)}`;};
+
+/* ---------- init ---------- */
+renderDir(); renderMail();
+const saved=load("eso_mine"); if(saved&&COORDS[saved]&&!CLOSED.includes(saved)) setMine(saved,false);
+</script>
+</body>
+</html>
