@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>1MC West</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#EEEEEE;color:#4F463D;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px}
+  form{width:100%;max-width:320px;text-align:center}
+  h1{font-size:30px;margin:0 0 20px}h1 span{color:#F76B1C}
+  input[type=password]{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1.5px solid #d6d2cd;background:#fff;color:inherit;font-size:16px;text-align:center}
+  input[type=password]:focus{outline:none;border-color:#F76B1C}
+  button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;background:#F76B1C;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  label{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;font-size:14px;color:#7d746b}
+  p{font-size:13px;color:#7d746b;margin:16px 0 0}a{color:#1478c4}
+</style>
+</head>
+<body>
+<form id="f" hidden>
+  <h1>1MC <span>West</span></h1>
+  <input type="password" id="k" placeholder="Clave" autocomplete="current-password" required>
+  <button type="submit">Entrar</button>
+  <label><input type="checkbox" id="r" checked> Recordar en este dispositivo</label>
+  <p id="m"></p>
+</form>
+<script>
+// La clave nunca vive en este archivo: se escribe una vez y se guarda solo en este dispositivo.
+(function(){
+  var BASE='https://script.google.com/a/macros/1millioncups.com/s/AKfycbwFrAKKardQaTURhDG2XC_gp80l5tzNp4T0Pw8q7c6hMImBHAldnEH0f80hBE7fBJZbog/exec';
+  var KEY='1mcadmin-clave',f=document.getElementById('f'),saved=null;
+  function go(k){location.replace(BASE+'?admin='+encodeURIComponent(k))}
+  if(location.hash==='#olvidar'){try{localStorage.removeItem(KEY)}catch(e){}document.getElementById('m').textContent='Listo, este dispositivo ya no recuerda la clave.'}
+  else{try{saved=localStorage.getItem(KEY)}catch(e){}}
+  if(saved){go(saved);return}
+  f.hidden=false;document.getElementById('k').focus();
+  if(!document.getElementById('m').textContent)document.getElementById('m').innerHTML='¿Clave equivocada? Abre <a href="#olvidar" onclick="setTimeout(function(){location.reload()},0)">/1mcadmin#olvidar</a> para escribirla de nuevo.';
+  f.addEventListener('submit',function(e){e.preventDefault();var k=document.getElementById('k').value.trim();if(!k)return;
+    if(document.getElementById('r').checked){try{localStorage.setItem(KEY,k)}catch(e){}}go(k)});
+})();
+</script>
+</body>
+</html>
