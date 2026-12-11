@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1MC Presentation Builder</title>
+<meta name="description" content="A free coach for your 1 Million Cups presentation: six minutes, your story, one clear ask. In English and Spanish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;900&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm coach, warm and encouraging, never salesy (1MC brand guidelines)
+   IDEA: a coach who sits next to you: context first, the ask first, one block per screen, time kept as you type
+   COLOUR and TYPE: 1MC light gray ground, white cards, primary orange for CTAs, dark brown text, teal for good; Roboto Condensed + Roboto
+   MOTION: only in the landing; the builder stays calm */
+:root{color-scheme:light dark;--bg:light-dark(#EEEEEE,#2b2621);--card:light-dark(#ffffff,#36302a);--ink:light-dark(#4F463D,#EEEEEE);--mute:light-dark(#7d746b,#b8afa6);--line:light-dark(#e2dfdb,#4a423a);--acc:#F76B1C;--accSoft:light-dark(#fef0e8,#4a3324);--accInk:light-dark(#c4520f,#ffab7a);--blue:light-dark(#1478c4,#6cbcf8);--good:light-dark(#03898a,#3fd0d1);--goodSoft:light-dark(#e6f6f6,#1f3d3d);--warn:light-dark(#d9600f,#ffa066);--bad:light-dark(#c62f22,#ff8a7d);--badSoft:light-dark(#fdecea,#4a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Roboto Condensed",Roboto,sans-serif;line-height:1.12;text-wrap:balance;margin:0;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+.js .pop{opacity:0;transform:scale(.85);transition:opacity .9s var(--ease),transform 1.1s var(--ease);transition-delay:var(--d,0s)}
+.js .pop.in{opacity:1;transform:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes steam{0%{transform:translateY(20px);opacity:0}40%{opacity:.9}100%{transform:translateY(-60px);opacity:0}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.js .rv,.js .pop{opacity:1;transform:none}}
+.kick{font:700 15px "Roboto Condensed";color:var(--accInk);margin:0 0 10px;display:inline-flex;align-items:center;gap:8px}
+.kick::before{content:"";width:22px;height:2px;background:var(--acc)}
+.sec{padding:clamp(56px,8vw,100px) 0}
+.sec h2.t{font-size:clamp(32px,5vw,52px);font-weight:900;max-width:18ch}
+.btn{border:0;border-radius:12px;padding:12px 22px;min-height:46px;cursor:pointer;font-weight:500;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--acc);color:#fff}.btn.p:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.btn.s{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:default}
+.big{padding:15px 26px;font-size:17px}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.nav{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s,box-shadow .3s,padding .3s;padding:14px 0}
+.nav.sc{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line);padding:8px 0}
+.navin{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font:700 16px "Roboto Condensed";color:var(--ink);text-decoration:none}
+.links{display:flex;gap:26px}.links a{color:var(--ink);text-decoration:none;font-size:15px;position:relative}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.links a:hover::after{transform:scaleX(1)}
+.navr{display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:36px;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--accSoft);color:var(--accInk);font-weight:500}
+@media(max-width:860px){.links{display:none}}
+@media(max-width:520px){.navr .btn{display:none}}
+.hero{position:relative;overflow:hidden;min-height:min(78vh,680px);display:flex;align-items:center;padding:110px 0 70px}
+.orb{position:absolute;right:-22vw;top:50%;width:min(58vw,720px);aspect-ratio:1;margin-top:calc(min(58vw,720px)/-2);will-change:transform}
+.disc{position:absolute;inset:0;border-radius:50%;background:var(--acc)}
+.hring{position:absolute;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.r1{inset:-7%}.r2{inset:-15%;border-style:dashed;animation:spin 70s linear infinite}.r3{inset:9%;border:2px dashed rgba(255,255,255,.5);animation:spin 45s linear infinite reverse}
+.dt{position:absolute;left:16%;top:50%;transform:translateY(-50%);color:#fff;display:grid;gap:4px}
+.dt b{font:900 clamp(70px,10vw,140px)/.9 "Roboto Condensed";font-variant-numeric:tabular-nums}
+.dt span{font:700 clamp(16px,1.8vw,24px) "Roboto Condensed";opacity:.95}
+.steam{position:absolute;left:22%;top:16%;display:flex;gap:26px}
+.steam i{display:block;width:9px;height:60px;border-radius:9px;background:rgba(255,255,255,.75);animation:steam 2.8s ease-in-out infinite}
+.steam i:nth-child(2){animation-delay:.6s}.steam i:nth-child(3){animation-delay:1.2s}
+.hin{position:relative;width:100%}
+.hin>div{max-width:min(580px,46vw)}
+.hero h1{font-size:clamp(42px,5.6vw,78px);font-weight:900;line-height:.96;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:52ch;margin:20px 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.hero{flex-direction:column;align-items:stretch;min-height:0;padding:100px 0 0}.hin>div{max-width:none}
+.orb{position:relative;right:auto;top:auto;order:2;margin:48px 0 -34vw 22vw;width:100vw}}
+.mq{overflow:hidden;background:var(--ink);color:var(--bg);padding:16px 0;position:relative;z-index:2}
+.mqt{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mq:hover .mqt{animation-play-state:paused}
+.mqt span{font:700 clamp(17px,2vw,24px) "Roboto Condensed";white-space:nowrap;padding:0 22px;display:flex;align-items:center;gap:44px}
+.mqt span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.wed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+@media(max-width:900px){.wed{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wed{grid-template-columns:minmax(0,1fr)}}
+.wc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .4s var(--ease),box-shadow .4s}
+.wc:hover{box-shadow:0 18px 40px rgba(79,70,61,.12)}
+.wc .no{font:900 40px/1 "Roboto Condensed";color:var(--acc)}
+.wc h3{font-size:21px;margin:10px 0 6px}.wc p{margin:0;color:var(--mute);font-size:15px}
+.wc.hl{background:var(--acc);border-color:var(--acc);color:#fff}.wc.hl .no,.wc.hl p{color:#fff}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp>div{border-radius:18px;padding:22px 24px;border:1.5px solid var(--line);background:var(--card)}
+.cmp h3{font-size:22px;margin-bottom:10px}
+.cmp ul{margin:0;padding:0;list-style:none}.cmp li{padding:7px 0 7px 28px;position:relative;border-top:1px solid var(--line)}.cmp li:first-child{border-top:0}
+.cmp li::before{position:absolute;left:0;font-weight:700}
+.cmp .cb li::before{content:"✗";color:var(--bad)}.cmp .cg{border-color:var(--good)}.cmp .cg li::before{content:"✓";color:var(--good)}
+.cmp .cb h3{color:var(--mute)}.cmp .cg h3{color:var(--good)}
+.sub6{font-size:24px;margin:44px 0 0}
+.sixgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;margin-top:18px;align-items:stretch}
+@media(max-width:860px){.sixgrid{grid-template-columns:minmax(0,1fr)}}
+#bar{display:flex;gap:6px;height:100%;min-height:170px}
+#bar button{border:0;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:background .3s,border-color .3s,transform .3s var(--ease)}
+#bar button:hover{transform:translateY(-4px)}
+#bar button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+#bar button.on{border-color:var(--acc);box-shadow:inset 0 -6px 0 var(--acc)}
+#bar b{font:700 clamp(13px,1.3vw,16px)/1.15 "Roboto Condensed"}
+#bar span{font:900 clamp(18px,2vw,26px) "Roboto Condensed";font-variant-numeric:tabular-nums}
+@media(max-width:600px){#bar{flex-direction:column;min-height:0}#bar button{flex:none!important;flex-direction:row;align-items:center}}
+.segd{background:var(--ink);color:var(--bg);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.segd .tm{font:900 54px/1 "Roboto Condensed";color:var(--acc)}
+.segd h3{font-size:26px}.segd p{margin:0;opacity:.85;font-size:16px}
+.segd::after{content:"";position:absolute;right:-70px;top:-70px;width:160px;height:160px;border-radius:50%;border:14px solid var(--acc);opacity:.9}
+.segd .swap{animation:in .45s var(--ease)}
+</style>
+<nav class="nav" id="nav"><div class="wrap navin">
+ <a class="brand" href="#top">1MC Presenter Prep</a>
+ <div class="links"><a href="#wednesday" data-t="navWed">What to expect</a><a href="#builder" data-t="navBuild">Build yours</a><a href="#core" data-t="navCore">1MC Core</a><a href="#faq" data-t="navFaq">FAQ</a></div>
+ <div class="navr"><div class="lang" role="group" aria-label="Language / Idioma"><button id="lEN" aria-pressed="true">EN</button><button id="lES" aria-pressed="false">ES</button></div><a class="btn p mag" href="#builder" data-t="navCta">Start</a></div>
+</div></nav>
+
+<header class="hero" id="top">
+ <div class="orb" id="orb" aria-hidden="true"><div class="hring r2"></div><div class="hring r1"></div><div class="disc pop in"></div><div class="hring r3"></div><div class="steam"><i></i><i></i><i></i></div><div class="dt"><b id="heroClock">6:00</b><span data-t="discS">+ 20 minutes of questions</span></div></div>
+ <div class="wrap hin"><div>
+  <p class="kick rv" data-t="hKick">For 1 Million Cups presenters</p>
+  <h1 class="rv" style="--d:.1s" id="h1t"></h1>
+  <p class="lede rv" style="--d:.2s" data-t="lede"></p>
+  <div class="ctas rv" style="--d:.3s"><a class="btn p big mag" href="#builder"><span data-t="heroCta">Build my presentation</span> →</a><a class="btn s big mag" href="#wednesday" data-t="heroSec">What happens on Wednesday?</a></div>
+ </div></div>
+</header>
+
+<div class="mq" aria-hidden="true"><div class="mqt" id="mqt"></div></div>
+
+<section class="sec" id="wednesday"><div class="wrap">
+ <p class="kick rv" data-t="wKick">Before you start</p>
+ <h2 class="t rv" style="--d:.08s" data-t="wTitle">What happens on Wednesday</h2>
+ <div class="wed" id="wed"></div>
+ <div class="cmp rv" id="cmp"></div>
+ <h3 class="sub6 rv" data-t="sxTitle">Your 6 minutes, block by block</h3>
+ <div class="sixgrid rv" style="--d:.1s"><div id="bar" role="tablist" aria-label="Presentation blocks"></div><div class="segd" id="segd" aria-live="polite"></div></div>
+</div></section>
+
+<style>
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+aside{background:color-mix(in srgb,var(--bg) 55%,var(--card));padding:24px 16px;border-right:1px solid var(--line)}
+.sv{list-style:none;margin:0;padding:0}
+.sv li{display:flex;gap:12px;align-items:center;padding:7px 6px;border-radius:10px;cursor:default;color:var(--mute)}
+.sv li.done{cursor:pointer;color:var(--ink)}.sv li.done:hover{background:var(--card)}
+.sv li.on{color:var(--ink);font-weight:500}
+.dot{width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;background:var(--card)}
+.sv li.on .dot{border-color:var(--acc);color:var(--accInk);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.sv li.done .dot{background:var(--acc);border-color:var(--acc);color:#fff}
+.sv small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.saved{margin-top:20px;font-size:12px;color:var(--mute)}
+.saved button{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0;font-size:12px}
+.panel{padding:clamp(18px,3.4vw,36px);display:flex;flex-direction:column;min-height:520px}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:20px}.prog i{display:block;height:100%;background:var(--acc);transition:width .4s ease}
+.mlabel{display:none;font-size:13px;color:var(--mute);margin-bottom:8px}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{display:none}.mlabel{display:block}.panel{min-height:0}}
+.step{animation:in .35s ease}
+.step h2{font-size:28px;margin-bottom:6px}.step>p.sp{color:var(--mute);margin:0 0 18px}
+.chip{display:inline-block;font:700 13px "Roboto Condensed";background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px}
+@media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ex>div{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.ex b{display:block;font:700 12px "Roboto Condensed";letter-spacing:.02em;margin-bottom:3px}
+.exb{background:var(--badSoft)}.exb b{color:var(--bad)}.exg{background:var(--goodSoft)}.exg b{color:var(--good)}
+.quote{background:var(--accSoft);border-left:4px solid var(--acc);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 18px;font:700 19px/1.3 "Roboto Condensed";color:var(--accInk)}
+label.f{display:block;margin-bottom:16px}
+label.f>span{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
+label.f small{display:block;color:var(--mute);font-size:13px;margin-top:5px}
+.opt{font-weight:400;color:var(--mute);font-size:13px}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px;transition:border-color .2s,background .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);background:var(--card)}
+input.bad,textarea.bad{border-color:var(--bad)}
+textarea{min-height:84px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:500;font-size:15px;margin-bottom:10px;padding:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;transition:border-color .2s,background .2s}
+.opts label:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--accSoft)}
+.opts input{margin-top:3px;accent-color:var(--acc)}
+.opts small{display:block;color:var(--mute);font-size:13px}
+h3.sub{font-size:16px;color:var(--accInk);margin:22px 0 12px;display:flex;align-items:center;gap:8px}
+h3.sub::after{content:"";flex:1;height:1px;background:var(--line)}
+.pre{display:flex;align-items:stretch}.pre span{display:grid;place-items:center;padding:0 12px;border:1.5px solid var(--line);border-right:0;border-radius:10px 0 0 10px;color:var(--mute);font-size:14px;background:var(--card)}
+.pre input{border-radius:0 10px 10px 0!important}
+.cnote{background:var(--accSoft);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--accInk);margin:-6px 0 18px;animation:in .3s ease}
+.live{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:14px;background:color-mix(in srgb,var(--bg) 45%,var(--card))}
+.tmr{display:flex;align-items:center;gap:12px}
+.tmb{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}.tmb i{display:block;height:100%;border-radius:8px;transition:width .3s,background .3s}
+.tmr span{font:700 15px "Roboto Condensed";font-variant-numeric:tabular-nums;white-space:nowrap}
+.live p{margin:8px 0 0}.live .say{font-size:15px}
+.flag{display:inline-block;background:var(--badSoft);color:var(--bad);border-radius:6px;padding:1px 7px;margin:2px 2px 2px 0;font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin:6px 0 0}
+.fnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.kbd{font-size:12px;color:var(--mute)}
+@media(max-width:600px){.kbd{display:none}}
+.note{font-size:13px;color:var(--mute)}
+.linkb{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.bhead{padding-top:clamp(20px,4vw,40px);margin-bottom:22px}
+.bhead p.l{color:var(--mute);max-width:60ch;margin:10px 0 0;font-size:17px}
+</style>
+<main class="wrap" id="builder" style="padding-bottom:48px">
+<div class="bhead"><p class="kick rv" data-t="bKick">The builder</p><h2 class="t rv" style="--d:.08s;font-size:clamp(32px,5vw,52px);font-weight:900" data-t="bTitle">Let's build yours</h2><p class="l rv" style="--d:.14s" data-t="bLede"></p></div>
+<div class="app" id="app">
+ <aside><ol class="sv" id="sv"></ol><p class="saved"><span data-t="saved"></span> <button type="button" id="reset" data-t="startOver">Start over</button></p></aside>
+ <form class="panel" id="f" novalidate>
+  <div class="mlabel" id="mlabel"></div>
+  <div class="prog"><i id="prog"></i></div>
+
+  <section class="step" data-s="0">
+   <h2 data-t="s0h"></h2><p class="sp" data-t="s0p"></p>
+   <div class="g2">
+    <label class="f"><span data-t="name"></span><input type="text" id="name" required autocomplete="name"></label>
+    <label class="f"><span data-t="biz"></span><input type="text" id="biz" required autocomplete="organization"></label>
+    <label class="f"><span data-t="comm"></span><input type="text" id="comm" required data-ph="commPh"></label>
+    <label class="f"><span><span data-t="date"></span> <span class="opt" data-t="optional"></span></span><select id="date"></select></label>
+   </div>
+   <fieldset><legend data-t="stageQ"></legend><div class="opts" id="stage"></div></fieldset>
+   <fieldset><legend data-t="pitchQ"></legend><div class="opts two" id="pitched"></div></fieldset>
+   <fieldset><legend data-t="modeQ"></legend><div class="opts two" id="mode"></div></fieldset>
+  </section>
+
+  <section class="step" data-s="1" hidden>
+   <div class="blk" data-b="ask"></div>
+   <h2 data-t="s1h"></h2><p class="sp" data-t="s1p"></p>
+   <p class="quote" data-t="closeQ"></p>
+   <fieldset><legend data-t="helpQ"></legend><div class="opts" id="help"></div></fieldset>
+   <div class="cnote" id="helpNote" hidden></div>
+   <label class="f"><span data-t="askWhat"></span><input type="text" id="askWhat" required data-ph="askWhatPh"></label>
+   <label class="f"><span data-t="askWhy"></span><input type="text" id="askWhy" required data-ph="askWhyPh"></label>
+   <div class="g2">
+    <label class="f"><span data-t="askWho"></span><input type="text" id="askWho" required data-ph="askWhoPh"></label>
+    <label class="f"><span><span data-t="askWhen"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="askWhen" data-ph="askWhenPh"></label>
+   </div>
+   <div class="live" data-live="ask" aria-live="polite"></div>
+  </section>
+
+  <section class="step" data-s="2" hidden>
+   <div class="blk" data-b="problem"></div>
+   <h2 data-t="s2h"></h2><p class="sp" data-t="s2p"></p>
+   <label class="f"><span data-t="stProb"></span><textarea id="stProb" required data-ph="stProbPh"></textarea></label>
+   <label class="f full"><span><span data-t="stMoment"></span> <span class="opt" data-t="optional"></span></span><textarea id="stMoment" data-ph="stMomentPh"></textarea><small data-t="stMomentS"></small></label>
+   <div class="live" data-live="problem" aria-live="polite"></div>
+  </section>
+
+  <section class="step" data-s="3" hidden>
+   <div class="blk" data-b="what"></div>
+   <h2 data-t="s3h"></h2><p class="sp" data-t="s3p"></p>
+   <label class="f"><span data-t="stWhat"></span><textarea id="stWhat" required data-ph="stWhatPh"></textarea></label>
+   <fieldset><legend data-t="demoQ"></legend><div class="opts two" id="demo"></div></fieldset>
+   <div class="live" data-live="what" aria-live="polite"></div>
+  </section>
+
+  <section class="step" data-s="4" hidden>
+   <div class="blk" data-b="journey"></div>
+   <h2 data-t="s4h"></h2><p class="sp" data-t="s4p"></p>
+   <label class="f"><span data-t="stWhy"></span><textarea id="stWhy" required data-ph="stWhyPh"></textarea></label>
+   <label class="f full"><span data-t="stMoments"></span><textarea id="stMoments" required></textarea><small id="hMom"></small></label>
+   <label class="f full"><span><span data-t="stLesson"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="stLesson" data-ph="stLessonPh"></label>
+   <div class="live" data-live="journey" aria-live="polite"></div>
+  </section>
+
+  <section class="step" data-s="5" hidden>
+   <div class="blk" data-b="today"></div>
+   <h2 data-t="s5h"></h2><p class="sp" data-t="s5p"></p>
+   <label class="f"><span data-t="stProof"></span><textarea id="stProof" required></textarea><small id="hProof"></small></label>
+   <label class="f"><span data-t="stNext"></span><input type="text" id="stNext" required data-ph="stNextPh"></label>
+   <label class="f full"><span><span data-t="stTeam"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="stTeam" data-ph="stTeamPh"></label>
+   <div class="live" data-live="today" aria-live="polite"></div>
+  </section>
+
+  <section class="step" data-s="6" hidden>
+   <div class="blk" data-b="who"></div>
+   <h2 data-t="s6h"></h2><p class="sp" data-t="s6p"></p>
+   <label class="f"><span data-t="adP"></span><input type="text" id="adP" required data-ph="adPPh"></label>
+   <div class="g2">
+    <label class="f"><span data-t="adC"></span><input type="text" id="adC" required data-ph="adCPh"></label>
+    <label class="f"><span data-t="adJ"></span><input type="text" id="adJ" required data-ph="adJPh"></label>
+    <label class="f full"><span><span data-t="adPain"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="adPain" data-ph="adPainPh"></label>
+    <label class="f full"><span><span data-t="adGain"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="adGain" data-ph="adGainPh"></label>
+   </div>
+   <label class="f full"><span><span data-t="adU"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="adU" data-ph="adUPh"></label>
+   <label class="f"><span data-t="oneL"></span><textarea id="oneLiner" required></textarea><small><span data-t="oneLS"></span> <button type="button" class="linkb" id="oneReset" data-t="oneReset"></button></small></label>
+   <div class="live" data-live="who" aria-live="polite"></div>
+   <p class="note" data-t="credit"></p>
+  </section>
+
+  <section class="step" data-s="7" hidden>
+   <h2 data-t="s7h"></h2><p class="sp" data-t="s7p"></p>
+   <div class="g2">
+    <label class="f"><span data-t="email"></span><input type="email" id="email" autocomplete="email"></label>
+    <label class="f"><span data-t="phone"></span><input type="tel" id="phone" autocomplete="tel"></label>
+   </div>
+   <label class="f"><span data-t="web"></span><input type="text" id="web" placeholder="yourbusiness.com"></label>
+   <h3 class="sub" data-t="socials"></h3>
+   <div class="g2">
+    <label class="f"><span>Instagram</span><div class="pre"><span>@</span><input type="text" id="ig"></div></label>
+    <label class="f"><span>LinkedIn</span><input type="text" id="li" placeholder="linkedin.com/in/…"></label>
+    <label class="f"><span>Facebook</span><input type="text" id="fb"></label>
+    <label class="f"><span>TikTok</span><div class="pre"><span>@</span><input type="text" id="tt"></div></label>
+   </div>
+   <p class="note" data-t="priv"></p>
+  </section>
+
+  <p class="err" id="err" role="alert"></p>
+  <div class="fnav"><button type="button" class="btn s" id="back" data-t="back">Back</button><span class="kbd" data-t="enter"></span><button type="submit" class="btn p" id="next">Continue</button></div>
+ </form>
+</div>
+
+<style>
+#res{animation:in .4s ease}
+#res>h2{font-size:clamp(28px,4vw,38px)}
+.meta{color:var(--mute);margin:6px 0 18px}
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:820px){.scores{grid-template-columns:minmax(0,1fr)}}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sc summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.sc summary::-webkit-details-marker{display:none}
+.sc{--c:var(--good)}.ring{--p:0;width:56px;height:56px;flex:none;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring b{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 14px "Roboto Condensed";color:var(--c);font-variant-numeric:tabular-nums}
+.sc h4{font-size:15px}.sc .lv{font-size:13px;color:var(--c)}
+.sc .more{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+.sc .det{margin-top:10px;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.chk{list-style:none;padding:0;margin:0}.chk li{padding:2px 0;display:flex;gap:8px}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.6vw,26px);margin-bottom:16px}
+.rc h3{font-size:21px;margin-bottom:10px}
+.cue{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding:14px 8px;border-top:1px solid var(--line);border-radius:10px;transition:background .3s}
+.cue:first-of-type{border-top:0}
+.cue .t{font:700 22px "Roboto Condensed";color:var(--accInk);white-space:nowrap}
+.cue .t small{display:block;font:500 12px Roboto;margin-top:2px}
+.cue h4{font-size:17px;margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cue p{margin:0}
+.cue h4 .linkb{margin-left:auto;font-family:Roboto;font-weight:400}
+.cue .tip{margin-top:6px;font-size:14px;color:var(--good);padding-left:10px;border-left:2px solid #03A6A7}
+.cue.on{background:var(--accSoft)}
+.tag{font:500 11px Roboto;background:var(--accSoft);color:var(--accInk);border-radius:999px;padding:3px 8px}
+.say{margin-top:8px;font-size:17px;line-height:1.45;padding-left:12px;border-left:3px solid var(--acc)}
+.pts{margin:8px 0 0;padding:10px 12px 10px 28px;background:var(--bg);border-radius:10px;font-size:15px}.pts li{padding:2px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+ol.sl{margin:0;padding-left:22px}ol.sl li{padding:3px 0}
+.contact{font-size:14px;color:var(--mute);margin:4px 0 0}
+.call{background:var(--accSoft);border:0}
+.take{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.take{grid-template-columns:minmax(0,1fr)}}
+.tk{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px 16px;border:1.5px dashed var(--acc);border-radius:12px;background:var(--accSoft)}
+.tk p{margin:0}
+.ft{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(79,70,61,.18);padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"m a" "c a" "p p";gap:2px 14px;width:min(320px,calc(100vw - 32px));animation:in .35s ease}
+.ftm{grid-area:m;display:flex;flex-direction:column}.ftl{font-size:12px;color:var(--mute)}.ftb{font:500 14px "Roboto Condensed";color:var(--accInk);min-height:18px}
+.ft .clock{grid-area:c;font:700 34px/1.1 "Roboto Condensed";font-variant-numeric:tabular-nums}
+.ft .acts{grid-area:a;align-self:center;flex-wrap:nowrap}.ft .btn{padding:10px 16px}.ft .ic{padding:10px 14px;font-size:18px}
+.ftp{grid-area:p;height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.ftp i{display:block;height:100%;width:0;background:var(--acc);transition:width 1s linear}
+body:has(#ft:not([hidden])) main{padding-bottom:150px!important}
+</style>
+<section id="res" hidden></section>
+<div id="ft" class="ft" hidden role="region" aria-label="Practice timer">
+ <div class="ftm"><span id="ftl" class="ftl"></span><span id="ftb" class="ftb"></span></div>
+ <div class="clock" id="clock">6:00</div>
+ <div class="acts"><button class="btn p" id="go" type="button">Start</button><button class="btn s ic" id="rs" type="button" aria-label="Reset">↺</button></div>
+ <div class="ftp"><i id="ftp"></i></div>
+</div>
+</main>
+
+<style>
+.core{background:var(--card);border-block:1px solid var(--line)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+@media(max-width:820px){.pillars{grid-template-columns:minmax(0,1fr)}}
+.pl{text-align:center;display:grid;justify-items:center;gap:10px;align-content:start}
+.pc{width:min(230px,64vw);aspect-ratio:1;border-radius:50%;border:4px solid var(--acc);display:grid;place-content:center;gap:4px;padding:18px;transition:transform .5s var(--ease),background .4s}
+.pc .n{font:700 18px "Roboto Condensed";color:var(--accInk)}.pc .w{font:900 clamp(26px,3vw,34px)/1 "Roboto Condensed"}
+.pl:hover .pc,.pc.f{background:var(--acc)}.pl:hover .pc .n,.pl:hover .pc .w,.pc.f .n,.pc.f .w{color:#fff}
+.pl:hover .pc{transform:scale(1.04) rotate(-2deg)}
+.pl .not{font:700 21px "Roboto Condensed";color:var(--accInk);margin:8px 0 0}.pl p{margin:0;color:var(--mute);max-width:30ch}
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 0;font:700 clamp(19px,2.2vw,24px) "Roboto Condensed"}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accSoft);position:relative;transition:transform .4s var(--ease),background .3s}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--accInk);translate:-50% -50%}
+.faq summary i::after{rotate:90deg;transition:rotate .3s}
+.faq details[open] summary i{background:var(--acc);transform:rotate(180deg)}.faq details[open] summary i::before,.faq details[open] summary i::after{background:#fff}.faq details[open] summary i::after{rotate:0deg}
+.faq details p{margin:0 0 18px;color:var(--mute);max-width:64ch}
+.foot{position:relative;overflow:hidden;background:var(--acc);color:#fff;padding:clamp(60px,9vw,110px) 0 40px}
+.foot .hring{border-color:rgba(255,255,255,.35)}
+.fr1{width:700px;height:700px;right:-220px;top:-260px}.fr2{width:520px;height:520px;right:-130px;top:-170px;border-style:dashed!important;animation:spin 50s linear infinite}
+.foot h2{font-size:clamp(36px,6vw,76px);font-weight:900;line-height:.95;max-width:16ch}
+.foot .btn{background:#fff;color:#c4520f;margin-top:28px}
+.fbot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:60px;padding-top:20px;border-top:1px solid rgba(255,255,255,.35);font-size:14px}
+.fbot a{color:#fff}
+</style>
+<section class="sec core" id="core"><div class="wrap">
+ <p class="kick rv" data-t="pKick">This is 1MC Core</p>
+ <h2 class="t rv" style="--d:.08s" data-t="pTitle">What we stand for</h2>
+ <div class="pillars" id="pillars"></div>
+</div></section>
+
+<section class="sec" id="faq"><div class="wrap">
+ <p class="kick rv" data-t="fKick">FAQ</p>
+ <h2 class="t rv" style="--d:.08s" data-t="fTitle">Good questions</h2>
+ <div class="faq rv" style="--d:.14s" id="faqList"></div>
+</div></section>
+
+<footer class="foot"><div class="hring fr1"></div><div class="hring fr2"></div><div class="wrap" style="position:relative">
+ <h2 class="rv" data-t="ftTitle"></h2>
+ <a class="btn big mag rv" style="--d:.1s" href="#builder"><span data-t="heroCta">Build my presentation</span> →</a>
+ <div class="fbot"><span data-t="ftBy"></span><a href="https://jorgesanchez.me">jorgesanchez.me</a></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en',step=0,maxStep=0,secs=360,tick=null,done=false,oneEdited=false;
+const KEY='1mc-builder-v2',LAST=7,WPM=130;
+// To save finished presentations to a Google Sheet, paste your Apps Script web app URL here. Leave empty to keep everything in the browser.
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwWL5qkQNMjh6XKFIuiZmA6s1Hq4m5qc6-V95WSKOwNrnXJ4XjyjMk88f-2IAWa1oSmqg/exec';
+const SAVE=!!ENDPOINT;
+const T={en:{h1:"Six minutes. Your story. <em>One clear ask.</em>",lede:"A coach for your 1 Million Cups presentation. Answer a few questions and leave with a timed structure, a one-page cue sheet, a practice timer and editable slides. A presentation, not a pitch.",
+navWed:"What to expect",navBuild:"Build yours",navCore:"1MC Core",navFaq:"FAQ",navCta:"Start",discS:"+ 20 minutes of questions",hKick:"For 1 Million Cups presenters",heroCta:"Build my presentation",heroSec:"What happens on Wednesday?",
+wKick:"Before you start",wTitle:"What happens on Wednesday",sxTitle:"Your 6 minutes, block by block",
+wed:[["The room","Neighbors, other entrepreneurs and people who want to help. No judges. Nobody you need to impress."],["6 minutes","You share your story: what you do, how you got here and where you are today."],["20 minutes","Questions and honest feedback from the community."],["One question","It always ends the same way: “What can we do as a community to help you?” Your answer is the most important part."]],
+cmpB:["A pitch","Sells to investors or customers","Market size and projections","Ends with “invest in us” or “buy from us”","Polished and perfect"],cmpG:["A 1MC presentation","Shares with neighbors","A real story and real facts","Ends with a clear ask for help","Honest, including what's hard"],
+pKick:"This is 1MC Core",pTitle:"What we stand for",
+pillars:[["01","Presentations","not pitches","You share your story. No asking for funding, sales or investment."],["02","Connections","not networking","Real relationships, not transactional contacts."],["03","Radically inclusive","for the community, by the community","Every voice is welcome, at any stage, from any background."]],
+mq:["Presentations, not pitches","Connections, not networking","Radically inclusive","For the community, by the community","Tell your story","Make a clear ask","What can we do as a community to help you?"],
+bKick:"The builder",bTitle:"Let's build yours",bLede:"One block at a time. I keep time while you type and tell you if something sounds like a pitch. Nothing you write leaves this browser.",
+fKick:"FAQ",fTitle:"Good questions",ftTitle:"Ready to tell your story?",ftBy:"A free tool for the 1 Million Cups community",
+faq:[["Is this a pitch?","No. A 1MC presentation shares your story and ends with what you need. Nobody asks the room for investment or sales."],["How long does it take?","The quick route takes about 5 minutes. The full route takes about 15 and gives you more coaching. Your progress saves in this browser."],["Does anyone see my answers?","No. Everything stays in your browser. Nothing is sent or stored anywhere else, so download your cue sheet or slides before you close the page."],["Can I edit the slides?","Yes. You get a PowerPoint file you can open in PowerPoint, Keynote or Google Slides."],["What makes a good ask?","Something specific the room can do: an introduction, a pilot tester, feedback on one thing. The builder checks yours as you write."],["I don't like typing. Any tips?","On your phone, tap the microphone on your keyboard and talk instead of typing. Short notes are enough."],["Who can use it?","Any 1 Million Cups presenter, in any community, in English or Spanish."]],
+bLedeS:"One block at a time. I keep time while you type and tell you if something sounds like a pitch.",privS:"When you finish, your answers and contact info are saved and shared with the 1 Million Cups regional team that runs this tool, so they can support you and your community. They are not sold or used for marketing.",faqS:"Yes. When you finish, your answers and contact info are shared with the 1 Million Cups regional team that runs this tool, to support you and your community. Until you finish, everything stays in your browser.",resS:"Your answers are shared with the 1 Million Cups regional team that runs this tool. Download or copy what you need before you close the page.",saved:"Progress saves in this browser.",startOver:"Start over",optional:"optional",
+steps:[["Start","You and your stage"],["Your ask","What you need"],["The problem","What you saw"],["What you do","How you solve it"],["Your journey","How you got here"],["Today","Where you are"],["Your sentence","Who you are"],["Contact","How to reach you"]],
+s0h:"Let's start",s0p:"A few basics so the coaching fits you.",name:"Your name",biz:"Business name",comm:"1MC community",commPh:"e.g. 1MC Boise",date:"Which Wednesday do you present?",dateNone:"I don't have a date yet",
+stageQ:"What stage is your business in?",pitchQ:"Have you pitched to investors or in competitions before?",modeQ:"How much time do you have right now?",
+modes:[["quick","Quick route","About 5 minutes. Just the essentials."],["full","Full route","About 15 minutes. More coaching and detail."]],
+s1h:"Start with your ask",s1p:"We start at the end, because it is the reason you present. Every presentation closes with this question:",closeQ:"“What can we do as a community to help you?”",
+helpQ:"What kind of help do you need most?",askWhat:"Exactly what do you need?",askWhatPh:"e.g. 3 local coffee shops willing to test our cold brew",askWhy:"So you can…",askWhyPh:"e.g. prove demand before we buy bigger equipment",askWhen:"By when?",askWhenPh:"e.g. end of March",askWho:"Who in the room could help?",askWhoPh:"e.g. café owners or food distributors",
+s2h:"The problem",s2p:"What did you see that made you start? Short notes are fine.",stProb:"What problem did you see, and who has it?",stProbPh:"e.g. food truck owners don't know if they made money until the month ends",stMoment:"One real person or moment when you saw it",stMomentPh:"e.g. my cousin closed his truck after a year without ever seeing his numbers",stMomentS:"A face or a moment makes the room care.",
+s3h:"What you do",s3p:"Use words your neighbor would understand.",stWhat:"How do you solve it? Explain it like you would to a friend.",stWhatPh:"e.g. they snap a photo of each receipt and the app shows today's profit",demoQ:"Do you have something to show (product, demo, photos)?",
+s4h:"Your journey",s4p:"This is the heart of a 1MC presentation, and the part a pitch leaves out.",stWhy:"Why did you start this?",stWhyPh:"e.g. I'm an accountant and kept seeing the same mistake",stMoments:"Name 2 or 3 key moments so far",stLesson:"Biggest lesson so far",stLessonPh:"e.g. owners want one number, not a report",
+s5h:"Where you are today",s5p:"Real facts, including what's hard. No projections.",stProof:"Your best real proof so far",stNext:"What's next in the next 6 months?",stNextPh:"e.g. launch in two more cities",stTeam:"Who is on your team?",stTeamPh:"e.g. me and a part-time developer",
+s6h:"Your sentence",s6p:"One sentence that opens your presentation: what you do, for whom, and why it matters.",adP:"Your product or service",adPPh:"e.g. mobile bookkeeping app",adC:"Helps (who)",adCPh:"e.g. food truck owners",adJ:"Who want to",adJPh:"e.g. know if they made money today",adPain:"By reducing or avoiding",adPainPh:"e.g. end-of-month paperwork",adGain:"And increasing or enabling",adGainPh:"e.g. confidence in their pricing",adU:"Unlike",adUPh:"e.g. a shoebox of receipts",
+oneL:"Now say it your way",oneLS:"This is the sentence you'll say. Edit it until it sounds like you.",oneReset:"Use the suggested sentence",credit:"Adapted from the Ad-Lib Value Proposition template by Strategyzer.",
+s7h:"How people can reach you",s7p:"Last step. These go on your final slide, so the room knows where to find you after. Give at least one.",email:"Email",phone:"Phone",web:"Website",socials:"Social media",priv:"Nothing is sent anywhere. This stays in your browser and goes into your slides and cue sheet.",
+back:"Back",next:"Continue",finish:"Build my presentation",enter:"Press Enter ↵ to continue",req:"Fill in the highlighted fields first.",pick:"Choose an option for each question.",emailBad:"Enter a valid email.",needContact:"Add at least one way to reach you.",yes:"Yes",no:"No",stepOf:"Step",of:"of",block:"Block",
+exBad:"SOUNDS LIKE A PITCH",exGood:"SOUNDS LIKE 1MC",
+liveEmpty:"Start typing and I'll keep time for you.",liveOk:"Fits in this block.",liveWarn:"A little long for this block. What is the one thing the room must remember?",liveBad:"Too much for this block. Keep the one thing the room must remember and cut the rest.",liveFlag:"Heads up, this sounds like selling:",secOf:"of",
+pts:{prob:"Problem",moment:"Real example",what:"How it works",why:"Why I started",moments:"Key moments",lesson:"Lesson",team:"Team",proof:"Proof",next:"What's next"}},
+es:{h1:"Seis minutos. Tu historia. <em>Una petición clara.</em>",lede:"Un coach para tu presentación de 1 Million Cups. Contesta unas preguntas y llévate una estructura con tiempos, una hoja de apoyo, un cronómetro de práctica y diapositivas editables. Una presentación, no un pitch.",
+navWed:"Qué esperar",navBuild:"Arma la tuya",navCore:"1MC Core",navFaq:"Preguntas",navCta:"Empezar",discS:"+ 20 minutos de preguntas",hKick:"Para presentadores de 1 Million Cups",heroCta:"Armar mi presentación",heroSec:"¿Qué pasa el miércoles?",
+wKick:"Antes de empezar",wTitle:"Qué pasa el miércoles",sxTitle:"Tus 6 minutos, bloque por bloque",
+wed:[["El público","Vecinos, otros emprendedores y gente que quiere ayudar. No hay jueces. No tienes que impresionar a nadie."],["6 minutos","Compartes tu historia: qué haces, cómo llegaste aquí y dónde estás hoy."],["20 minutos","Preguntas y retroalimentación honesta de la comunidad."],["Una pregunta","Siempre cierra igual: “¿Qué podemos hacer como comunidad para ayudarte?” Tu respuesta es la parte más importante."]],
+cmpB:["Un pitch","Le vende a inversionistas o clientes","Tamaño de mercado y proyecciones","Cierra con “inviertan” o “cómprenme”","Pulido y perfecto"],cmpG:["Una presentación de 1MC","Comparte con vecinos","Una historia real y hechos reales","Cierra con una petición clara de ayuda","Honesta, incluso con lo difícil"],
+pKick:"Esto es 1MC Core",pTitle:"En lo que creemos",
+pillars:[["01","Presentaciones","no pitches","Compartes tu historia. Sin pedir financiamiento, ventas ni inversión."],["02","Conexiones","no networking","Relaciones reales, no contactos transaccionales."],["03","Radicalmente incluyente","por la comunidad, para la comunidad","Todas las voces son bienvenidas, en cualquier etapa y de cualquier origen."]],
+mq:["Presentaciones, no pitches","Conexiones, no networking","Radicalmente incluyente","Por la comunidad, para la comunidad","Cuenta tu historia","Haz una petición clara","¿Qué podemos hacer como comunidad para ayudarte?"],
+bKick:"Arma la tuya",bTitle:"Armemos tu presentación",bLede:"Un bloque a la vez. Yo llevo el tiempo mientras escribes y te aviso si algo suena a pitch. Nada de lo que escribas sale de este navegador.",
+fKick:"Preguntas",fTitle:"Buenas preguntas",ftTitle:"¿Listo para contar tu historia?",ftBy:"Una herramienta gratuita para la comunidad de 1 Million Cups",
+faq:[["¿Esto es un pitch?","No. Una presentación de 1MC comparte tu historia y cierra con lo que necesitas. Nadie le pide inversión ni ventas al público."],["¿Cuánto tiempo toma?","La ruta corta toma unos 5 minutos. La ruta completa toma unos 15 y te da más coaching. Tu avance se guarda en este navegador."],["¿Alguien ve mis respuestas?","No. Todo se queda en tu navegador. No se envía ni se guarda en ningún otro lugar, así que descarga tu hoja de apoyo o tus diapositivas antes de cerrar la página."],["¿Puedo editar las diapositivas?","Sí. Recibes un archivo de PowerPoint que abre en PowerPoint, Keynote o Google Slides."],["¿Qué hace buena a una petición?","Algo específico que el público pueda hacer: presentarte con alguien, probar tu producto, opinar sobre una cosa. Aquí revisamos la tuya mientras escribes."],["No me gusta escribir. ¿Algún consejo?","En tu celular, toca el micrófono del teclado y habla en vez de escribir. Con notas cortas basta."],["¿Quién lo puede usar?","Cualquier presentador de 1 Million Cups, en cualquier comunidad, en inglés o español."]],
+bLedeS:"Un bloque a la vez. Yo llevo el tiempo mientras escribes y te aviso si algo suena a pitch.",privS:"Al terminar, tus respuestas y tu contacto se guardan y se comparten con el equipo regional de 1 Million Cups que opera esta herramienta, para apoyarte a ti y a tu comunidad. No se venden ni se usan para publicidad.",faqS:"Sí. Al terminar, tus respuestas y tu contacto se comparten con el equipo regional de 1 Million Cups que opera esta herramienta, para apoyarte a ti y a tu comunidad. Mientras no termines, todo se queda en tu navegador.",resS:"Tus respuestas se comparten con el equipo regional de 1 Million Cups que opera esta herramienta. Descarga o copia lo que necesites antes de cerrar la página.",saved:"Tu avance se guarda en este navegador.",startOver:"Empezar de nuevo",optional:"opcional",
+steps:[["Inicio","Tú y tu etapa"],["Tu petición","Lo que necesitas"],["El problema","Lo que viste"],["Qué haces","Cómo lo resuelves"],["Tu camino","Cómo llegaste aquí"],["Hoy","Dónde estás"],["Tu oración","Quién eres"],["Contacto","Cómo encontrarte"]],
+s0h:"Empecemos",s0p:"Unos datos básicos para que el coaching se ajuste a ti.",name:"Tu nombre",biz:"Nombre del negocio",comm:"Comunidad 1MC",commPh:"ej. 1MC McAllen",date:"¿Qué miércoles presentas?",dateNone:"Aún no tengo fecha",
+stageQ:"¿En qué etapa está tu negocio?",pitchQ:"¿Has hecho un pitch a inversionistas o en competencias?",modeQ:"¿Cuánto tiempo tienes ahorita?",
+modes:[["quick","Ruta corta","Unos 5 minutos. Solo lo esencial."],["full","Ruta completa","Unos 15 minutos. Más coaching y detalle."]],
+s1h:"Empieza por tu petición",s1p:"Empezamos por el final, porque es la razón por la que presentas. Toda presentación cierra con esta pregunta:",closeQ:"“¿Qué podemos hacer como comunidad para ayudarte?”",
+helpQ:"¿Qué tipo de ayuda necesitas más?",askWhat:"¿Qué necesitas exactamente?",askWhatPh:"ej. 3 cafeterías locales que prueben nuestro cold brew",askWhy:"Para poder…",askWhyPh:"ej. comprobar la demanda antes de comprar equipo",askWhen:"¿Para cuándo?",askWhenPh:"ej. finales de marzo",askWho:"¿Quién del público podría ayudar?",askWhoPh:"ej. dueños de cafeterías o distribuidores",
+s2h:"El problema",s2p:"¿Qué viste que te hizo empezar? Con notas cortas basta.",stProb:"¿Qué problema viste y quién lo tiene?",stProbPh:"ej. los dueños de food trucks no saben si ganaron dinero hasta fin de mes",stMoment:"Una persona o un momento real en que lo viste",stMomentPh:"ej. mi primo cerró su food truck después de un año sin ver sus números",stMomentS:"Una cara o un momento hace que al público le importe.",
+s3h:"Qué haces",s3p:"Usa palabras que entendería tu vecino.",stWhat:"¿Cómo lo resuelves? Explícalo como se lo explicarías a un amigo.",stWhatPh:"ej. toman foto de cada recibo y la app les muestra la ganancia del día",demoQ:"¿Tienes algo que mostrar (producto, demostración, fotos)?",
+s4h:"Tu camino",s4p:"Este es el corazón de una presentación de 1MC, y la parte que un pitch deja fuera.",stWhy:"¿Por qué empezaste esto?",stWhyPh:"ej. soy contador y veía el mismo error una y otra vez",stMoments:"Menciona 2 o 3 momentos clave hasta ahora",stLesson:"Tu mayor aprendizaje hasta ahora",stLessonPh:"ej. los dueños quieren un número, no un reporte",
+s5h:"Dónde estás hoy",s5p:"Hechos reales, incluso lo difícil. Sin proyecciones.",stProof:"Tu mejor prueba real hasta ahora",stNext:"¿Qué sigue en los próximos 6 meses?",stNextPh:"ej. abrir en dos ciudades más",stTeam:"¿Quién está en tu equipo?",stTeamPh:"ej. yo y un desarrollador de medio tiempo",
+s6h:"Tu oración",s6p:"Una oración que abre tu presentación: qué haces, para quién y por qué importa.",adP:"Tu producto o servicio",adPPh:"ej. app de contabilidad móvil",adC:"Ayuda a (quién)",adCPh:"ej. dueños de food trucks",adJ:"Que quieren",adJPh:"ej. saber si ganaron dinero hoy",adPain:"Reduciendo o evitando",adPainPh:"ej. el papeleo de fin de mes",adGain:"Y aumentando o permitiendo",adGainPh:"ej. confianza en sus precios",adU:"A diferencia de",adUPh:"ej. una caja de recibos",
+oneL:"Ahora dilo a tu manera",oneLS:"Esta es la oración que vas a decir. Edítala hasta que suene a ti.",oneReset:"Usar la oración sugerida",credit:"Adaptado de la plantilla Ad-Lib Value Proposition de Strategyzer.",
+s7h:"Cómo te pueden contactar",s7p:"Último paso. Esto va en tu diapositiva final, para que el público sepa dónde encontrarte después. Pon al menos uno.",email:"Correo",phone:"Teléfono",web:"Sitio web",socials:"Redes sociales",priv:"No se envía nada a ningún lado. Esto se queda en tu navegador y va en tus diapositivas y tu hoja de apoyo.",
+back:"Atrás",next:"Continuar",finish:"Armar mi presentación",enter:"Presiona Enter ↵ para continuar",req:"Llena primero los campos marcados.",pick:"Elige una opción en cada pregunta.",emailBad:"Escribe un correo válido.",needContact:"Agrega al menos una forma de contactarte.",yes:"Sí",no:"No",stepOf:"Paso",of:"de",block:"Bloque",
+exBad:"SUENA A PITCH",exGood:"SUENA A 1MC",
+liveEmpty:"Empieza a escribir y yo llevo el tiempo.",liveOk:"Cabe en este bloque.",liveWarn:"Un poco largo para este bloque. ¿Qué es lo único que el público debe recordar?",liveBad:"Es demasiado para este bloque. Quédate con lo único que el público debe recordar y quita lo demás.",liveFlag:"Ojo, esto suena a venta:",secOf:"de",
+pts:{prob:"Problema",moment:"Ejemplo real",what:"Cómo funciona",why:"Por qué empecé",moments:"Momentos clave",lesson:"Aprendizaje",team:"Equipo",proof:"Prueba",next:"Qué sigue"}}};
+const tx=k=>T[lang][k];const L=o=>o[lang];
+const BLOCKS=[{k:'who',s:30,st:6,n:{en:"Who I am",es:"Quién soy"},g:{en:"Say your name and business, then your sentence. Skip titles and credentials.",es:"Di tu nombre y tu negocio, luego tu oración. Sin títulos ni credenciales."}},
+{k:'problem',s:45,st:2,n:{en:"The problem",es:"El problema"},g:{en:"Describe the problem you saw and who feels it. Use one real example or person.",es:"Describe el problema que viste y a quién le duele. Usa un ejemplo o una persona real."}},
+{k:'what',s:60,st:3,n:{en:"What I do",es:"Qué hago"},g:{en:"Explain how you solve it in words a neighbor would understand.",es:"Explica cómo lo resuelves con palabras que entendería tu vecino."}},
+{k:'journey',s:90,st:4,n:{en:"My journey",es:"Mi camino"},g:{en:"Why you started, two or three key moments, and what you learned along the way.",es:"Por qué empezaste, dos o tres momentos clave y lo que aprendiste en el camino."}},
+{k:'today',s:75,st:5,n:{en:"Where I am today",es:"Dónde estoy hoy"},g:{en:"Team, customers, milestones. Real facts, no projections.",es:"Equipo, clientes, logros. Hechos reales, sin proyecciones."}},
+{k:'ask',s:60,st:1,n:{en:"My ask",es:"Mi petición"},g:{en:"Say your ask word for word, then tell people how to find you after.",es:"Di tu petición tal cual y dile a la gente cómo encontrarte después."}}];
+const EX={ask:{bad:{en:"We're raising $250K. Talk to me if you want in.",es:"Estamos levantando $250 mil. Búsquenme si quieren entrar."},good:{en:"I need introductions to 3 café owners willing to test our cold brew this month.",es:"Necesito que me presenten con 3 dueños de cafeterías que prueben nuestro cold brew este mes."}},
+problem:{bad:{en:"It's a $4 billion market growing 12% a year.",es:"Es un mercado de 4 mil millones que crece 12% al año."},good:{en:"My cousin closed his food truck after a year without ever knowing if he made money.",es:"Mi primo cerró su food truck después de un año sin saber si ganaba dinero."}},
+what:{bad:{en:"Our AI-powered platform disrupts small business bookkeeping.",es:"Nuestra plataforma con IA es disruptiva para la contabilidad de pequeños negocios."},good:{en:"You snap a photo of each receipt and the app tells you today's profit.",es:"Tomas foto de cada recibo y la app te dice cuánto ganaste hoy."}},
+journey:{bad:{en:"Our team has 40 years of combined experience.",es:"Nuestro equipo suma 40 años de experiencia."},good:{en:"I'm an accountant. I kept seeing good cooks lose their business over paperwork.",es:"Soy contador. Veía a buenos cocineros perder su negocio por el papeleo."}},
+today:{bad:{en:"We project $2 million in revenue by year three.",es:"Proyectamos 2 millones en ingresos para el tercer año."},good:{en:"12 food trucks use it every week. Two told me it's confusing, and I'm fixing that.",es:"12 food trucks la usan cada semana. Dos me dijeron que confunde, y lo estoy arreglando."}},
+who:{bad:{en:"We're the Uber of bookkeeping.",es:"Somos el Uber de la contabilidad."},good:{en:"Our app helps food truck owners know if they made money today.",es:"Nuestra app ayuda a dueños de food trucks a saber si ganaron dinero hoy."}}};
+const STAGES={idea:{n:{en:"Idea / pre-revenue",es:"Idea / sin ventas"},d:{en:"Testing the idea",es:"Probando la idea"},focus:'journey',tips:{problem:{en:"The problem is your strongest asset right now. Make the room feel it.",es:"El problema es tu mejor carta ahorita. Haz que el público lo sienta."},today:{en:"Share what you've tested and learned, not numbers.",es:"Comparte lo que has probado y aprendido, no números."}},mom:{en:"e.g. the day you saw the problem, your first prototype, your first customer conversations",es:"ej. el día que viste el problema, tu primer prototipo, tus primeras pláticas con clientes"},proof:{en:"e.g. people you interviewed, a test you ran, a waitlist",es:"ej. personas que entrevistaste, una prueba que hiciste, una lista de espera"}},
+early:{n:{en:"First sales",es:"Primeras ventas"},d:{en:"Some paying customers",es:"Algunos clientes que pagan"},focus:'what',tips:{what:{en:"Show it: a demo, the product, or a real customer story.",es:"Muéstralo: una demostración, el producto o la historia de un cliente real."},today:{en:"Name your first customers or sales milestones.",es:"Menciona tus primeros clientes o logros de ventas."}},mom:{en:"e.g. your first sale, your first unhappy customer, a change you made because of it",es:"ej. tu primera venta, tu primer cliente inconforme, un cambio que hiciste por eso"},proof:{en:"e.g. first customers, sales so far, repeat buyers",es:"ej. primeros clientes, ventas hasta ahora, clientes que regresan"}},
+growing:{n:{en:"Growing",es:"Creciendo"},d:{en:"Steady sales, scaling up",es:"Ventas constantes, creciendo"},focus:'today',tips:{today:{en:"Share growth honestly and name the next bottleneck.",es:"Cuenta tu crecimiento con honestidad y di cuál es el siguiente cuello de botella."},journey:{en:"Keep it tight. One turning point is enough.",es:"Que sea breve. Un momento clave basta."}},mom:{en:"e.g. your first hire, a big contract, the moment demand outgrew you",es:"ej. tu primera contratación, un contrato grande, cuando la demanda te rebasó"},proof:{en:"e.g. growth this year, team size, new locations or markets",es:"ej. crecimiento este año, tamaño del equipo, nuevas ubicaciones o mercados"}},
+pivot:{n:{en:"Pivot / established",es:"Cambio de rumbo / establecido"},d:{en:"Changing direction",es:"Cambiando de rumbo"},focus:'journey',tips:{journey:{en:"Tell it as lessons: what didn't work and what changed.",es:"Cuéntalo como lecciones: qué no funcionó y qué cambió."},today:{en:"Explain what's different now.",es:"Explica qué es diferente ahora."}},mom:{en:"e.g. when you realized it wasn't working, the change you made, the first sign it was right",es:"ej. cuando viste que no funcionaba, el cambio que hiciste, la primera señal de que fue lo correcto"},proof:{en:"e.g. what the old model taught you, early signs the new one works",es:"ej. lo que te enseñó el modelo anterior, primeras señales de que el nuevo funciona"}}};
+const HELP={users:{n:{en:"First users or pilot testers",es:"Primeros usuarios o pruebas piloto"},note:{en:"Ask for people to try it and tell you the truth. Leave the selling for another day.",es:"Pide gente que lo pruebe y te diga la verdad. La venta déjala para otro día."},q:{en:"Who exactly is the ideal person to try this here in town?",es:"¿Quién es exactamente la persona ideal para probar esto aquí en la ciudad?"}},
+feedback:{n:{en:"Feedback",es:"Retroalimentación"},q:{en:"What specific part do you want feedback on?",es:"¿Sobre qué parte específica quieres retroalimentación?"}},
+talent:{n:{en:"Talent or hires",es:"Talento o contrataciones"},q:{en:"What skills does the role need, and is it paid?",es:"¿Qué habilidades necesita el puesto y es pagado?"}},
+mentors:{n:{en:"Mentors or expertise",es:"Mentores o experiencia"},q:{en:"What experience should that mentor have?",es:"¿Qué experiencia debería tener ese mentor?"}},
+partners:{n:{en:"Partners or distribution",es:"Socios o distribución"},q:{en:"What would a good partner get out of working with you?",es:"¿Qué ganaría un buen socio al trabajar contigo?"}},
+intros:{n:{en:"Introductions",es:"Que te presenten con alguien"},q:{en:"Who specifically should we introduce you to?",es:"¿Con quién específicamente te presentamos?"}},
+space:{n:{en:"Space or resources",es:"Espacio o recursos"},q:{en:"What kind of space do you need, and for how long?",es:"¿Qué tipo de espacio necesitas y por cuánto tiempo?"}},
+visibility:{n:{en:"Visibility",es:"Visibilidad"},note:{en:"Be specific about where: one newsletter, one event, one group.",es:"Sé específico sobre dónde: un boletín, un evento, un grupo."},q:{en:"Where do the people you serve spend their time?",es:"¿Dónde pasa el tiempo la gente a la que sirves?"}},
+funding:{n:{en:"Funding",es:"Financiamiento"},note:{en:"1MC is not an investor pitch, so the room can't fund you from the stage. Ask for introductions or advice instead. For example: “Introductions to founders in my industry who raised a first round.”",es:"1MC no es un pitch para inversionistas, así que el público no te puede financiar desde el escenario. Mejor pide presentaciones o consejo. Por ejemplo: “Que me presenten con fundadores de mi industria que ya levantaron una primera ronda.”"},q:{en:"What would that funding unlock, and who has done it before you?",es:"¿Qué te permitiría lograr ese financiamiento y quién lo ha hecho antes que tú?"}}};
+const QA={idea:[{en:"What made you sure this problem is worth solving?",es:"¿Qué te hizo estar seguro de que vale la pena resolver este problema?"},{en:"Who have you talked to so far, and what did they say?",es:"¿Con quién has hablado y qué te dijeron?"},{en:"What's the smallest version you could test next month?",es:"¿Cuál es la versión más pequeña que podrías probar el próximo mes?"}],
+early:[{en:"How did you find your first customers?",es:"¿Cómo encontraste a tus primeros clientes?"},{en:"What do customers love, and what do they complain about?",es:"¿Qué les encanta a tus clientes y de qué se quejan?"},{en:"How did you set your price?",es:"¿Cómo definiste tu precio?"}],
+growing:[{en:"What's the biggest thing slowing your growth?",es:"¿Qué es lo que más frena tu crecimiento?"},{en:"What would you do with one more person on the team?",es:"¿Qué harías con una persona más en el equipo?"},{en:"How do you keep quality as you grow?",es:"¿Cómo mantienes la calidad mientras creces?"}],
+pivot:[{en:"What made you change direction?",es:"¿Qué te hizo cambiar de rumbo?"},{en:"What did you keep from the original idea?",es:"¿Qué conservaste de la idea original?"},{en:"How will you know the new direction is working?",es:"¿Cómo sabrás que el nuevo rumbo está funcionando?"}]};
+const QA_END={en:"What would success look like a year from now?",es:"¿Cómo se vería el éxito dentro de un año?"};
+const SLIDES={en:["Name, logo and your sentence","A photo of the problem or the person who has it","Your product or service in action","A simple timeline of your journey","Where you are today: two or three facts","Your ask, big, with your contact info"],es:["Nombre, logo y tu oración","Una foto del problema o de la persona que lo tiene","Tu producto o servicio en acción","Una línea de tiempo simple de tu camino","Dónde estás hoy: dos o tres datos","Tu petición, en grande, con tu contacto"]};
+// [pattern, EN swap, ES swap]
+const OUT=["leave it out","quítalo"],STORY=["share the story instead of the offer","cuenta la historia en vez de la oferta"];
+const FLAGS=[["invest\\p{L}*","help or advice","ayuda o consejo"],["valuation",...OUT],["tam","who you serve","a quién sirves"],["market size","who you serve","a quién sirves"],["roi","what changes for the people you serve","qué cambia para la gente a la que sirves"],["equity",...OUT],["exit strategy","what's next","qué sigue"],["seed round|series a|pre-money",...OUT],["disrupt\\p{L}*","improve","mejorar"],["revolutionary","new","nuevo"],["billions?","a real person or number you've seen","una persona o un número real que has visto"],["unicorn",...OUT],["game.?changer","useful","útil"],
+["inversi[oó]n\\p{L}*","help or advice","ayuda o consejo"],["valuaci[oó]n",...OUT],["tamaño de mercado","who you serve","a quién sirves"],["disruptiv[oa]s?","different","diferente"],["revolucionari[oa]s?","new","nuevo"],["unicornio",...OUT],["miles de millones","a real person or number you've seen","una persona o un número real que has visto"],
+["discounts?",...STORY],["promo code|promotions?",...STORY],["coupons?",...STORY],["buy now|order now|order today",...STORY],["special offer",...STORY],["limited time",...STORY],["follow us","say where to find you at the very end","di dónde encontrarte hasta el final"],["\\d+\\s?% off",...STORY],
+["descuentos?",...STORY],["promoci[oó]n(es)?",...STORY],["cup[oó]n(es)?",...STORY],["oferta especial",...STORY],["compra ya|c[oó]mpr[ae]n(os|me|lo)?",...STORY],["s[ií]g(a|ue)n(os|me)","say where to find you at the very end","di dónde encontrarte hasta el final"],["tiempo limitado",...STORY]];
+const PRICE=/[$€]\s?\d[\d,.]*|\b\d[\d,.]*\s?(usd|dollars|d[oó]lares|pesos)\b/giu;
+const VAGUE=/\b(any help|anything|exposure|support|cualquier|lo que sea|difusión|apoyo)\b/i;
+const POINTS={problem:[['prob','stProb'],['moment','stMoment']],what:[['what','stWhat']],journey:[['why','stWhy'],['moments','stMoments'],['lesson','stLesson']],today:[['proof','stProof'],['next','stNext'],['team','stTeam']]};
+const STEPF=[[],['askWhat','askWhy','askWho'],['stProb','stMoment'],['stWhat'],['stWhy','stMoments','stLesson'],['stProof','stNext','stTeam'],['oneLiner'],[]];
+const STEPB=[null,'ask','problem','what','journey','today','who',null];
+const FIELDS=['name','biz','comm','date','email','phone','web','ig','li','fb','tt','stProb','stMoment','stWhat','stWhy','stMoments','stLesson','stTeam','stNext','stProof','askWhat','askWhy','askWhen','askWho','adP','adC','adJ','adPain','adGain','adU','oneLiner'];
+const RADIOS=['stage','pitched','mode','help','demo'];
+const NEEDR={0:['stage','pitched','mode'],1:['help'],3:['demo']};
+const opt=(name,list)=>list.map(([v,lab,sub])=>`<label><input type="radio" name="${name}" value="${v}"><span>${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`).join('');
+const off=e=>!!e.closest('.full[hidden]');
+const v=id=>{const e=$(id);return off(e)?'':e.value.trim()};
+const rv=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+const fmtDate=d=>{if(!d)return '';try{return new Date(d+'T12:00:00').toLocaleDateString(lang==='en'?'en-US':'es-MX',{weekday:'long',month:'long',day:'numeric'})}catch(e){return d}};
+
+function save(){try{const d={v:3,lang,step,maxStep,done,oneEdited,r:{}};FIELDS.forEach(f=>d[f]=$(f).value);RADIOS.forEach(n=>d.r[n]=rv(n));localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!d){try{if((navigator.language||'').toLowerCase().startsWith('es'))lang='es'}catch(e){}drawStatic();return}
+ lang=d.lang==='es'?'es':'en';
+ if(d.v===3){step=Math.min(d.step||0,LAST);maxStep=Math.min(d.maxStep||step,LAST);done=!!d.done;oneEdited=!!d.oneEdited}
+ else{if(d.r&&d.r.help==='customers')d.r.help='users'}
+ drawStatic();FIELDS.forEach(f=>{if(d[f]!=null){if(f==='date')drawDates(d[f]);else $(f).value=d[f]}});
+ RADIOS.forEach(n=>{const val=d.r&&d.r[n],i=val&&[...document.querySelectorAll(`input[name=${n}]`)].find(x=>x.value===val);if(i)i.checked=true});
+ if(d.v!==3&&!$('oneLiner').value&&d.adP)oneEdited=false;
+ applyMode();syncOne();helpNote();
+ if(done&&ready()){build();$('app').hidden=true;$('res').hidden=false}else done=false}
+function ready(){return ['name','biz','askWhat','stProb','stWhat','oneLiner'].every(f=>v(f))&&['stage','help'].every(rv)}
+
+function drawStatic(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(e=>{const t=T[lang][e.dataset.t];if(typeof t==='string')e.textContent=t});
+ document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=tx(e.dataset.ph));
+ if(SAVE){document.querySelector('[data-t=bLede]').textContent=tx('bLedeS');const pv=document.querySelector('[data-t=priv]');pv.textContent=tx('privS');pv.className='cnote'}
+ $('lEN').setAttribute('aria-pressed',lang==='en');$('lES').setAttribute('aria-pressed',lang==='es');
+ drawDates();
+ const keep={};RADIOS.forEach(n=>keep[n]=rv(n));
+ $('stage').innerHTML=opt('stage',Object.entries(STAGES).map(([k,s])=>[k,L(s.n),L(s.d)]));
+ $('pitched').innerHTML=opt('pitched',[['yes',tx('yes')],['no',tx('no')]]);
+ $('demo').innerHTML=opt('demo',[['yes',tx('yes')],['no',tx('no')]]);
+ $('mode').innerHTML=opt('mode',tx('modes'));
+ $('help').innerHTML=opt('help',Object.entries(HELP).map(([k,h])=>[k,L(h.n)]));
+ RADIOS.forEach(n=>{if(keep[n]){const i=[...document.querySelectorAll(`input[name=${n}]`)].find(x=>x.value===keep[n]);if(i)i.checked=true}});
+ document.querySelectorAll('.blk').forEach(e=>e.innerHTML=blkHead(e.dataset.b));
+ drawLanding();applyMode();syncOne();helpNote();drawSteps(false);if(!$('res').hidden)build();
+}
+function drawDates(val){const s=$('date');val=val??s.value;const o=[['',tx('dateNone')]],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((3-d.getDay()+7)%7));
+ for(let i=0;i<16;i++){const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');o.push([iso,fmtDate(iso)]);d.setDate(d.getDate()+7)}
+ if(val&&!o.some(x=>x[0]===val))o.splice(1,0,[val,fmtDate(val)]);s.innerHTML=o.map(([a,l])=>`<option value="${esc(a)}">${esc(l)}</option>`).join('');s.value=val}
+function blkHead(k){const i=BLOCKS.findIndex(b=>b.k===k),b=BLOCKS[i],ex=EX[k];
+ return `<div class="chip">${esc(tx('block'))} ${i+1} ${esc(tx('of'))} 6 · ${esc(L(b.n))} · ${fmt(b.s)}</div><div class="ex"><div class="exb"><b>${esc(tx('exBad'))}</b>“${esc(L(ex.bad))}”</div><div class="exg"><b>${esc(tx('exGood'))}</b>“${esc(L(ex.good))}”</div></div>`}
+function applyMode(){const q=rv('mode')==='quick';document.querySelectorAll('.full').forEach(e=>e.hidden=q)}
+function helpNote(){const h=HELP[rv('help')],n=$('helpNote');if(h&&h.note){n.textContent=L(h.note);n.hidden=false}else n.hidden=true}
+let selSeg=0;
+function drawBar(on){$('bar').innerHTML=BLOCKS.map((b,i)=>`<button type="button" role="tab" aria-selected="${i===selSeg}" data-i="${i}" style="flex:${b.s+45}" class="${i===selSeg?'sel':''} ${i===on?'on':''}"><b>${esc(L(b.n))}</b><span>${fmt(b.s)}</span></button>`).join('')}
+function showSeg(i){selSeg=i;const b=BLOCKS[i];$('segd').innerHTML=`<div class="swap"><div class="tm">${fmt(b.s)}</div><h3>${esc(L(b.n))}</h3><p>${esc(L(b.g))}</p></div>`;document.querySelectorAll('#bar button').forEach(x=>{const s=+x.dataset.i===i;x.classList.toggle('sel',s);x.setAttribute('aria-selected',s)})}
+function drawLanding(){
+ $('h1t').innerHTML=tx('h1');
+ const m=tx('mq').map(t=>`<span>${esc(t)}</span>`).join('');$('mqt').innerHTML=m+m;
+ $('wed').innerHTML=tx('wed').map(([h,p],i)=>`<div class="wc rv tilt ${i===3?'hl':''}" style="--d:${.1+i*.1}s"><div class="no">0${i+1}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+ const col=(a,c)=>`<div class="${c}"><h3>${esc(a[0])}</h3><ul>${a.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ $('cmp').innerHTML=col(tx('cmpB'),'cb')+col(tx('cmpG'),'cg');
+ $('pillars').innerHTML=tx('pillars').map(([n,w,no,p],i)=>`<div class="pl pop" style="--d:${.15+i*.15}s"><div class="pc ${i===1?'f':''}"><span class="n">${n}</span><span class="w">${esc(w)}</span></div><p class="not">${esc(no)}</p><p>${esc(p)}</p></div>`).join('');
+ $('faqList').innerHTML=tx('faq').map(([q,a],i)=>`<details><summary>${esc(q)}<i aria-hidden="true"></i></summary><p>${esc(SAVE&&i===2?tx('faqS'):a)}</p></details>`).join('');
+ drawBar(-1);showSeg(selSeg);watch(document);
+}
+function drawSteps(anim=true){
+ const S=tx('steps');
+ $('sv').innerHTML=S.map(([n,d],i)=>`<li class="${i===step?'on':i<=maxStep?'done':''}" data-i="${i}"><span class="dot">${i<=maxStep&&i!==step?'✓':i+1}</span><span>${esc(n)}<small>${esc(d)}</small></span></li>`).join('');
+ $('mlabel').textContent=`${tx('stepOf')} ${step+1} ${tx('of')} ${S.length} · ${S[step][0]}`;
+ $('prog').style.width=((step+1)/S.length*100)+'%';
+ document.querySelectorAll('.step').forEach(s=>{const show=+s.dataset.s===step;s.hidden=!show;if(show&&anim){s.style.animation='none';s.offsetHeight;s.style.animation=''}});
+ $('back').style.visibility=step?'visible':'hidden';$('next').textContent=step===LAST?tx('finish'):tx('next');
+ const st=STAGES[rv('stage')||'idea'];$('hMom').textContent=L(st.mom);$('hProof').textContent=L(st.proof);
+ coach();
+}
+function go(i){step=i;maxStep=Math.max(maxStep,i);$('err').textContent='';if(step===6)syncOne();drawSteps();save();
+ const first=[...document.querySelectorAll(`.step[data-s="${step}"] input:not([type=radio]),.step[data-s="${step}"] textarea`)].find(e=>!off(e));
+ if(innerWidth>760&&first)first.focus({preventScroll:true});$('app').scrollIntoView({behavior:'smooth',block:'start'})}
+function adLib(){const P=v('adP'),C=v('adC'),J=v('adJ'),pa=v('adPain'),ga=v('adGain'),u=v('adU'),d='…';
+ if(lang==='en')return `Our ${P||d} helps ${C||d} who want to ${J||d}${pa?` by reducing ${pa}`:''}${ga?`${pa?' and':' by'} increasing ${ga}`:''}${u?`, unlike ${u}`:''}.`;
+ return `Nuestro ${P||d} ayuda a ${C||d} que quieren ${J||d}${pa?`, reduciendo ${pa}`:''}${ga?`${pa?' y':','} aumentando ${ga}`:''}${u?`, a diferencia de ${u}`:''}.`}
+function syncOne(){if(!oneEdited&&(v('adP')||v('adC')||v('adJ')))$('oneLiner').value=adLib()}
+const oneLiner=()=>v('oneLiner')||adLib();
+function contacts(){const h=x=>x.replace(/^@/,'');return [v('email'),v('phone'),v('web'),v('ig')&&'Instagram @'+h(v('ig')),v('li')&&'LinkedIn '+v('li'),v('fb')&&'Facebook '+v('fb'),v('tt')&&'TikTok @'+h(v('tt'))].filter(Boolean)}
+function reach(){const a=[v('email'),v('phone')].filter(Boolean);return a.length?a.join(lang==='en'?' or ':' o '):(contacts()[0]||'')}
+function askLine(){const w=v('askWhen'),r=reach(),d='…';
+ return lang==='en'?`I need ${v('askWhat')||d} so I can ${v('askWhy')||d}${w?`, ideally by ${w}`:''}. If you know ${v('askWho')||d}, please find me after${r?` or reach me at ${r}`:''}.`
+ :`Necesito ${v('askWhat')||d} para poder ${v('askWhy')||d}${w?`, idealmente antes de ${w}`:''}. Si conoces a ${v('askWho')||d}, búscame al terminar${r?` o contáctame en ${r}`:''}.`}
+function words(k){if(k==='who')return v('oneLiner')?wc(oneLiner())+8:0;if(k==='ask')return v('askWhat')?wc(askLine()):0;return POINTS[k].reduce((n,[,id])=>n+wc(v(id)),0)}
+const est=k=>Math.round(words(k)/WPM*60);
+function scan(ids,price=true){const txt=ids.map(v).join(' \n ');const out=[];let hits=0;const E=lang==='en';
+ FLAGS.forEach(([w,en,es])=>{const m=txt.match(new RegExp('(^|[^\\p{L}])('+w+')(?![\\p{L}])','giu'));if(m){hits+=m.length;out.push([m[0].replace(/^[^\p{L}\d]+/u,''),E?en:es])}});
+ if(price){const m=txt.match(PRICE);if(m){hits+=m.length;out.push([m[0],E?'prices and dollar amounts sound like a sale; say what you learned':'los precios y montos suenan a venta; di lo que aprendiste'])}}
+ return {out,hits}}
+const tcol=r=>r<=1?'var(--good)':r<=1.3?'var(--warn)':'var(--bad)';
+function askChecks(all){const C=lang==='en'?["Says exactly what you need","Says why it matters","Names who could help","Has a timeframe","Easy to reach you"]:["Dice exactamente qué necesitas","Dice por qué importa","Nombra quién puede ayudar","Tiene un plazo","Es fácil contactarte"];
+ const r=[wc(v('askWhat'))>=4&&!VAGUE.test(v('askWhat')),wc(v('askWhy'))>=2,v('askWho').length>=4,!!v('askWhen'),contacts().length>0];
+ return C.map((c,i)=>[c,r[i]]).slice(0,all?5:4)}
+const chkHtml=c=>`<ul class="chk">${c.map(([t,ok])=>`<li><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span>${esc(t)}</li>`).join('')}</ul>`;
+function coach(){const k=STEPB[step];if(!k)return;const box=document.querySelector(`.live[data-live="${k}"]`),b=BLOCKS.find(x=>x.k===k),w=words(k),s=est(k),r=s/b.s;
+ const fl=scan(STEPF[step],k!=='today');
+ let h='';
+ if(!w)h=`<span class="note">${esc(tx('liveEmpty'))}</span>`;
+ else{h=`<div class="tmr"><div class="tmb"><i style="width:${Math.min(100,r*100)}%;background:${tcol(r)}"></i></div><span style="color:${tcol(r)}">~${fmt(s)} ${esc(tx('secOf'))} ${fmt(b.s)}</span></div><p style="color:${tcol(r)}">${esc(r<=1?tx('liveOk'):r<=1.3?tx('liveWarn'):tx('liveBad'))}</p>`;
+  if(k==='ask')h+=`<p class="say">“${esc(askLine())}”</p><div style="margin-top:8px">${chkHtml(askChecks(false))}</div>`}
+ if(fl.out.length)h+=`<p><b>${esc(tx('liveFlag'))}</b><br>${fl.out.map(([a,sw])=>`<span class="flag">${esc(a)} → ${esc(sw)}</span>`).join(' ')}</p>`;
+ box.innerHTML=h}
+function validate(){
+ const sec=document.querySelector(`.step[data-s="${step}"]`);let bad=null;
+ sec.querySelectorAll('[required]').forEach(i=>{if(off(i))return;const e=!i.value.trim();i.classList.toggle('bad',e);if(e&&!bad)bad=i});
+ if(bad){$('err').textContent=tx('req');bad.focus();return false}
+ const em=[...sec.querySelectorAll('input[type=email]')].find(i=>i.value.trim()&&!/^\S+@\S+\.\S+$/.test(i.value.trim()));
+ if(em){em.classList.add('bad');$('err').textContent=tx('emailBad');em.focus();return false}
+ if((NEEDR[step]||[]).some(n=>!rv(n))){$('err').textContent=tx('pick');return false}
+ if(step===LAST&&!contacts().length){$('err').textContent=tx('needContact');$('email').focus();return false}
+ $('err').textContent='';return true}
+function level(p){const E=lang==='en';return p>=80?['var(--good)',E?'Strong':'Fuerte']:p>=60?['var(--warn)',E?'Getting there':'Casi']:['var(--bad)',E?'Needs work':'Hay que mejorarlo']}
+function meter(p,show,title,c,lv,det,open){return `<details class="sc" style="--c:${c}"${open?' open':''}><summary><div class="ring" style="--p:${p}"><b>${esc(show)}</b></div><div><h4>${esc(title)}</h4><div class="lv">${esc(lv)}</div></div><span class="more">${lang==='en'?'Details':'Detalles'} ▾</span></summary><div class="det">${det}</div></details>`}
+function build(){
+ const E=lang==='en',st=STAGES[rv('stage')],help=rv('help');
+ const pf=scan(['stProb','stMoment','stWhat','stWhy','stMoments','stLesson','askWhat','askWhy','askWho','oneLiner']);const pf2=scan(['stProof','stNext','stTeam'],false);
+ const flags=[...pf.out,...pf2.out],sp=Math.max(0,100-(pf.hits+pf2.hits)*12);
+ const chk=askChecks(true),ap=Math.round(chk.filter(c=>c[1]).length/5*100);
+ const tot=BLOCKS.reduce((n,b)=>n+est(b.k),0),tr=tot/360,over=BLOCKS.filter(b=>est(b.k)>b.s);
+ const tLv=tr<=1&&!over.length?(E?'Fits in 6 minutes':'Cabe en 6 minutos'):tr<=1.15?(E?'Some blocks run long':'Algunos bloques se alargan'):(E?'Too long. Time to cut':'Muy largo. Hay que recortar');
+ const tc=tr<=1&&!over.length?'var(--good)':tr<=1.15?'var(--warn)':'var(--bad)';
+ const tDet=`<ul class="chk">${BLOCKS.map(b=>{const s=est(b.k),ok=s<=b.s;return `<li><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span>${esc(L(b.n))}: ~${fmt(s)} ${esc(tx('secOf'))} ${fmt(b.s)}</li>`}).join('')}</ul><p class="note" style="margin:8px 0 0">${E?'Estimated from your notes at a calm speaking pace. Out loud, full sentences take longer, so the practice timer is the real test.':'Estimado con tus notas a un ritmo tranquilo. En voz alta, las oraciones completas toman más, así que la prueba real es el cronómetro.'}</p>`;
+ const [sc]=level(sp),[ac,al]=level(ap);
+ const storyLv=sp>=80?(E?'Sounds like a story':'Suena a historia'):sp>=60?(E?'A little pitchy':'Un poco a pitch'):(E?'Sounds like a pitch':'Suena a pitch');
+ const cues=BLOCKS.map((b,i)=>{let tip=st.tips[b.k]?L(st.tips[b.k]):'';
+  if(b.k==='what'&&rv('demo')==='yes')tip=(tip?tip+' ':'')+(E?"Bring it: hold it up or show one screen.":"Llévalo: muéstralo o enseña una pantalla.");
+  const pts=(POINTS[b.k]||[]).filter(([,id])=>v(id)).map(([k,id])=>`<li><b>${esc(tx('pts')[k])}:</b> ${esc(v(id))}</li>`).join('');
+  const extra=b.k==='who'?`<p class="say">“${esc(oneLiner())}”</p>`:b.k==='ask'?`<p class="say">“${esc(askLine())}”</p>`:pts?`<ul class="pts">${pts}</ul>`:'';
+  const s=est(b.k),c=tcol(s/b.s);
+  return `<div class="cue" data-i="${i}"><div class="t">${fmt(b.s)}<small style="color:${c}">~${fmt(s)}</small></div><div><h4>${esc(L(b.n))}${st.focus===b.k?`<span class="tag">${E?'Focus':'Enfoque'}</span>`:''}<button type="button" class="linkb" data-go="${b.st}">${E?'Edit':'Editar'}</button></h4><p>${esc(L(b.g))}</p>${extra}${tip?`<p class="tip">${esc(tip)}</p>`:''}</div></div>`}).join('');
+ const qa=[...QA[rv('stage')],HELP[help].q,QA_END].map(q=>`<li>${esc(L(q))}</li>`).join('');
+ const fund=help==='funding'?`<div class="rc call"><h3>${E?'Check your funding ask':'Revisa tu petición de financiamiento'}</h3><p style="margin:0">${esc(L(HELP.funding.note))}</p></div>`:'';
+ const anti=rv('pitched')==='yes'?`<div class="rc call"><h3>${E?'Leave pitch mode at the door':'Deja el modo pitch afuera'}</h3><ul class="chk">${(E?["Drop market size and financial slides.","Talk to the room like neighbors, not judges.","Story over stats: one person, one moment.","Swap “invest in us” for “here's how you can help.”"]:["Quita las diapositivas de tamaño de mercado y finanzas.","Habla con el público como vecinos, no como jueces.","Historia antes que datos: una persona, un momento.","Cambia “inviertan en nosotros” por “así me pueden ayudar.”"]).map(t=>`<li>· ${esc(t)}</li>`).join('')}</ul></div>`:'';
+ const ct=contacts();
+ const slides=SLIDES[lang].map((s,i)=>`<li>${esc(s)}${i===5&&ct.length?`<p class="contact">${ct.map(esc).join(' · ')}</p>`:''}${i===0?`<p class="contact">“${esc(oneLiner())}”</p>`:''}</li>`).join('');
+ $('res').innerHTML=`<h2>${E?'Your 6 minutes, ':'Tus 6 minutos, '}${esc(v('name'))}</h2>
+ <p class="meta">${esc(v('biz'))} · ${esc(v('comm'))}${v('date')?' · '+esc(fmtDate(v('date'))):''} · ${esc(L(st.n))}</p>
+ <div class="scores">
+ ${meter(Math.min(100,tr*100),'~'+fmt(tot),E?'Time':'Tiempo',tc,tLv,tDet,over.length>0)}
+ ${meter(sp,sp+'%',E?'Story, not pitch':'Historia, no pitch',sc,storyLv,flags.length?`<p style="margin:0 0 6px">${E?'These sound like a pitch or a sale. Try swapping them:':'Estas suenan a pitch o a venta. Prueba cambiarlas:'}</p>${flags.map(([w,s])=>`<span class="flag">${esc(w)} → ${esc(s)}</span>`).join(' ')}`:`<span class="ok">${E?'No pitch or sales language found.':'Sin lenguaje de pitch ni de venta.'}</span>`,flags.length>0)}
+ ${meter(ap,ap+'%',E?'Ask strength':'Fuerza de tu petición',ac,al,chkHtml(chk),ap<80)}
+ </div>
+ <div class="rc"><h3>${E?'Your structure':'Tu estructura'}</h3>${cues}</div>
+ ${fund}${anti}
+ <div class="rc"><h3>${E?'Take it with you':'Llévatela'}</h3><div class="take">
+  <div class="tk"><b>${E?'One-page cue sheet (PDF)':'Hoja de apoyo de una página (PDF)'}</b><p class="note">${E?'Your six blocks, times and talking points. Print it or keep it on your phone for Wednesday.':'Tus seis bloques, tiempos y puntos a tratar. Imprímela o tenla en tu celular el miércoles.'}</p><button class="btn p" id="pdf" type="button">${E?'Download cue sheet':'Descargar hoja de apoyo'}</button></div>
+  <div class="tk"><b>${E?'Editable slides (PowerPoint)':'Diapositivas editables (PowerPoint)'}</b><p class="note">${E?'6 slides in the 1MC deck style, filled with your answers, with speaker notes and timing.':'6 diapositivas con el estilo de 1MC, llenas con tus respuestas, con notas y tiempos.'}</p><button class="btn p" id="pptx" type="button">${E?'Download .pptx':'Descargar .pptx'}</button></div>
+ </div><p class="note" id="dlMsg" aria-live="polite" style="margin:10px 0 0"></p>
+ <div class="acts" style="margin-top:12px"><button class="btn s" id="cp" type="button">${E?'Copy my structure':'Copiar mi estructura'}</button><button class="btn s" id="cpd" type="button">${E?'Copy data for my organizer':'Copiar datos para mi organizador'}</button></div><p class="note" id="cpMsg" style="margin:8px 0 0"></p>
+ <p class="note" style="margin:8px 0 0">${SAVE?esc(tx('resS')):E?'Nothing is sent or stored outside this browser. Download or copy what you need before you close the page.':'No se envía ni se guarda nada fuera de este navegador. Descarga o copia lo que necesites antes de cerrar la página.'}</p></div>
+ <div class="rc"><h3>${E?'Questions the room may ask':'Preguntas que te puede hacer el público'}</h3><ol class="sl">${qa}</ol></div>
+ <div class="rc"><h3>${E?'Slide guide (max 6)':'Guía de diapositivas (máximo 6)'}</h3><ol class="sl">${slides}</ol><p class="note">${E?'One idea per slide, more pictures than words, no financials.':'Una idea por diapositiva, más fotos que texto, sin finanzas.'}</p></div>
+ <div class="acts"><button class="btn s" id="edit" type="button">${E?'Edit my answers':'Editar mis respuestas'}</button></div>`;
+ $('pptx').onclick=makeDeck;$('pdf').onclick=makeSheet;
+ $('cp').onclick=()=>copy(plain());
+ $('cpd').onclick=()=>copy(JSON.stringify({presenter:v('name'),business:v('biz'),community:v('comm'),date:v('date'),oneLiner:oneLiner(),ask:askLine(),contact:{email:v('email'),phone:v('phone'),website:v('web'),instagram:v('ig'),linkedin:v('li'),facebook:v('fb'),tiktok:v('tt')}},null,2));
+ const back=i=>{done=false;$('res').hidden=true;$('ft').hidden=true;$('app').hidden=false;resetTimer();go(i)};
+ $('edit').onclick=()=>back(0);
+ $('res').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>back(+b.dataset.go));
+ $('ftl').textContent=E?'Practice timer':'Cronómetro de práctica';$('ft').hidden=false;resetTimer();
+ return {time:tot,story:sp,ask:ap};
+}
+function sendData(sc){if(!SAVE)return;let id;const mk=()=>Date.now()+'-'+Math.random().toString(36).slice(2);
+ try{id=localStorage.getItem(KEY+'-id');if(!id){id=mk();localStorage.setItem(KEY+'-id',id)}}catch(e){id=mk()}
+ const d={id,language:lang,route:rv('mode'),name:v('name'),business:v('biz'),community:v('comm'),date:v('date'),stage:rv('stage'),pitchedBefore:rv('pitched'),helpType:rv('help'),ask:askLine(),askWhat:v('askWhat'),askWhy:v('askWhy'),askWho:v('askWho'),askWhen:v('askWhen'),problem:v('stProb'),realExample:v('stMoment'),solution:v('stWhat'),hasDemo:rv('demo'),whyStarted:v('stWhy'),keyMoments:v('stMoments'),lesson:v('stLesson'),proof:v('stProof'),whatsNext:v('stNext'),team:v('stTeam'),oneLiner:oneLiner(),email:v('email'),phone:v('phone'),website:v('web'),instagram:v('ig'),linkedin:v('li'),facebook:v('fb'),tiktok:v('tt'),timeSeconds:sc.time,storyScore:sc.story,askScore:sc.ask};
+ try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
+
+function loadScript(src,test){if(test())return Promise.resolve();return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc)})}
+function splitList(t){let a=t.split(/\n|;|•|\s\d[.)]\s/).map(x=>x.replace(/^[\s\-–\d.)]+/,'').trim()).filter(Boolean);if(a.length<2)a=t.split(/,\s*/).map(x=>x.trim()).filter(Boolean);return a.slice(0,4)}
+const fileBase=()=>(v('biz').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'My');
+async function withDownload(btn,busy,okMsg,make){
+ const E=lang==='en',msg=$('dlMsg');
+ const native={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+ const dl=window.claude?await window.claude.use('downloads'):native;
+ if(!dl){msg.textContent=E?'Downloads are not available in this view. Use “Copy my structure” instead, or open the page in a browser.':'Las descargas no están disponibles en esta vista. Usa “Copiar mi estructura” o abre la página en un navegador.';return}
+ btn.disabled=true;msg.textContent=busy;
+ try{const {filename,data}=await make();await dl.save({filename,data});msg.textContent=okMsg}
+ catch(e){const c=e&&e.code;msg.textContent=c==='declined'?(E?'Download canceled.':'Descarga cancelada.'):c==='rate_limited'?(E?'A download prompt is already open. Try again in a moment.':'Ya hay una descarga abierta. Intenta en un momento.'):(E?"Couldn't build the file. Try again.":'No se pudo armar el archivo. Intenta de nuevo.')}
+ finally{btn.disabled=false}}
+function blockLines(k){if(k==='who')return [oneLiner()];if(k==='ask')return [askLine()];return POINTS[k].filter(([,id])=>v(id)).map(([kk,id])=>`${tx('pts')[kk]}: ${v(id)}`)}
+function makeSheet(){const E=lang==='en';return withDownload($('pdf'),E?'Building your cue sheet…':'Armando tu hoja de apoyo…',E?'Saved. Bring it on Wednesday.':'Listo. Llévala el miércoles.',async()=>{
+ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+ const cl=s=>String(s).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,'');
+ const d=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),W=612,M=48,st=STAGES[rv('stage')];let y=0;
+ const need=h=>{if(y+h>742){d.addPage();y=56}};
+ d.setFillColor(247,107,28);d.rect(0,0,W,10,'F');
+ d.setTextColor(196,82,15);d.setFont('helvetica','bold');d.setFontSize(10);d.text(cl(E?'1 MILLION CUPS · MY 6 MINUTES':'1 MILLION CUPS · MIS 6 MINUTOS'),M,44);
+ d.setTextColor(79,70,61);d.setFontSize(22);d.text(d.splitTextToSize(cl(v('biz')),W-2*M),M,70);
+ d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(125,116,107);d.text(cl([v('name'),v('comm'),fmtDate(v('date'))].filter(Boolean).join('  ·  ')),M,88);
+ y=112;
+ BLOCKS.forEach(b=>{const lines=blockLines(b.k).flatMap(t=>d.setFont('helvetica','normal').setFontSize(10.5).splitTextToSize(cl((b.k==='who'||b.k==='ask'?'':'- ')+t),W-M-112));
+  const tip=st.tips[b.k]?d.setFont('helvetica','italic').setFontSize(9).splitTextToSize(cl(L(st.tips[b.k])),W-M-112):[];
+  need(26+lines.length*14+tip.length*12);
+  d.setDrawColor(226,223,219);d.line(M,y,W-M,y);y+=18;
+  d.setFont('helvetica','bold');d.setFontSize(15);d.setTextColor(247,107,28);d.text(fmt(b.s),M,y);
+  d.setFontSize(12.5);d.setTextColor(79,70,61);d.text(cl(L(b.n)),112,y);y+=15;
+  d.setFont('helvetica',b.k==='who'||b.k==='ask'?'bold':'normal');d.setFontSize(10.5);lines.forEach(l=>{d.text(l,112,y);y+=14});
+  if(tip.length){d.setFont('helvetica','italic');d.setFontSize(9);d.setTextColor(3,137,138);tip.forEach(l=>{d.text(l,112,y);y+=12})}
+  y+=8});
+ need(70);d.setFillColor(254,240,232);d.roundedRect(M,y,W-2*M,58,8,8,'F');
+ d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(196,82,15);d.text(cl(E?'The room will ask: "What can we do as a community to help you?"':'El público te preguntará: "¿Qué podemos hacer como comunidad para ayudarte?"'),M+14,y+22);
+ d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(79,70,61);d.text(d.splitTextToSize(cl(contacts().join('  ·  ')),W-2*M-28).slice(0,2),M+14,y+40);
+ return {filename:fileBase()+(E?' 1MC cue sheet.pdf':' 1MC hoja de apoyo.pdf'),data:d.output('blob')}})}
+function makeDeck(){const E=lang==='en';return withDownload($('pptx'),E?'Building your slides…':'Armando tus diapositivas…',E?'Saved. Add your photos and logo, then practice with the timer.':'Listo. Agrega tus fotos y logo, y practica con el cronómetro.',async()=>{
+  await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',()=>window.PptxGenJS);
+  const O='F76B1C',OI='C0531A',OT='FEE7DA',B='4F463D',MU='6F665D',G='EEEEEE',W='FFFFFF',HF='Roboto Condensed',BF='Roboto';
+  const X=n=>n/144;
+  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=v('biz')+' · 1MC';
+  const st=STAGES[rv('stage')];
+  const note=k=>{const b=BLOCKS.find(x=>x.k===k);return `${fmt(b.s)} · ${L(b.n)}\n${L(b.g)}${st.tips[k]?'\n'+L(st.tips[k]):''}${(POINTS[k]||[]).filter(([,id])=>v(id)).map(([kk,id])=>`\n- ${tx('pts')[kk]}: ${v(id)}`).join('')}`};
+  const circ=(s,x,y,d,o)=>s.addShape(p.ShapeType.ellipse,{x:X(x),y:X(y),w:X(d),h:X(d),...o});
+  const disc=(s,x,y,d,c)=>circ(s,x,y,d,{fill:{color:c},line:{color:c,width:0}});
+  const ring=(s,x,y,d,c,tr,dash,wd=2)=>circ(s,x,y,d,{fill:{type:'none'},line:{color:c,width:wd,transparency:tr,dashType:dash?'dash':'solid'}});
+  const txt=(s,t,x,y,w,h,o)=>s.addText(t,{x:X(x),y:X(y),w:X(w),h:X(h),fontFace:BF,color:B,valign:'top',margin:0,...o});
+  const ph=(s,x,y,w,h,t,round)=>{s.addShape(round?p.ShapeType.ellipse:p.ShapeType.roundRect,{x:X(x),y:X(y),w:X(w),h:X(h),rectRadius:0.25,fill:{color:G},line:{color:'D6D2CD',width:1.5,dashType:'dash'}});txt(s,t,x+40,y,w-80,h,{align:'center',valign:'middle',fontSize:15,italic:true,color:MU})};
+  const frame=(s,kick,title,n)=>{s.background={color:W};disc(s,1670,-170,420,O);ring(s,1610,-230,540,O,55,true,2.5);
+   txt(s,kick,128,104,1400,50,{fontFace:HF,bold:true,fontSize:17,color:OI});
+   txt(s,title,128,150,1400,130,{fontFace:HF,bold:true,fontSize:50,color:B,fit:'shrink'});
+   txt(s,`${v('biz')} · 1 Million Cups`,128,1010,1000,40,{fontSize:11,color:MU});txt(s,String(n),1700,1010,92,40,{fontSize:11,color:MU,align:'right'})};
+  const steam=(s,x,y)=>[0,1,2].forEach(i=>s.addShape(p.ShapeType.roundRect,{x:X(x+i*44),y:X(y+(i===1?-24:0)),w:X(10),h:X(70),rectRadius:0.05,fill:{color:W,transparency:20},line:{color:W,width:0}}));
+  let s=p.addSlide();s.background={color:W};
+  disc(s,980,-170,1420,O);ring(s,1060,-90,1260,W,45,false,2.5);ring(s,1150,0,1080,W,60,true,2.5);steam(s,1290,230);
+  ph(s,128,96,360,130,E?'Your logo':'Tu logo');
+  txt(s,E?`${v('name')} presents`:`Presenta ${v('name')}`,128,380,820,56,{fontFace:HF,bold:true,fontSize:19,color:OI});
+  txt(s,v('biz'),128,440,820,330,{fontFace:HF,bold:true,fontSize:66,color:B,fit:'shrink',lineSpacingMultiple:.9});
+  txt(s,oneLiner(),1220,330,600,460,{fontFace:HF,bold:true,fontSize:26,color:W,fit:'shrink'});
+  txt(s,[{text:v('comm'),options:{bold:true,color:B}},{text:v('date')?'  ·  '+fmtDate(v('date')):''}],128,940,820,50,{fontSize:14,color:MU});
+  s.addNotes(note('who'));
+  s=p.addSlide();frame(s,E?'Why this matters':'Por qué importa',E?'The problem':'El problema',2);
+  txt(s,v('stProb'),128,340,900,v('stMoment')?330:560,{fontSize:24,fit:'shrink'});
+  if(v('stMoment')){s.addShape(p.ShapeType.roundRect,{x:X(128),y:X(700),w:X(900),h:X(230),rectRadius:0.25,fill:{color:OT},line:{color:OT,width:0}});txt(s,'“'+v('stMoment')+'”',168,725,820,180,{fontSize:18,italic:true,color:OI,valign:'middle',fit:'shrink'})}
+  ph(s,1160,330,620,620,E?'Add a photo of the problem\nor the person who has it':'Agrega una foto del problema\no de quien lo tiene',true);
+  s.addNotes(note('problem'));
+  s=p.addSlide();frame(s,E?'What we do':'Qué hacemos',E?'How it works':'Cómo funciona',3);
+  disc(s,128,330,640,O);txt(s,v('stWhat'),210,420,476,460,{fontFace:HF,bold:true,fontSize:24,color:W,align:'center',valign:'middle',fit:'shrink'});
+  ph(s,860,360,932,560,E?'Add a photo or screenshot\nof your product in action':'Agrega una foto o captura\nde tu producto en acción');
+  s.addNotes(note('what'));
+  s=p.addSlide();frame(s,E?'Our journey':'Nuestro camino',E?'How we got here':'Cómo llegamos aquí',4);
+  const ms=splitList(v('stMoments'));
+  if(!ms.length){txt(s,[{text:(E?'Why I started: ':'Por qué empecé: '),options:{bold:true,color:OI}},{text:v('stWhy')}],128,340,1100,520,{fontSize:26,fit:'shrink'});ph(s,1300,360,480,480,E?'Add a photo\nfrom your early days':'Agrega una foto\nde tus inicios',true)}
+  else{txt(s,[{text:(E?'Why I started: ':'Por qué empecé: '),options:{bold:true,color:OI}},{text:v('stWhy')}],128,320,1660,120,{fontSize:18,fit:'shrink'});
+  const n=ms.length,gap=1500/n,d=150,y0=520;
+  if(n>1)s.addShape(p.ShapeType.rect,{x:X(128+gap/2),y:X(y0+d/2-4),w:X(gap*(n-1)),h:X(8),fill:{color:OT},line:{color:OT,width:0}});
+  ms.forEach((m,i)=>{const cx=128+gap*i+gap/2,last=i===n-1;
+   circ(s,cx-d/2,y0,d,{fill:{color:last?O:W},line:{color:O,width:4}});
+   txt(s,String(i+1),cx-d/2,y0,d,d,{fontFace:HF,bold:true,fontSize:28,color:last?W:OI,align:'center',valign:'middle'});
+   txt(s,m,cx-gap/2+20,y0+d+30,gap-40,230,{fontFace:HF,bold:true,fontSize:17,align:'center',fit:'shrink'})})}
+  if(v('stLesson')){s.addShape(p.ShapeType.roundRect,{x:X(128),y:X(920),w:X(1660),h:X(70),rectRadius:0.3,fill:{color:OT},line:{color:OT,width:0}});txt(s,[{text:(E?'Lesson: ':'Aprendizaje: '),options:{bold:true,color:OI}},{text:v('stLesson')}],160,920,1600,70,{fontSize:15,valign:'middle'})}
+  s.addNotes(note('journey'));
+  s=p.addSlide();frame(s,E?'Where we are today':'Dónde estamos hoy',E?'So far':'Hasta ahora',5);
+  const cards=[[E?'Proof':'Prueba',v('stProof')],[E?"What's next":'Qué sigue',v('stNext')],[E?'Team':'Equipo',v('stTeam')]].filter(c=>c[1]);
+  const spots=[[128,360,500,O,W,OT],[690,400,440,OT,B,OI],[1190,430,400,G,B,OI]];
+  cards.forEach(([h,t],i)=>{const [x,y,dd,bg,fc,hc]=spots[i];disc(s,x,y,dd,bg);
+   txt(s,h,x+70,y+dd*.22,dd-140,60,{fontFace:HF,bold:true,fontSize:22,color:hc,align:'center'});
+   txt(s,t,x+80,y+dd*.22+70,dd-160,dd*.5,{fontFace:HF,bold:true,fontSize:17,color:fc,align:'center',fit:'shrink'})});
+  s.addNotes(note('today'));
+  s=p.addSlide();s.background={color:O};
+  ring(s,1080,80,1100,W,72,false,3);ring(s,1180,180,900,W,65,true,3);ring(s,-300,-420,760,W,72,false,3);
+  txt(s,E?'How you can help':'Cómo me pueden ayudar',128,200,1500,56,{fontFace:HF,bold:true,fontSize:19,color:OT});
+  txt(s,askLine(),128,280,1500,520,{fontFace:HF,bold:true,fontSize:44,color:W,fit:'shrink',lineSpacingMultiple:.95});
+  txt(s,contacts().join('   ·   '),128,880,1660,90,{fontSize:15,color:W,fit:'shrink'});
+  s.addNotes(note('ask'));
+  return {filename:fileBase()+(E?' 1MC presentation.pptx':' 1MC presentación.pptx'),data:await p.write({outputType:'blob'})}})}
+function plain(){const st=STAGES[rv('stage')];return [`${v('name')} · ${v('biz')} · ${v('comm')}`,'',...BLOCKS.flatMap(b=>[`${fmt(b.s)}  ${L(b.n)}: ${L(b.g)}${st.tips[b.k]?' '+L(st.tips[b.k]):''}`,...blockLines(b.k).map(l=>'   - '+l)]),'',contacts().join(' · ')].join('\n')}
+async function copy(t){try{await navigator.clipboard.writeText(t);$('cpMsg').textContent=lang==='en'?'Copied.':'Copiado.'}catch(e){$('cpMsg').textContent=lang==='en'?'Copy was blocked by the browser.':'El navegador bloqueó copiar.'}}
+function curBlock(){let el=360-secs,acc=0;for(let i=0;i<BLOCKS.length;i++){acc+=BLOCKS[i].s;if(el<acc)return i}return BLOCKS.length-1}
+function paintTimer(){$('clock').textContent=fmt(Math.max(secs,0));const run=tick||secs<360,i=run?curBlock():-1;
+ document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+ document.querySelectorAll('#bar button').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));
+ $('ftb').textContent=i>=0?L(BLOCKS[i].n):(lang==='en'?'Ready when you are':'Listo cuando tú digas');$('ftp').style.width=((360-secs)/360*100)+'%';
+ const on=document.querySelector('.cue.on');if(on&&tick&&on.dataset.i!==String(paintTimer.last)){paintTimer.last=on.dataset.i;on.scrollIntoView({behavior:'smooth',block:'center'})}}
+function toggleTimer(){const E=lang==='en';if(tick){clearInterval(tick);tick=null;$('go').textContent=E?'Resume':'Continuar';return}
+ if(secs<=0)secs=360;tick=setInterval(()=>{secs--;paintTimer();if(secs<=0){clearInterval(tick);tick=null;$('go').textContent=E?'Start':'Iniciar'}},1000);$('go').textContent=E?'Pause':'Pausa';paintTimer()}
+function resetTimer(){if(tick)clearInterval(tick);tick=null;secs=360;paintTimer.last=null;$('go').textContent=lang==='en'?'Start':'Iniciar';$('rs').setAttribute('aria-label',lang==='en'?'Reset':'Reiniciar');paintTimer()}
+
+const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);const RM=mm('(prefers-reduced-motion: reduce)');
+const IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');IO.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'}):null;
+function watch(root){const els=root.querySelectorAll('.rv:not(.in),.pop:not(.in)');if(!IO){els.forEach(e=>e.classList.add('in'));return}els.forEach(e=>IO.observe(e))}
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSeg(+b.dataset.i)});
+$('bar').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&mm('(hover:hover)'))showSeg(+b.dataset.i)});
+let ticking=false;addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;$('nav').classList.toggle('sc',y>20);if(!RM&&innerWidth>900)$('orb').style.transform=`translateY(${y*.18}px) rotate(${y*.02}deg)`;ticking=false})},{passive:true});
+if(mm('(pointer:fine)')&&!RM){
+ document.addEventListener('pointermove',e=>{const m=e.target.closest&&e.target.closest('.mag');document.querySelectorAll('.mag.mv').forEach(x=>{if(x!==m){x.style.transform='';x.classList.remove('mv')}});
+  if(m){const r=m.getBoundingClientRect();m.classList.add('mv');m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`}
+  const t=e.target.closest&&e.target.closest('.tilt');document.querySelectorAll('.tilt.tl').forEach(x=>{if(x!==t){x.style.transform='';x.classList.remove('tl')}});
+  if(t){const r=t.getBoundingClientRect();t.classList.add('tl');t.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg) translateY(-4px)`}});
+}
+if(!RM){let s=360;setInterval(()=>{s=s<=0?360:s-1;const c=$('heroClock');if(c)c.textContent=fmt(s)},1000)}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!validate())return;
+ if(step<LAST){go(step+1);return}
+ done=true;save();sendData(build());$('app').hidden=true;$('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'})});
+$('back').onclick=()=>{if(step)go(step-1)};
+$('sv').addEventListener('click',e=>{const li=e.target.closest('li.done');if(li&&(+li.dataset.i<step||validate()))go(+li.dataset.i)});
+$('f').addEventListener('input',e=>{const t=e.target;t.classList&&t.classList.remove('bad');$('err').textContent='';
+ if(t.id==='oneLiner')oneEdited=t.value.trim()!==''&&t.value.trim()!==adLib();else if(/^ad/.test(t.id||''))syncOne();
+ coach();save()});
+$('f').addEventListener('change',e=>{$('err').textContent='';const n=e.target.name;
+ if(n==='stage')drawSteps(false);if(n==='mode'){applyMode();syncOne()}if(n==='help')helpNote();coach();save()});
+$('oneReset').onclick=()=>{oneEdited=false;$('oneLiner').value=adLib();coach();save()};
+$('reset').onclick=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-id')}catch(e){}$('f').reset();step=0;maxStep=0;done=false;oneEdited=false;drawStatic()};
+$('go').onclick=toggleTimer;$('rs').onclick=resetTimer;
+$('lEN').onclick=()=>{lang='en';drawStatic();save()};$('lES').onclick=()=>{lang='es';drawStatic();save()};
+load();drawSteps(false);
+}
+</script>
+</body>
+</html>
