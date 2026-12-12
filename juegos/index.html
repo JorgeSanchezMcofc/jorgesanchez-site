@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juegos de fila</title>
-<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
+<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate, y Reflejos, donde gana el primero en picar su botón cuando la luz se pone verde. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1033);--ink:light-dark(#1b1033,#fff4d6);--card:light-dark(#fff,#2c1a52);--pink:#ff3e7f;--teal:#13c4a3}
@@ -65,9 +65,19 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 @keyframes swing{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
 #man.saved{animation:jump .5s ease-in-out infinite alternate;transform-box:view-box}
 @keyframes jump{to{transform:translateY(-14px)}}
+#rlight{margin:14px auto;padding:22px;border-radius:24px;font:800 clamp(40px,9vw,90px) "Baloo 2",system-ui;color:#fff;transition:background .05s}
+#rlight.wait{background:#3b0f6e;box-shadow:inset 0 0 30px #000a}
+#rlight.red{background:#c4002f;box-shadow:0 0 30px #ff3e7f}
+#rlight.go{background:#00c46a;box-shadow:0 0 50px #13ff9a,0 0 100px #13ff9a88;animation:pop .25s both}
+#rpads{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pad{min-height:clamp(140px,28vh,260px);font:800 clamp(28px,6vw,54px) "Baloo 2",system-ui;color:#fff;border-radius:26px;touch-action:manipulation;user-select:none}
+.pad.a{background:radial-gradient(circle at 35% 30%,#ff8ab3,#e0004f);box-shadow:0 0 20px #ff3e7f88}
+.pad.b{background:radial-gradient(circle at 35% 30%,#7cf7dc,#0a9e83);box-shadow:0 0 20px #13c4a388}
+.pad:active{transform:scale(.96)}
+.pad.won{animation:pulse .5s ease-in-out infinite alternate}
 </style></head><body><main>
 <h1>Juegos de fila</h1>
-<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button></nav>
+<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button><button id="t6" aria-pressed="false">Reflejos</button></nav>
 
 <section id="g1" class="panel">
 <div class="meta"><span id="time">60 s</span><span id="score">Aciertos: 0</span></div>
@@ -105,6 +115,13 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 <div class="wrap"><div id="gato" role="grid" aria-label="Tablero de gato"></div><div id="gbanner" class="banner" hidden></div></div>
 <p><small>Cada quien tiene máximo 3 marcas. Al poner la cuarta se borra la más vieja (la que se va desvaneciendo). No hay empates.</small></p>
 <div class="row"><button class="go" id="greset">Nueva partida</button></div>
+</section>
+<section id="g6" class="panel" hidden>
+<div class="meta"><span id="rmsg">Toquen Empezar</span><span id="rwins">Rosa 0 · Verde 0</span></div>
+<div id="rlight" class="wait">LISTOS</div>
+<div id="rpads"><button id="pa" class="pad a">ROSA</button><button id="pb" class="pad b">VERDE</button></div>
+<p><small>Cuando la luz se ponga verde, el primero en picarle a su botón gana. Si le pican antes, pierden la ronda.</small></p>
+<div class="row"><button class="go" id="rstart">Empezar</button></div>
 </section>
 <p><small>Para jugar en Park o como pasajeros.</small></p>
 </main>
@@ -169,6 +186,16 @@ if(w){gover=true;T==="X"?gx++:go++;$("gturn").textContent="¡Ganó "+T+"!";$("gw
 $("gbanner").className="banner"+(T==="O"?" y":"");$("gbanner").innerHTML=`<span>¡GANÓ ${T}!</span>`;$("gbanner").hidden=false;party(T==="X"?"#ff3e7f":"#13c4a3");if(navigator.vibrate)navigator.vibrate([100,50,200]);return}
 T=T==="X"?"O":"X";$("gturn").textContent="Turno: "+T;gdraw()};
 $("greset").onclick=greset;greset();
-function tab(n){for(let i=1;i<=5;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
-for(let i=1;i<=5;i++)$("t"+i).onclick=()=>tab(i);
+let rs="idle",rt=null,t0=0,ra=0,rb=0;
+function rset(cls,txt){$("rlight").className=cls;$("rlight").textContent=txt}
+$("rstart").onclick=()=>{clearTimeout(rt);rs="wait";$("pa").classList.remove("won");$("pb").classList.remove("won");rset("red","ESPEREN…");$("rmsg").textContent="No le piquen todavía";
+rt=setTimeout(()=>{rs="go";t0=performance.now();rset("go","¡YA!");$("rmsg").textContent="¡Píquenle!"},1500+Math.random()*3500)};
+function rhit(who){if(rs==="wait"){clearTimeout(rt);rs="idle";const w=who==="a"?"b":"a";rend(w,`${who==="a"?"Rosa":"Verde"} le picó antes`);return}
+if(rs!=="go")return;rs="idle";rend(who,Math.round(performance.now()-t0)+" ms")}
+function rend(w,why){w==="a"?ra++:rb++;$("rwins").textContent=`Rosa ${ra} · Verde ${rb}`;$("p"+w).classList.add("won");
+rset("wait",(w==="a"?"¡GANÓ ROSA!":"¡GANÓ VERDE!"));$("rmsg").textContent=why;$("rstart").textContent="Otra ronda";party(w==="a"?"#ff3e7f":"#13c4a3");if(navigator.vibrate)navigator.vibrate(150)}
+$("pa").onpointerdown=e=>{e.preventDefault();rhit("a")};$("pb").onpointerdown=e=>{e.preventDefault();rhit("b")};
+document.addEventListener("keydown",e=>{if($("g6").hidden)return;if(e.key==="a"||e.key==="A")rhit("a");if(e.key==="l"||e.key==="L")rhit("b")});
+function tab(n){for(let i=1;i<=6;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
+for(let i=1;i<=6;i++)$("t"+i).onclick=()=>tab(i);
 }</script></body></html>
