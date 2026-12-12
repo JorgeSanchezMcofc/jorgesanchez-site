@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juegos de fila</title>
-<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate, y Reflejos, donde gana el primero en picar su botón cuando la luz se pone verde. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
+<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate, y Reflejos, donde gana el primero en picar su botón cuando la luz se pone verde, y Conquista, un juego de estrategia contra la compu donde tus territorios suman gente cada segundo y mandas tropas para conquistar los del rival. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1033);--ink:light-dark(#1b1033,#fff4d6);--card:light-dark(#fff,#2c1a52);--pink:#ff3e7f;--teal:#13c4a3}
@@ -75,9 +75,10 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 .pad.b{background:radial-gradient(circle at 35% 30%,#7cf7dc,#0a9e83);box-shadow:0 0 20px #13c4a388}
 .pad:active{transform:scale(.96)}
 .pad.won{animation:pulse .5s ease-in-out infinite alternate}
+#kmap{display:block;width:100%;aspect-ratio:16/10;border-radius:22px;background:radial-gradient(circle at 50% 40%,#2a1660,#0d0628);box-shadow:0 0 0 3px #ff3e7f,0 0 28px #ff3e7f66,inset 0 0 40px #000a;touch-action:none}
 </style></head><body><main>
 <h1>Juegos de fila</h1>
-<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button><button id="t6" aria-pressed="false">Reflejos</button></nav>
+<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button><button id="t6" aria-pressed="false">Reflejos</button><button id="t7" aria-pressed="false">Conquista</button></nav>
 
 <section id="g1" class="panel">
 <div class="meta"><span id="time">60 s</span><span id="score">Aciertos: 0</span></div>
@@ -122,6 +123,12 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 <div id="rpads"><button id="pa" class="pad a">ROSA</button><button id="pb" class="pad b">VERDE</button></div>
 <p><small>Cuando la luz se ponga verde, el primero en picarle a su botón gana. Si le pican antes, pierden la ronda.</small></p>
 <div class="row"><button class="go" id="rstart">Empezar</button></div>
+</section>
+<section id="g7" class="panel" hidden>
+<div class="meta"><span id="kmsg">Tú eres rosa</span><span id="kwins">Tú 0 · Compu 0</span></div>
+<div class="wrap"><canvas id="kmap" aria-label="Mapa de Conquista"></canvas><div id="kbanner" class="banner" hidden></div></div>
+<p><small>Cada territorio tuyo suma gente cada segundo (los grandes, más rápido). Toca uno tuyo y luego otro para mandar la mitad de su gente. Si llegan más de los que hay, lo conquistas. Los grises son neutrales.</small></p>
+<div class="row"><button class="go" id="kstart">Nueva partida</button><select id="klevel" style="font:700 18px Nunito;min-height:56px;border-radius:16px;padding:6px 12px"><option value="1">Fácil</option><option value="2" selected>Normal</option><option value="3">Difícil</option></select></div>
 </section>
 <p><small>Para jugar en Park o como pasajeros.</small></p>
 </main>
@@ -196,6 +203,43 @@ function rend(w,why){w==="a"?ra++:rb++;$("rwins").textContent=`Rosa ${ra} · Ver
 rset("wait",(w==="a"?"¡GANÓ ROSA!":"¡GANÓ VERDE!"));$("rmsg").textContent=why;$("rstart").textContent="Otra ronda";party(w==="a"?"#ff3e7f":"#13c4a3");if(navigator.vibrate)navigator.vibrate(150)}
 $("pa").onpointerdown=e=>{e.preventDefault();rhit("a")};$("pb").onpointerdown=e=>{e.preventDefault();rhit("b")};
 document.addEventListener("keydown",e=>{if($("g6").hidden)return;if(e.key==="a"||e.key==="A")rhit("a");if(e.key==="l"||e.key==="L")rhit("b")});
-function tab(n){for(let i=1;i<=6;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
-for(let i=1;i<=6;i++)$("t"+i).onclick=()=>tab(i);
+
+const K={n:[],f:[],sel:-1,run:false,lt:0,ai:0,kw:0,kl:0};const kc=$("kmap"),kx=kc.getContext("2d");
+const KC={1:"#ff3e7f",2:"#13c4a3",0:"#8a83a8"};
+function kfit(){const r=kc.getBoundingClientRect();const d=devicePixelRatio||1;kc.width=r.width*d;kc.height=r.height*d;kx.setTransform(d,0,0,d,0,0);K.W=r.width;K.H=r.height}
+function knew(){kfit();const pts=[];let tries=0;while(pts.length<13&&tries<3000){tries++;const p={x:.08+Math.random()*.84,y:.1+Math.random()*.8,s:Math.random()<.3?2:1};if(pts.every(q=>Math.hypot((q.x-p.x)*1.6,q.y-p.y)>.2))pts.push(p)}
+pts.sort((a,b)=>(a.x+a.y)-(b.x+b.y));K.n=pts.map((p,i)=>({x:p.x,y:p.y,s:p.s,o:0,t:5+Math.floor(Math.random()*15)*p.s}));
+const a=K.n[0],b=K.n[K.n.length-1];a.o=1;a.t=20;a.s=2;b.o=2;b.t=20;b.s=2;K.f=[];K.sel=-1;K.run=true;K.ai=0;$("kbanner").hidden=true;$("kmsg").textContent="Tú eres rosa";K.lt=performance.now();requestAnimationFrame(kloop)}
+const kpos=n=>({x:n.x*K.W,y:n.y*K.H}),krad=n=>(n.s===2?30:22)*Math.min(1,K.W/700)+6;
+function ksend(i,j){const a=K.n[i];const k=Math.floor(a.t/2);if(k<1||i===j)return;a.t-=k;K.f.push({o:a.o,k,i,j,p:0})}
+function kai(dt){K.ai+=dt;const lv=+$("klevel").value;if(K.ai<[0,2.6,1.6,0.9][lv])return;K.ai=0;
+const mine=K.n.map((n,i)=>[n,i]).filter(([n])=>n.o===2&&n.t>=6);if(!mine.length)return;
+const tg=K.n.map((n,j)=>[n,j]).filter(([n])=>n.o!==2);if(!tg.length)return;
+const cx=mine.reduce((s,[n])=>s+n.x,0)/mine.length,cy=mine.reduce((s,[n])=>s+n.y,0)/mine.length;
+tg.sort((A,B)=>(A[0].t+Math.hypot(A[0].x-cx,A[0].y-cy)*40-(A[0].o===1?5*lv:0)-A[0].s*4)-(B[0].t+Math.hypot(B[0].x-cx,B[0].y-cy)*40-(B[0].o===1?5*lv:0)-B[0].s*4));
+const[t,j]=tg[lv===1&&Math.random()<.5?Math.floor(Math.random()*tg.length):0];
+const pow=mine.reduce((s,[n])=>s+Math.floor(n.t/2),0);if(pow>t.t+3||(lv===1&&Math.random()<.2))for(const[n,i]of mine)ksend(i,j)}
+function kloop(now){if(!K.run)return;const dt=Math.min(.1,(now-K.lt)/1000);K.lt=now;
+for(const n of K.n)if(n.o)n.t+=dt*(n.s===2?1.6:0.9);
+for(const f of K.f){const a=kpos(K.n[f.i]),b=kpos(K.n[f.j]);f.p+=dt*160/Math.max(60,Math.hypot(b.x-a.x,b.y-a.y))}
+for(const f of K.f.filter(f=>f.p>=1)){const t=K.n[f.j];if(t.o===f.o)t.t+=f.k;else{t.t-=f.k;if(t.t<0){t.t=-t.t;t.o=f.o}}}
+K.f=K.f.filter(f=>f.p<1);kai(dt);kdraw();
+const alive=o=>K.n.some(n=>n.o===o)||K.f.some(f=>f.o===o);
+if(!alive(1)||!alive(2)){K.run=false;const w=alive(1)?1:2;w===1?K.kw++:K.kl++;$("kwins").textContent=`Tú ${K.kw} · Compu ${K.kl}`;
+$("kbanner").className="banner"+(w===2?" y":"");$("kbanner").innerHTML=`<span>${w===1?"¡CONQUISTASTE TODO!":"TE CONQUISTARON"}</span>`;$("kbanner").hidden=false;$("kmsg").textContent=w===1?"¡Ganaste!":"Perdiste. ¿Otra?";if(w===1)party("#ff3e7f");return}
+requestAnimationFrame(kloop)}
+function kdraw(){kx.clearRect(0,0,K.W,K.H);
+if(K.sel>=0){const a=kpos(K.n[K.sel]);kx.setLineDash([6,8]);kx.strokeStyle="#ffffff55";kx.lineWidth=2;K.n.forEach((n,j)=>{if(j===K.sel)return;const b=kpos(n);kx.beginPath();kx.moveTo(a.x,a.y);kx.lineTo(b.x,b.y);kx.stroke()});kx.setLineDash([])}
+for(const f of K.f){const a=kpos(K.n[f.i]),b=kpos(K.n[f.j]);const x=a.x+(b.x-a.x)*f.p,y=a.y+(b.y-a.y)*f.p;
+kx.fillStyle=KC[f.o];kx.shadowColor=KC[f.o];kx.shadowBlur=12;kx.beginPath();kx.arc(x,y,5+Math.min(10,f.k/4),0,7);kx.fill();kx.shadowBlur=0;kx.fillStyle="#fff";kx.font="700 12px Nunito";kx.textAlign="center";kx.fillText(f.k,x,y-12)}
+K.n.forEach((n,i)=>{const{x,y}=kpos(n),r=krad(n);const g=kx.createRadialGradient(x-r/3,y-r/3,2,x,y,r);g.addColorStop(0,"#ffffffcc");g.addColorStop(.25,KC[n.o]);g.addColorStop(1,"#000000aa");
+kx.shadowColor=KC[n.o];kx.shadowBlur=n.o?22:6;kx.fillStyle=g;kx.beginPath();kx.arc(x,y,r,0,7);kx.fill();kx.shadowBlur=0;
+if(i===K.sel){kx.strokeStyle="#fff";kx.lineWidth=4;kx.beginPath();kx.arc(x,y,r+7+Math.sin(performance.now()/120)*2,0,7);kx.stroke()}
+kx.fillStyle="#fff";kx.font=`800 ${Math.round(r*.8)}px "Baloo 2",system-ui`;kx.textAlign="center";kx.textBaseline="middle";kx.fillText(Math.floor(n.t),x,y+1)})}
+kc.onpointerdown=e=>{if(!K.run)return;const r=kc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+const i=K.n.findIndex(n=>{const p=kpos(n);return Math.hypot(p.x-px,p.y-py)<krad(n)+10});if(i<0){K.sel=-1;return}
+if(K.sel<0){if(K.n[i].o===1)K.sel=i}else if(i===K.sel)K.sel=-1;else{ksend(K.sel,i);K.sel=K.n[i].o===1?-1:-1}};
+$("kstart").onclick=knew;addEventListener("resize",()=>{if(!$("g7").hidden)kfit()});
+function tab(n){for(let i=1;i<=7;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}if(n===7&&!K.run&&!K.n.length)knew();if(n===7)kfit()}
+for(let i=1;i<=7;i++)$("t"+i).onclick=()=>tab(i);
 }</script></body></html>
