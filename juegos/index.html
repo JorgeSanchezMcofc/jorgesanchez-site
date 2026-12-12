@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juegos de fila</title>
-<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores y ahorcado. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
+<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1033);--ink:light-dark(#1b1033,#fff4d6);--card:light-dark(#fff,#2c1a52);--pink:#ff3e7f;--teal:#13c4a3}
@@ -29,9 +29,12 @@ small{opacity:.75}
 #board button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--bg)}
 #board .r{background:var(--pink)}#board .y{background:#ffd23f;box-shadow:inset 0 0 0 3px #b98d00}
 #keys button{min-height:52px;min-width:52px;padding:6px;font-size:22px}#keys button:disabled{opacity:.3}
+#gato{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:16px auto}
+#gato button{aspect-ratio:1;min-height:0;padding:0;font:800 clamp(48px,12vw,90px) "Baloo 2",system-ui;background:var(--bg)}
+#gato .x{color:var(--pink)}#gato .o{color:var(--teal)}#gato .old{opacity:.35}#gato .w{outline:5px solid var(--ink)}
 </style></head><body><main>
 <h1>Juegos de fila</h1>
-<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button></nav>
+<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button></nav>
 
 <section id="g1" class="panel">
 <div class="meta"><span id="time">60 s</span><span id="score">Aciertos: 0</span></div>
@@ -59,6 +62,12 @@ small{opacity:.75}
 <div class="big" id="hword" style="letter-spacing:.12em"></div>
 <div id="keys" class="cats"></div>
 <div class="row"><button class="go" id="hnew">Nueva palabra</button></div>
+</section>
+<section id="g5" class="panel" hidden>
+<div class="meta"><span id="gturn">Turno: X</span><span id="gwins">X 0 · O 0</span></div>
+<div id="gato" role="grid" aria-label="Tablero de gato"></div>
+<p><small>Cada quien tiene máximo 3 marcas. Al poner la cuarta se borra la más vieja (la que se ve transparente). No hay empates.</small></p>
+<div class="row"><button class="go" id="greset">Nueva partida</button></div>
 </section>
 <p><small>Para jugar en Park o como pasajeros.</small></p>
 </main>
@@ -104,6 +113,16 @@ function hnew(){const[k,w]=H[Math.floor(Math.random()*H.length)];hw=w;hk=new Set
 $("keys").innerHTML=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].map(l=>`<button>${l}</button>`).join("");hshow()}
 $("keys").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=b.textContent;hk.add(l);if(!norm(hw).includes(l))hl--;hshow()};
 $("hnew").onclick=hnew;hnew();
-function tab(n){for(let i=1;i<=4;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
-for(let i=1;i<=4;i++)$("t"+i).onclick=()=>tab(i);
+let Q={X:[],O:[]},T="X",gover=false,gx=0,go=0;
+const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function gdraw(w){const cell=Array(9).fill("");for(const k of["X","O"])Q[k].forEach(i=>cell[i]=k);
+$("gato").innerHTML=cell.map((v,i)=>`<button data-i="${i}" class="${v.toLowerCase()} ${!gover&&v===T&&Q[T].length===3&&Q[T][0]===i?'old':''} ${w&&w.includes(i)?'w':''}" aria-label="Casilla ${i+1}">${v}</button>`).join('')}
+function greset(){Q={X:[],O:[]};T="X";gover=false;$("gturn").textContent="Turno: X";gdraw()}
+$("gato").onclick=e=>{const b=e.target.closest("button");if(!b||gover)return;const i=+b.dataset.i;if(Q.X.includes(i)||Q.O.includes(i))return;
+Q[T].push(i);if(Q[T].length>3)Q[T].shift();const w=LN.find(l=>l.every(j=>Q[T].includes(j)));
+if(w){gover=true;T==="X"?gx++:go++;$("gturn").textContent="¡Ganó "+T+"!";$("gwins").textContent=`X ${gx} · O ${go}`;gdraw(w);return}
+T=T==="X"?"O":"X";$("gturn").textContent="Turno: "+T;gdraw()};
+$("greset").onclick=greset;greset();
+function tab(n){for(let i=1;i<=5;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
+for(let i=1;i<=5;i++)$("t"+i).onclick=()=>tab(i);
 }</script></body></html>
