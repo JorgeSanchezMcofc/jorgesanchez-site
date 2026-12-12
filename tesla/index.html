@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charge Lounge</title>
+<meta name="description" content="A dark, touch-friendly home screen for a car's built-in browser while parked or charging.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1317;--panel:#1a2027;--panel2:#232b34;--ink:#f2f5f7;--dim:#9aa6b2;--acc:#ff5a4e;--line:#2e3843}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{position:relative;padding:18px max(3vw,16px) 22px;background:linear-gradient(180deg,#1c2a3a 0%,#2b2a3e 55%,#3a2c36 100%);overflow:hidden}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:100%;pointer-events:none}
+.top{position:relative;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(30px,3.4vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.clock{margin-left:auto;font-size:clamp(26px,3vw,40px);font-weight:700}
+.date{color:#c9d2db;font-size:16px}
+form#go{position:relative;display:flex;gap:10px;margin-top:16px;max-width:1240px}
+#q{flex:1;height:64px;border-radius:16px;border:2px solid #3b4652;background:#0f1317ee;padding:0 20px;font-size:20px}
+#q::placeholder{color:#7f8b97}
+#eng{height:64px;border-radius:16px;border:2px solid #3b4652;background:#0f1317ee;padding:0 14px;font-size:17px}
+.btn{height:64px;min-width:110px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:20px;padding:0 22px;cursor:pointer}
+.status{position:relative;margin-top:8px;min-height:24px;font-size:15px;color:#d5dce3}
+.status a{color:#fff;font-weight:700}
+.recent{position:relative;display:flex;gap:8px;overflow-x:auto;margin-top:6px;padding-bottom:2px}
+.recent a{flex:none;text-decoration:none;background:#ffffff14;border:1px solid #ffffff22;border-radius:999px;padding:10px 16px;font-size:15px;white-space:nowrap}
+nav.cats{display:flex;gap:10px;overflow-x:auto;padding:16px max(3vw,16px) 6px}
+nav.cats button{flex:none;height:52px;padding:0 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer}
+nav.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:10px max(3vw,16px) 30px}
+h2{font-size:22px;margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+h2 span{width:12px;height:12px;border-radius:4px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:14px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:16px;border-radius:18px;background:var(--panel);text-decoration:none;border:2px solid transparent;cursor:pointer;text-align:left}
+.tile:hover,.tile:focus-visible{border-color:var(--c)}
+.tile:active{transform:scale(.97)}
+.tile svg{width:38px;height:38px;color:var(--c)}
+.tile b{font-size:20px;line-height:1.15}
+.tile small{color:var(--dim);font-size:14px;overflow-wrap:anywhere}
+.tile .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:12px;border:0;background:#0008;color:#fff;font-size:22px;cursor:pointer}
+.add{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;background:var(--panel);padding:14px;border-radius:18px}
+.add input{flex:1 1 200px;height:54px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:17px}
+.add .btn{height:54px;font-size:18px}
+.ghost{height:54px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
+.hint{color:var(--dim);font-size:15px;margin:8px 2px 0}
+footer{padding:0 max(3vw,16px) 30px;color:var(--dim);font-size:14px}
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.box{background:var(--panel);border-radius:22px;padding:20px;width:min(640px,100%);max-height:100%;overflow:auto}
+.bh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bh h3{margin:0;font-size:26px;flex:1}
+.board{display:grid;gap:10px}
+.cell{aspect-ratio:1;border-radius:14px;border:0;background:var(--panel2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,8vw,64px);font-weight:800}
+.cell svg{width:60%;height:60%}
+.cell.up{background:#2f3a46}
+.msg{margin:12px 2px 0;font-size:18px;font-weight:700;min-height:26px}
+@media(max-width:640px){form#go{flex-wrap:wrap}#q{flex-basis:100%}#eng{flex:1}}
+@media(prefers-reduced-motion:reduce){.tile:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <circle cx="980" cy="70" r="34" fill="#ffb08a" opacity=".55"/>
+ <path d="M0 160 Q150 120 300 150 T620 140 T900 150 T1200 135 V220 H0Z" fill="#2a2638"/>
+ <path d="M0 185 Q200 160 420 178 T820 172 T1200 170 V220 H0Z" fill="#1d1c29"/>
+ <rect x="0" y="198" width="1200" height="22" fill="#121218"/>
+ <g transform="translate(860 128)">
+  <rect x="0" y="0" width="34" height="70" rx="6" fill="#3a4250"/><rect x="0" y="0" width="34" height="70" rx="6" fill="#ffffff" opacity=".06"/>
+  <rect x="7" y="10" width="20" height="14" rx="3" fill="#ff5a4e"/>
+  <path d="M34 40 C60 40 62 62 80 60" stroke="#8c96a3" stroke-width="4" fill="none"/>
+ </g>
+ <g transform="translate(930 150)">
+  <ellipse cx="80" cy="48" rx="92" ry="6" fill="#000" opacity=".35"/>
+  <path d="M0 38 Q4 22 30 18 L60 4 Q80 -2 112 4 L140 18 Q162 22 166 36 L166 42 Q166 46 160 46 L6 46 Q0 46 0 40Z" fill="#cfd6de"/>
+  <path d="M64 8 Q82 3 108 7 L128 19 L52 19Z" fill="#1b2430"/>
+  <path d="M0 38 Q4 22 30 18 L60 4 Q80 -2 112 4 L140 18 Q162 22 166 36" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+  <circle cx="36" cy="44" r="12" fill="#14161c"/><circle cx="36" cy="44" r="5" fill="#6b7480"/>
+  <circle cx="132" cy="44" r="12" fill="#14161c"/><circle cx="132" cy="44" r="5" fill="#6b7480"/>
+ </g>
+</svg>
+<div class="top"><h1>Charge Lounge</h1><span class="date" id="date"></span><span class="clock" id="clock"></span></div>
+<form id="go" autocomplete="off">
+ <input id="q" type="text" inputmode="url" enterkeyhint="go" placeholder="Type a web address or search" aria-label="Web address or search">
+ <select id="eng" aria-label="Search engine"><option value="g">Google</option><option value="d">DuckDuckGo</option><option value="b">Bing</option></select>
+ <button class="btn" type="submit">Go</button>
+</form>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="recent" id="recent"></div>
+</header>
+<nav class="cats" id="cats" aria-label="Categories"></nav>
+<main id="main"></main>
+<footer>Sites open in a new tab of your browser. Use the browser's tab list to come back here. Most video sites only play while parked.</footer>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="box"><div class="bh"><h3 id="gt"></h3><button class="ghost" id="restart" type="button">New game</button><button class="ghost" id="close" type="button">Close</button></div><div class="board" id="board"></div><p class="msg" id="gm"></p></div></div>
+<a id="out" target="_blank" rel="noopener" hidden></a>
+<script>
+{
+const I={
+ video:'<path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/>',
+ tv:'<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2l4 4 4-4M8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ music:'<path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/>',
+ map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/>',
+ game:'<rect x="2" y="7" width="20" height="11" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10v5M4.5 12.5h5" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="11" r="1.3" fill="currentColor"/><circle cx="18" cy="14" r="1.3" fill="currentColor"/>',
+ web:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+};
+const C=[
+ {id:'video',n:'Video',c:'#ff5a4e',t:[['YouTube','https://www.youtube.com'],['Netflix','https://www.netflix.com'],['Disney+','https://www.disneyplus.com'],['Prime Video','https://www.primevideo.com'],['HBO Max','https://www.hbomax.com'],['Hulu','https://www.hulu.com'],['Peacock','https://www.peacocktv.com'],['Paramount+','https://www.paramountplus.com'],['ViX','https://vix.com'],['Twitch','https://www.twitch.tv'],['Plex','https://app.plex.tv']]},
+ {id:'tv',n:'Live TV',c:'#5aa9ff',t:[['BTV','https://web.btv.mx'],['YouTube TV','https://tv.youtube.com'],['Pluto TV','https://pluto.tv'],['Tubi','https://tubitv.com'],['Sling TV','https://www.sling.com']]},
+ {id:'music',n:'Music and radio',c:'#c38bff',t:[['Spotify','https://open.spotify.com'],['YouTube Music','https://music.youtube.com'],['Apple Music','https://music.apple.com'],['TuneIn Radio','https://tunein.com'],['iHeartRadio','https://www.iheart.com'],['Pandora','https://www.pandora.com'],['SoundCloud','https://soundcloud.com'],['Radio Garden','https://radio.garden']]},
+ {id:'map',n:'Maps and charging',c:'#3fd0b4',t:[['Google Maps','https://www.google.com/maps'],['Waze live map','https://www.waze.com/live-map'],['PlugShare','https://www.plugshare.com'],['A Better Route Planner','https://abetterrouteplanner.com'],['Weather','https://weather.com'],['Windy','https://www.windy.com']]},
+ {id:'game',n:'Games',c:'#ffc145',t:[['Memory match','#memory'],['Tic-tac-toe','#ttt'],['Lichess','https://lichess.org'],['Wordle','https://www.nytimes.com/games/wordle']]},
+ {id:'web',n:'Web',c:'#9fb3c8',t:[['Google','https://www.google.com'],['Google News','https://news.google.com'],['Wikipedia','https://www.wikipedia.org'],['Claude','https://claude.ai']]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mine=ld('cl.mine',[]),recent=ld('cl.recent',[]),cat=ld('cl.cat','all'),edit=false;
+$('#eng').value=ld('cl.eng','g');
+const host=u=>{try{return new URL(u).host.replace(/^www\./,'')}catch(e){return u}};
+const tile=(n,u,c,ic,i)=>u[0]==='#'
+ ?`<button class="tile" type="button" data-g="${u.slice(1)}" style="--c:${c}"><svg viewBox="0 0 24 24">${I[ic]}</svg><span><b>${esc(n)}</b><br><small>Built in</small></span></button>`
+ :`<a class="tile" href="${esc(u)}" target="_blank" rel="noopener" data-u="${esc(u)}" style="--c:${c}"><svg viewBox="0 0 24 24">${I[ic]}</svg><span><b>${esc(n)}</b><br><small>${esc(host(u))}</small></span>${i!=null&&edit?`<button class="x" type="button" data-del="${i}" aria-label="Remove ${esc(n)}">×</button>`:''}</a>`;
+function draw(){
+ const all=[{id:'all',n:'All'},{id:'mine',n:'My tiles'},...C];
+ $('#cats').innerHTML=all.map(x=>`<button type="button" data-c="${x.id}" aria-pressed="${cat===x.id}">${x.n}</button>`).join('');
+ const mineSec=`<h2><span style="background:var(--acc)"></span>My tiles</h2>
+ <div class="grid">${mine.map((m,i)=>tile(m.n,m.u,'#ff5a4e','star',i)).join('')}</div>
+ ${mine.length?'':'<p class="hint">Nothing saved yet. Add your own sites here, like your Plex or Jellyfin server.</p>'}
+ <form class="add" id="add" autocomplete="off"><input id="an" placeholder="Name" aria-label="Tile name"><input id="au" placeholder="Address, like 192.168.1.20:8096" aria-label="Tile address"><button class="btn" type="submit">Add</button>${mine.length?`<button class="ghost" id="ed" type="button">${edit?'Done':'Edit'}</button>`:''}</form>
+ <p class="hint">Saved only in this browser.</p>`;
+ const secs=C.filter(x=>cat==='all'||cat===x.id).map(x=>`<h2><span style="background:${x.c}"></span>${x.n}</h2><div class="grid">${x.t.map(t=>tile(t[0],t[1],x.c,x.id)).join('')}</div>`).join('');
+ $('#main').innerHTML=cat==='mine'?mineSec:cat==='all'?(mine.length?mineSec:'')+secs+(mine.length?'':mineSec):secs;
+ $('#recent').innerHTML=recent.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" data-u="${esc(u)}">${esc(host(u))}</a>`).join('');
+}
+const ENG={g:'https://www.google.com/search?q=',d:'https://duckduckgo.com/?q=',b:'https://www.bing.com/search?q='};
+function resolve(s){
+ s=s.trim(); if(!s) return '';
+ if(/^https?:\/\//i.test(s)) return s;
+ if(!/\s/.test(s)&&/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(\/.*)?$/i.test(s)) return 'http://'+s;
+ if(!/\s/.test(s)&&/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/.test(s)) return 'https://'+s;
+ return ENG[$('#eng').value]+encodeURIComponent(s);
+}
+function remember(u){recent=[u,...recent.filter(x=>x!==u)].slice(0,8);sv('cl.recent',recent)}
+$('#go').addEventListener('submit',e=>{
+ e.preventDefault();
+ const u=resolve($('#q').value); if(!u) return;
+ const a=$('#out'); a.href=u; a.click();
+ remember(u); draw();
+ $('#status').innerHTML=`Opening ${esc(host(u))}. Didn't open? <a href="${esc(u)}" target="_blank" rel="noopener">Tap here</a>`;
+ $('#q').value='';
+});
+$('#eng').addEventListener('change',e=>sv('cl.eng',e.target.value));
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;sv('cl.cat',cat);draw()});
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');
+ if(d){e.preventDefault();e.stopPropagation();mine.splice(+d.dataset.del,1);sv('cl.mine',mine);if(!mine.length)edit=false;draw();return}
+ if(e.target.closest('#ed')){edit=!edit;draw();return}
+ const g=e.target.closest('[data-g]'); if(g){openGame(g.dataset.g);return}
+ const a=e.target.closest('a[data-u]'); if(a&&a.closest('#main,#recent')){if(edit&&a.closest('#main')){e.preventDefault();return}remember(a.dataset.u);setTimeout(draw,50)}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='add')return; e.preventDefault();
+ const n=$('#an').value.trim(),raw=$('#au').value.trim(); if(!raw)return;
+ const u=/^https?:\/\//i.test(raw)?raw:(/^(localhost|\d{1,3}(\.\d{1,3}){3})/.test(raw)?'http://':'https://')+raw;
+ mine.push({n:n||host(u),u}); sv('cl.mine',mine); draw();
+});
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});$('#date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
+tick(); setInterval(tick,15000);
+
+/* games */
+const SH=['<circle cx="12" cy="12" r="9" fill="#ff5a4e"/>','<rect x="4" y="4" width="16" height="16" rx="3" fill="#5aa9ff"/>','<path d="M12 3l9 17H3z" fill="#ffc145"/>','<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z" fill="#c38bff"/>','<path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12z" fill="#ff7eb6"/>','<path d="M12 2l10 10-10 10L2 12z" fill="#3fd0b4"/>','<path d="M3 9h18v6H3z" fill="#f2f5f7"/><path d="M9 3h6v18H9z" fill="#f2f5f7"/>','<circle cx="12" cy="12" r="9" fill="none" stroke="#ffb08a" stroke-width="4"/>'];
+let G={};
+function openGame(k){G={k};$('#ov').classList.add('on');(k==='memory'?mem:ttt)();$('#close').focus()}
+$('#close').onclick=()=>$('#ov').classList.remove('on');
+$('#restart').onclick=()=>(G.k==='memory'?mem:ttt)();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').classList.remove('on')});
+function mem(){
+ $('#gt').textContent='Memory match';
+ const deck=[...Array(8).keys(),...Array(8).keys()].sort(()=>Math.random()-.5);
+ Object.assign(G,{deck,up:[],done:new Set(),tries:0,lock:false});
+ const b=$('#board'); b.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+ b.innerHTML=deck.map((_,i)=>`<button class="cell" type="button" data-m="${i}" aria-label="Card ${i+1}"></button>`).join('');
+ $('#gm').textContent='Find all 8 pairs.';
+ b.onclick=e=>{
+  const c=e.target.closest('[data-m]'); if(!c||G.lock)return; const i=+c.dataset.m;
+  if(G.done.has(i)||G.up.includes(i))return;
+  c.classList.add('up'); c.innerHTML=`<svg viewBox="0 0 24 24">${SH[deck[i]]}</svg>`; G.up.push(i);
+  if(G.up.length<2)return; G.tries++;
+  const [a,z]=G.up;
+  if(deck[a]===deck[z]){G.done.add(a);G.done.add(z);G.up=[];
+   $('#gm').textContent=G.done.size===16?`All pairs found in ${G.tries} tries.`:`${G.done.size/2} of 8 pairs. Tries: ${G.tries}`;}
+  else{G.lock=true;setTimeout(()=>{for(const j of G.up){const el=b.querySelector(`[data-m="${j}"]`);el.classList.remove('up');el.innerHTML=''}G.up=[];G.lock=false},700)}
+ };
+}
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win=s=>{for(const l of L){if(s[l[0]]&&s[l[0]]===s[l[1]]&&s[l[0]]===s[l[2]])return s[l[0]]}return s.every(Boolean)?'draw':''};
+function best(s){
+ for(const p of ['O','X'])for(const l of L){const v=l.map(i=>s[i]);if(v.filter(x=>x===p).length===2&&v.includes(''))return l[v.indexOf('')]}
+ if(!s[4])return 4; const free=s.map((v,i)=>v?-1:i).filter(i=>i>=0);
+ const cor=free.filter(i=>[0,2,6,8].includes(i)); const pool=cor.length?cor:free; return pool[Math.floor(Math.random()*pool.length)];
+}
+function ttt(){
+ $('#gt').textContent='Tic-tac-toe'; G.s=Array(9).fill(''); G.over=false;
+ const b=$('#board'); b.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+ const paint=()=>{b.innerHTML=G.s.map((v,i)=>`<button class="cell" type="button" data-t="${i}" style="color:${v==='X'?'#ff5a4e':'#5aa9ff'}" aria-label="Square ${i+1} ${v||'empty'}">${v}</button>`).join('')};
+ paint(); $('#gm').textContent='You are X. Tap a square.';
+ b.onclick=e=>{
+  const c=e.target.closest('[data-t]'); if(!c||G.over)return; const i=+c.dataset.t; if(G.s[i])return;
+  G.s[i]='X'; let w=win(G.s);
+  if(!w){G.s[best(G.s)]='O'; w=win(G.s)}
+  paint();
+  if(w){G.over=true;$('#gm').textContent=w==='draw'?'Draw. Try again?':w==='X'?'You win!':'The car wins this one.'}
+ };
+}
+draw();
+}
+</script>
+</body>
+</html>
