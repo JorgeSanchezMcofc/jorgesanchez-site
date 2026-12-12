@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos de fila</title>
+<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores y ahorcado. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1033);--ink:light-dark(#1b1033,#fff4d6);--card:light-dark(#fff,#2c1a52);--pink:#ff3e7f;--teal:#13c4a3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+h1,h2,.big{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
+button{font:700 20px Nunito,system-ui,sans-serif;min-height:56px;padding:10px 22px;border:0;border-radius:16px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{background:var(--pink);color:#fff}.ok{background:var(--teal);color:#06231d}
+.panel{background:var(--card);border-radius:28px;padding:clamp(20px,4vw,40px);text-align:center}
+.big{font-size:clamp(44px,9vw,110px);margin:18px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.row button{flex:1 1 200px;font-size:24px;min-height:80px}
+.meta{display:flex;justify-content:space-between;font-weight:700;font-size:22px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.cats span{background:var(--bg);padding:8px 14px;border-radius:12px;font-weight:700}
+small{opacity:.75}
+[hidden]{display:none!important}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:620px;margin:16px auto;background:#2457d6;padding:10px;border-radius:20px}
+#board button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--bg)}
+#board .r{background:var(--pink)}#board .y{background:#ffd23f;box-shadow:inset 0 0 0 3px #b98d00}
+#keys button{min-height:52px;min-width:52px;padding:6px;font-size:22px}#keys button:disabled{opacity:.3}
+</style></head><body><main>
+<h1>Juegos de fila</h1>
+<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button></nav>
+
+<section id="g1" class="panel">
+<div class="meta"><span id="time">60 s</span><span id="score">Aciertos: 0</span></div>
+<label><small>Categoría</small><br><select id="cat" style="font:700 18px Nunito;min-height:48px;border-radius:12px;padding:6px 12px"></select></label>
+<div class="big" id="word">¿Listos?</div>
+<p id="hint"><small>Uno describe o actúa la palabra sin decirla. Los demás adivinan.</small></p>
+<div class="row" id="startRow"><button class="go" id="start">Empezar 60 segundos</button></div>
+<div class="row" id="playRow" hidden><button class="ok" id="hit">¡Adivinaron!</button><button id="skip">Pasar</button></div>
+</section>
+
+<section id="g2" class="panel" hidden>
+<div class="meta"><span id="btime">90 s</span><span>Letra</span></div>
+<div class="big" id="letter">?</div>
+<div class="cats" id="bcats"></div>
+<p><small>Cada quien dice en voz alta una palabra por categoría que empiece con la letra. El primero que termina grita ¡Basta!</small></p>
+<div class="row"><button class="go" id="bstart">Nueva letra</button></div>
+</section>
+<section id="g3" class="panel" hidden>
+<div class="meta"><span id="turn">Turno: rojo</span><span id="wins">Rojo 0 · Amarillo 0</span></div>
+<div id="board" role="grid" aria-label="Tablero de 4 en línea"></div>
+<div class="row"><button class="go" id="reset4">Nueva partida</button></div>
+</section>
+<section id="g4" class="panel" hidden>
+<div class="meta"><span id="lives">Vidas: 6</span><span id="hcat"></span></div>
+<div class="big" id="hword" style="letter-spacing:.12em"></div>
+<div id="keys" class="cats"></div>
+<div class="row"><button class="go" id="hnew">Nueva palabra</button></div>
+</section>
+<p><small>Para jugar en Park o como pasajeros.</small></p>
+</main>
+<script>{
+const W={"Animales":["jirafa","pingüino","tiburón","canguro","pulpo","camello","koala","murciélago","flamenco","cocodrilo","tortuga","delfín","búho","zorrillo","caballo","abeja","elefante","perico","mapache","colibrí"],
+"Comida":["tacos al pastor","pozole","sushi","hamburguesa","elote","tamales","pizza","enchiladas","helado","churros","guacamole","barbacoa","pan de muerto","chilaquiles","flan","palomitas","menudo","quesadilla","mole","cabrito"],
+"Películas":["Coco","Titanic","Toy Story","Shrek","Star Wars","El Rey León","Jurassic Park","Harry Potter","Frozen","Spider-Man","Avengers","Buscando a Nemo","Volver al futuro","Rocky","Mi pobre angelito","Cars","Encanto","Batman","El Grinch","Top Gun"],
+"Lugares":["playa","aeropuerto","hospital","estadio","biblioteca","Torre Eiffel","Cancún","gasolinera","cine","supermercado","Disney","Monterrey","volcán","pirámides","gimnasio","Nueva York","boda","iglesia","rancho","escuela"],
+"Acciones":["bailar cumbia","manejar","nadar","dormir","cocinar","pescar","tomarse una selfie","cambiar un pañal","jugar fútbol","pedir un Uber","esquiar","cantar karaoke","barrer","andar en bici","boxear","maquillarse","tocar guitarra","pintar","estornudar","hacer yoga"],
+"Famosos":["Shakira","Messi","Bad Bunny","Luis Miguel","Chespirito","Taylor Swift","Canelo","Elon Musk","Thalía","Selena","Cristiano Ronaldo","Michael Jackson","Frida Kahlo","Peso Pluma","Juan Gabriel","Karol G","Pedro Infante","Checo Pérez","Eugenio Derbez","Beyoncé"]};
+const $=id=>document.getElementById(id);
+const cat=$("cat");cat.innerHTML=["Todas",...Object.keys(W)].map(c=>`<option>${c}</option>`).join('');
+let pool=[],score=0,left=0,tick=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function next(){if(!pool.length)pool=shuffle(cat.value==="Todas"?Object.values(W).flat():[...W[cat.value]]);$("word").textContent=pool.pop()}
+function end(){clearInterval(tick);tick=null;$("word").textContent=`¡Tiempo! ${score} aciertos`;$("startRow").hidden=false;$("playRow").hidden=true;$("start").textContent="Otra ronda"}
+$("start").onclick=()=>{score=0;left=60;pool=[];$("score").textContent="Aciertos: 0";$("time").textContent="60 s";$("startRow").hidden=true;$("playRow").hidden=false;next();
+tick=setInterval(()=>{left--;$("time").textContent=left+" s";if(left<=0)end()},1000)};
+$("hit").onclick=()=>{score++;$("score").textContent="Aciertos: "+score;next()};
+$("skip").onclick=next;
+const C=["Nombre","Apellido","País","Ciudad","Comida","Fruta o verdura","Animal","Color","Marca","Artista","Película","Cosa"],L="ABCDEFGHIJLMNOPRSTV";
+let bt=null;
+$("bstart").onclick=()=>{clearInterval(bt);$("letter").textContent=L[Math.floor(Math.random()*L.length)];
+$("bcats").innerHTML=shuffle([...C]).slice(0,6).map(c=>`<span>${c}</span>`).join('');let s=90;$("btime").textContent=s+" s";
+bt=setInterval(()=>{s--;$("btime").textContent=s>0?s+" s":"¡Basta!";if(s<=0)clearInterval(bt)},1000)};
+
+let G=[],P=1,over=false,wr=0,wy=0;
+function draw4(){$("board").innerHTML=G.map((v,i)=>`<button data-c="${i%7}" class="${v===1?'r':v===2?'y':''}" aria-label="Columna ${i%7+1}"></button>`).join('')}
+function reset4(){G=Array(42).fill(0);P=1;over=false;$("turn").textContent="Turno: rojo";draw4()}
+function win(r,c){const p=G[r*7+c];for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(const s of[1,-1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&G[rr*7+cc]===p){n++;rr+=dr*s;cc+=dc*s}}if(n>=4)return true}return false}
+$("board").onclick=e=>{const b=e.target.closest("button");if(!b||over)return;const c=+b.dataset.c;for(let r=5;r>=0;r--){if(!G[r*7+c]){G[r*7+c]=P;draw4();
+if(win(r,c)){over=true;P===1?wr++:wy++;$("turn").textContent=(P===1?"¡Ganó rojo!":"¡Ganó amarillo!");$("wins").textContent=`Rojo ${wr} · Amarillo ${wy}`}
+else if(!G.includes(0)){over=true;$("turn").textContent="Empate"}
+else{P=3-P;$("turn").textContent="Turno: "+(P===1?"rojo":"amarillo")}return}}};
+$("reset4").onclick=reset4;reset4();
+const H=Object.entries(W).flatMap(([k,v])=>v.map(w=>[k,w]));let hw="",hk=new Set(),hl=6;
+const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
+function hshow(){const done=[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch));
+$("hword").textContent=[...hw].map((ch,i)=>{const n=norm(hw)[i];return /[A-ZÑ]/.test(n)&&!hk.has(n)&&hl>0?"_":ch.toUpperCase()}).join("");
+$("lives").textContent=hl>0?(done?"¡Ganaron!":"Vidas: "+hl):"¡Perdieron!";
+document.querySelectorAll("#keys button").forEach(b=>b.disabled=hk.has(b.textContent)||hl<=0||done)}
+function hnew(){const[k,w]=H[Math.floor(Math.random()*H.length)];hw=w;hk=new Set();hl=6;$("hcat").textContent=k;
+$("keys").innerHTML=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].map(l=>`<button>${l}</button>`).join("");hshow()}
+$("keys").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=b.textContent;hk.add(l);if(!norm(hw).includes(l))hl--;hshow()};
+$("hnew").onclick=hnew;hnew();
+function tab(n){for(let i=1;i<=4;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
+for(let i=1;i<=4;i++)$("t"+i).onclick=()=>tab(i);
+}</script></body></html>
