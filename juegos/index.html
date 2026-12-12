@@ -25,7 +25,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cats span{background:var(--bg);padding:8px 14px;border-radius:12px;font-weight:700}
 small{opacity:.75}
 [hidden]{display:none!important}
-#c4wrap{position:relative;max-width:640px;margin:16px auto}
+#c4wrap,.wrap{position:relative;max-width:640px;margin:16px auto}
 #board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px;border-radius:22px;
 background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 3px #ff3e7f,0 0 28px #ff3e7f88,0 0 60px #13c4a355,inset 0 0 30px #000a;overflow:hidden}
 #board button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#0a0420,#1c0f3a);box-shadow:inset 0 4px 10px #000c;position:relative}
@@ -38,15 +38,22 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 #board .win{animation:pulse .6s ease-in-out infinite alternate;z-index:2}
 @keyframes pulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.15);filter:brightness(1.5);box-shadow:0 0 30px #fff,0 0 50px currentColor}}
 #board.done button:not(.win){opacity:.35;transition:opacity .4s}
-#banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
-#banner span{font:800 clamp(40px,10vw,84px) "Baloo 2",system-ui;color:#fff;text-shadow:0 0 12px var(--pink),0 0 30px var(--pink),4px 4px 0 #1b1033;transform:rotate(-6deg);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;background:#1b1033cc;padding:4px 24px;border-radius:18px}
-#banner.y span{text-shadow:0 0 12px #ffd23f,0 0 30px #ffbf00,4px 4px 0 #1b1033}
+#banner,.banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+#banner span,.banner span{font:800 clamp(40px,10vw,84px) "Baloo 2",system-ui;color:#fff;text-shadow:0 0 12px var(--pink),0 0 30px var(--pink),4px 4px 0 #1b1033;transform:rotate(-6deg);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;background:#1b1033cc;padding:4px 24px;border-radius:18px}
+#banner.y span,.banner.y span{text-shadow:0 0 12px #ffd23f,0 0 30px #ffbf00,4px 4px 0 #1b1033}
 @keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(-6deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 #keys button{min-height:52px;min-width:52px;padding:6px;font-size:22px}#keys button:disabled{opacity:.3}
 #gato{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:16px auto}
 #gato button{aspect-ratio:1;min-height:0;padding:0;font:800 clamp(48px,12vw,90px) "Baloo 2",system-ui;background:var(--bg)}
-#gato .x{color:var(--pink)}#gato .o{color:var(--teal)}#gato .old{opacity:.35}#gato .w{outline:5px solid var(--ink)}
+#gato{padding:12px;border-radius:22px;background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 3px #13c4a3,0 0 28px #13c4a388,inset 0 0 30px #000a}
+#gato button{background:radial-gradient(circle at 50% 40%,#1c0f3a,#0a0420);box-shadow:inset 0 4px 10px #000c}
+#gato .x{color:#ff5a92;text-shadow:0 0 10px #ff3e7f,0 0 24px #ff3e7f}#gato .o{color:#3cf0c8;text-shadow:0 0 10px #13c4a3,0 0 24px #13c4a3}
+#gato .new{animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}
+#gato .old{animation:fade 1.4s ease-in-out infinite;text-decoration:line-through wavy}
+@keyframes fade{0%,100%{opacity:.6;filter:blur(0)}50%{opacity:.12;filter:blur(2px)}}
+#gato .w{animation:pulse .6s ease-in-out infinite alternate;outline:4px solid #fff}
+#gato.done button:not(.w){opacity:.3}
 </style></head><body><main>
 <h1>Juegos de fila</h1>
 <nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button></nav>
@@ -80,8 +87,8 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 </section>
 <section id="g5" class="panel" hidden>
 <div class="meta"><span id="gturn">Turno: X</span><span id="gwins">X 0 · O 0</span></div>
-<div id="gato" role="grid" aria-label="Tablero de gato"></div>
-<p><small>Cada quien tiene máximo 3 marcas. Al poner la cuarta se borra la más vieja (la que se ve transparente). No hay empates.</small></p>
+<div class="wrap"><div id="gato" role="grid" aria-label="Tablero de gato"></div><div id="gbanner" class="banner" hidden></div></div>
+<p><small>Cada quien tiene máximo 3 marcas. Al poner la cuarta se borra la más vieja (la que se va desvaneciendo). No hay empates.</small></p>
 <div class="row"><button class="go" id="greset">Nueva partida</button></div>
 </section>
 <p><small>Para jugar en Park o como pasajeros.</small></p>
@@ -134,14 +141,15 @@ function hnew(){const[k,w]=H[Math.floor(Math.random()*H.length)];hw=w;hk=new Set
 $("keys").innerHTML=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].map(l=>`<button>${l}</button>`).join("");hshow()}
 $("keys").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=b.textContent;hk.add(l);if(!norm(hw).includes(l))hl--;hshow()};
 $("hnew").onclick=hnew;hnew();
-let Q={X:[],O:[]},T="X",gover=false,gx=0,go=0;
+let Q={X:[],O:[]},T="X",gover=false,gx=0,go=0,gl=-1;
 const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function gdraw(w){const cell=Array(9).fill("");for(const k of["X","O"])Q[k].forEach(i=>cell[i]=k);
-$("gato").innerHTML=cell.map((v,i)=>`<button data-i="${i}" class="${v.toLowerCase()} ${!gover&&v===T&&Q[T].length===3&&Q[T][0]===i?'old':''} ${w&&w.includes(i)?'w':''}" aria-label="Casilla ${i+1}">${v}</button>`).join('')}
-function greset(){Q={X:[],O:[]};T="X";gover=false;$("gturn").textContent="Turno: X";gdraw()}
+$("gato").innerHTML=cell.map((v,i)=>`<button data-i="${i}" class="${v.toLowerCase()} ${!gover&&v===T&&Q[T].length===3&&Q[T][0]===i?'old':''} ${i===gl?'new':''} ${w&&w.includes(i)?'w':''}" aria-label="Casilla ${i+1}">${v}</button>`).join('');$("gato").classList.toggle("done",!!w)}
+function greset(){Q={X:[],O:[]};T="X";gover=false;gl=-1;$("gbanner").hidden=true;$("gturn").textContent="Turno: X";gdraw()}
 $("gato").onclick=e=>{const b=e.target.closest("button");if(!b||gover)return;const i=+b.dataset.i;if(Q.X.includes(i)||Q.O.includes(i))return;
-Q[T].push(i);if(Q[T].length>3)Q[T].shift();const w=LN.find(l=>l.every(j=>Q[T].includes(j)));
-if(w){gover=true;T==="X"?gx++:go++;$("gturn").textContent="¡Ganó "+T+"!";$("gwins").textContent=`X ${gx} · O ${go}`;gdraw(w);return}
+Q[T].push(i);gl=i;if(Q[T].length>3)Q[T].shift();const w=LN.find(l=>l.every(j=>Q[T].includes(j)));
+if(w){gover=true;T==="X"?gx++:go++;$("gturn").textContent="¡Ganó "+T+"!";$("gwins").textContent=`X ${gx} · O ${go}`;gdraw(w);
+$("gbanner").className="banner"+(T==="O"?" y":"");$("gbanner").innerHTML=`<span>¡GANÓ ${T}!</span>`;$("gbanner").hidden=false;party(T==="X"?"#ff3e7f":"#13c4a3");if(navigator.vibrate)navigator.vibrate([100,50,200]);return}
 T=T==="X"?"O":"X";$("gturn").textContent="Turno: "+T;gdraw()};
 $("greset").onclick=greset;greset();
 function tab(n){for(let i=1;i<=5;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}}
