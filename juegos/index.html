@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juegos de fila</title>
-<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate, y Reflejos, donde gana el primero en picar su botón cuando la luz se pone verde, y Conquista, un juego de estrategia contra la compu donde tus territorios suman gente cada segundo y mandas tropas para conquistar los del rival. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
+<meta name="description" content="Una página de juegos de fiesta en español para jugar en grupo en una pantalla grande. Tiene Adivina la palabra, donde un jugador describe o actúa palabras contra el reloj, Basta, con letra al azar y categorías, 4 en línea para dos jugadores, ahorcado y gato infinito, donde la marca más vieja se borra y nunca hay empate, y Reflejos, donde gana el primero en picar su botón cuando la luz se pone verde, y Conquista, un juego de estrategia contra la compu donde tus territorios suman gente cada segundo y mandas tropas para conquistar los del rival, y Probetas, un rompecabezas de acomodar los colores para que cada probeta quede de un solo color. Botones grandes, marcador y cronómetro, pensado para pantalla táctil.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1033);--ink:light-dark(#1b1033,#fff4d6);--card:light-dark(#fff,#2c1a52);--pink:#ff3e7f;--teal:#13c4a3}
@@ -76,9 +76,17 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 .pad:active{transform:scale(.96)}
 .pad.won{animation:pulse .5s ease-in-out infinite alternate}
 #kmap{display:block;width:100%;aspect-ratio:16/10;border-radius:22px;background:radial-gradient(circle at 50% 40%,#2a1660,#0d0628);box-shadow:0 0 0 3px #ff3e7f,0 0 28px #ff3e7f66,inset 0 0 40px #000a;touch-action:none}
+#tubes{display:flex;flex-wrap:wrap;gap:clamp(10px,2.5vw,22px);justify-content:center;padding:18px 6px}
+.tube{width:clamp(46px,8vw,70px);height:clamp(190px,30vw,260px);padding:6px 5px;border-radius:6px 6px 34px 34px;border:3px solid #ffffffaa;background:linear-gradient(90deg,#ffffff14,#ffffff30 30%,#ffffff08 60%);display:flex;flex-direction:column-reverse;gap:2px;overflow:hidden;cursor:pointer;transition:transform .2s;box-shadow:0 0 14px #ffffff22}
+.tube.sel{transform:translateY(-22px);border-color:#fff;box-shadow:0 0 22px #fff}
+.tube.full{border-color:#13ff9a;box-shadow:0 0 18px #13ff9a}
+.tube .lq{flex:0 0 calc(25% - 2px);border-radius:3px;box-shadow:inset 0 -6px 10px #0004,inset 6px 0 8px #fff3;animation:fill .3s ease-out}
+.tube .lq:first-child{border-radius:3px 3px 28px 28px}
+@keyframes fill{from{opacity:.2;transform:scaleY(.4)}to{opacity:1;transform:none}}
+.tube.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style></head><body><main>
 <h1>Juegos de fila</h1>
-<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button><button id="t6" aria-pressed="false">Reflejos</button><button id="t7" aria-pressed="false">Conquista</button></nav>
+<nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button><button id="t6" aria-pressed="false">Reflejos</button><button id="t7" aria-pressed="false">Conquista</button><button id="t8" aria-pressed="false">Probetas</button></nav>
 
 <section id="g1" class="panel">
 <div class="meta"><span id="time">60 s</span><span id="score">Aciertos: 0</span></div>
@@ -129,6 +137,12 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 <div class="wrap"><canvas id="kmap" aria-label="Mapa de Conquista"></canvas><div id="kbanner" class="banner" hidden></div></div>
 <p><small>Cada territorio tuyo suma gente cada segundo (los grandes, más rápido). Toca uno tuyo y luego otro para mandar la mitad de su gente. Si llegan más de los que hay, lo conquistas. Los grises son neutrales.</small></p>
 <div class="row"><button class="go" id="kstart">Nueva partida</button><select id="klevel" style="font:700 18px Nunito;min-height:56px;border-radius:16px;padding:6px 12px"><option value="1">Fácil</option><option value="2" selected>Normal</option><option value="3">Difícil</option></select></div>
+</section>
+<section id="g8" class="panel" hidden>
+<div class="meta"><span id="wmsg">Toca una probeta y luego otra</span><span id="wmoves">Movimientos: 0</span></div>
+<div class="wrap"><div id="tubes"></div><div id="wbanner" class="banner" hidden></div></div>
+<p><small>Pasa el color de arriba a otra probeta que esté vacía o que tenga ese mismo color arriba, con espacio. Gana cuando cada probeta tenga un solo color.</small></p>
+<div class="row"><button class="go" id="wnew">Nuevo nivel</button><button id="wundo">Deshacer</button><select id="wlevel" style="font:700 18px Nunito;min-height:56px;border-radius:16px;padding:6px 12px"><option value="4">Fácil</option><option value="6" selected>Normal</option><option value="9">Difícil</option></select></div>
 </section>
 <p><small>Para jugar en Park o como pasajeros.</small></p>
 </main>
@@ -240,6 +254,21 @@ kc.onpointerdown=e=>{if(!K.run)return;const r=kc.getBoundingClientRect(),px=e.cl
 const i=K.n.findIndex(n=>{const p=kpos(n);return Math.hypot(p.x-px,p.y-py)<krad(n)+10});if(i<0){K.sel=-1;return}
 if(K.sel<0){if(K.n[i].o===1)K.sel=i}else if(i===K.sel)K.sel=-1;else{ksend(K.sel,i);K.sel=K.n[i].o===1?-1:-1}};
 $("kstart").onclick=knew;addEventListener("resize",()=>{if(!$("g7").hidden)kfit()});
-function tab(n){for(let i=1;i<=7;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}if(n===7&&!K.run&&!K.n.length)knew();if(n===7)kfit()}
-for(let i=1;i<=7;i++)$("t"+i).onclick=()=>tab(i);
+
+const WC=["#ff3e7f","#13c4a3","#ffd23f","#2f7bff","#a24bff","#ff8a1f","#7be33a","#ff5ad9","#8b5a2b"];let WT=[],wsel=-1,wm=0,wh=[];
+function wnew(){const n=+$("wlevel").value;let all=[];for(let c=0;c<n;c++)for(let k=0;k<4;k++)all.push(c);
+do{shuffle(all);WT=[];for(let i=0;i<n;i++)WT.push(all.slice(i*4,i*4+4))}while(WT.some(t=>t.every(x=>x===t[0])));
+WT.push([],[]);wsel=-1;wm=0;wh=[];$("wbanner").hidden=true;$("wmsg").textContent="Toca una probeta y luego otra";wdraw()}
+function wdraw(){$("wmoves").textContent="Movimientos: "+wm;$("tubes").innerHTML=WT.map((t,i)=>`<div class="tube${i===wsel?' sel':''}${t.length===4&&t.every(x=>x===t[0])?' full':''}" data-i="${i}">${t.map(c=>`<div class="lq" style="background:${WC[c]}"></div>`).join('')}</div>`).join('')}
+function wpour(a,b){const A=WT[a],B=WT[b];if(!A.length||B.length>=4)return false;const c=A[A.length-1];if(B.length&&B[B.length-1]!==c)return false;
+wh.push(JSON.stringify(WT));while(A.length&&A[A.length-1]===c&&B.length<4)B.push(A.pop());wm++;return true}
+$("tubes").onclick=e=>{const el=e.target.closest(".tube");if(!el)return;const i=+el.dataset.i;
+if(wsel<0){if(WT[i].length)wsel=i;wdraw();return}
+if(i===wsel){wsel=-1;wdraw();return}
+const ok=wpour(wsel,i);wsel=-1;wdraw();if(!ok){const t=$("tubes").children[i];t.classList.add("shake");return}
+if(WT.every(t=>!t.length||(t.length===4&&t.every(x=>x===t[0])))){$("wmsg").textContent=`¡Lo lograste en ${wm} movimientos!`;$("wbanner").className="banner";$("wbanner").innerHTML="<span>¡COLORES LISTOS!</span>";$("wbanner").hidden=false;party("#2f7bff")}};
+$("wundo").onclick=()=>{if(!wh.length)return;WT=JSON.parse(wh.pop());wm++;wsel=-1;$("wbanner").hidden=true;wdraw()};
+$("wnew").onclick=wnew;$("wlevel").onchange=wnew;wnew();
+function tab(n){for(let i=1;i<=8;i++){$("g"+i).hidden=n!==i;$("t"+i).setAttribute("aria-pressed",n===i)}if(n===7&&!K.run&&!K.n.length)knew();if(n===7)kfit()}
+for(let i=1;i<=8;i++)$("t"+i).onclick=()=>tab(i);
 }</script></body></html>
