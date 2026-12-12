@@ -54,6 +54,17 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 @keyframes fade{0%,100%{opacity:.6;filter:blur(0)}50%{opacity:.12;filter:blur(2px)}}
 #gato .w{animation:pulse .6s ease-in-out infinite alternate;outline:4px solid #fff}
 #gato.done button:not(.w){opacity:.3}
+#hang{display:block;width:min(260px,60vw);margin:0 auto}
+#hang line,#hang circle,#hang path{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}
+#hang #eyes circle{fill:var(--ink);stroke:none}#hang .gal line{stroke:#a0703a;stroke-width:7}
+#hang .p{opacity:0}#hang .p.on{opacity:1;animation:draw .4s ease-out}
+@keyframes draw{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+#hang .p{transform-origin:140px 60px;transform-box:view-box}
+#man.lost{transform-origin:140px 40px;animation:swing 1.6s ease-in-out infinite;transform-box:view-box}
+#man.lost line,#man.lost circle,#man.lost path{stroke:#ff3e7f}
+@keyframes swing{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
+#man.saved{animation:jump .5s ease-in-out infinite alternate;transform-box:view-box}
+@keyframes jump{to{transform:translateY(-14px)}}
 </style></head><body><main>
 <h1>Juegos de fila</h1>
 <nav><button id="t1" aria-pressed="true">Adivina la palabra</button><button id="t2" aria-pressed="false">Basta</button><button id="t3" aria-pressed="false">4 en línea</button><button id="t4" aria-pressed="false">Ahorcado</button><button id="t5" aria-pressed="false">Gato infinito</button></nav>
@@ -80,7 +91,11 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 <div class="row"><button class="go" id="reset4">Nueva partida</button></div>
 </section>
 <section id="g4" class="panel" hidden>
-<div class="meta"><span id="lives">Vidas: 6</span><span id="hcat"></span></div>
+<div class="meta"><span id="lives">Errores: 0 de 6</span><span id="hcat"></span></div>
+<svg id="hang" viewBox="0 0 200 220" aria-label="Dibujo del ahorcado">
+<g class="gal"><line x1="20" y1="210" x2="120" y2="210"/><line x1="50" y1="210" x2="50" y2="15"/><line x1="50" y1="15" x2="140" y2="15"/><line x1="50" y1="45" x2="80" y2="15"/><line x1="140" y1="15" x2="140" y2="40" id="rope"/></g>
+<g id="man"><circle class="p p1" cx="140" cy="58" r="18"/><g id="eyes" class="p p1"><circle cx="133" cy="54" r="2.5"/><circle cx="147" cy="54" r="2.5"/></g><g id="dead" hidden><path d="M129 50l8 8M137 50l-8 8M143 50l8 8M151 50l-8 8"/><path d="M132 68q8-6 16 0"/></g>
+<line class="p p2" x1="140" y1="76" x2="140" y2="135"/><line class="p p3" x1="140" y1="90" x2="115" y2="115"/><line class="p p4" x1="140" y1="90" x2="165" y2="115"/><line class="p p5" x1="140" y1="135" x2="120" y2="175"/><line class="p p6" x1="140" y1="135" x2="160" y2="175"/></g></svg>
 <div class="big" id="hword" style="letter-spacing:.12em"></div>
 <div id="keys" class="cats"></div>
 <div class="row"><button class="go" id="hnew">Nueva palabra</button></div>
@@ -133,13 +148,15 @@ else{draw4();if(!G.includes(0)){over=true;$("turn").textContent="Empate"}else{P=
 $("reset4").onclick=reset4;reset4();
 const H=Object.entries(W).flatMap(([k,v])=>v.map(w=>[k,w]));let hw="",hk=new Set(),hl=6;
 const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
-function hshow(){const done=[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch));
+function hshow(){const done=[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch)),miss=6-hl;
 $("hword").textContent=[...hw].map((ch,i)=>{const n=norm(hw)[i];return /[A-ZÑ]/.test(n)&&!hk.has(n)&&hl>0?"_":ch.toUpperCase()}).join("");
-$("lives").textContent=hl>0?(done?"¡Ganaron!":"Vidas: "+hl):"¡Perdieron!";
-document.querySelectorAll("#keys button").forEach(b=>b.disabled=hk.has(b.textContent)||hl<=0||done)}
+for(let k=1;k<=6;k++)document.querySelectorAll("#hang .p"+k).forEach(e=>e.classList.toggle("on",k<=miss));
+const lost=hl<=0;$("man").classList.toggle("lost",lost);$("man").classList.toggle("saved",done&&!lost);$("eyes").style.display=lost?"none":"";$("dead").hidden=!lost;
+$("lives").textContent=lost?"¡Lo ahorcaron! 💀":(done?"¡Lo salvaron!":`Errores: ${miss} de 6`);
+document.querySelectorAll("#keys button").forEach(b=>b.disabled=hk.has(b.textContent)||lost||done)}
 function hnew(){const[k,w]=H[Math.floor(Math.random()*H.length)];hw=w;hk=new Set();hl=6;$("hcat").textContent=k;
 $("keys").innerHTML=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].map(l=>`<button>${l}</button>`).join("");hshow()}
-$("keys").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=b.textContent;hk.add(l);if(!norm(hw).includes(l))hl--;hshow()};
+$("keys").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=b.textContent;hk.add(l);if(!norm(hw).includes(l))hl--;hshow();if(hl>0&&[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch)))party("#13c4a3")};
 $("hnew").onclick=hnew;hnew();
 let Q={X:[],O:[]},T="X",gover=false,gx=0,go=0,gl=-1;
 const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
