@@ -91,7 +91,7 @@ background:linear-gradient(160deg,#1a0b3d,#3b0f6e 55%,#0d2b6b);box-shadow:0 0 0 
 <div class="row"><button class="go" id="reset4">Nueva partida</button></div>
 </section>
 <section id="g4" class="panel" hidden>
-<div class="meta"><span id="lives">Errores: 0 de 6</span><span id="hcat"></span></div>
+<div class="meta"><span id="lives"></span><span id="hcat"></span></div>
 <svg id="hang" viewBox="0 0 200 220" aria-label="Dibujo del ahorcado">
 <g class="gal"><line x1="20" y1="210" x2="120" y2="210"/><line x1="50" y1="210" x2="50" y2="15"/><line x1="50" y1="15" x2="140" y2="15"/><line x1="50" y1="45" x2="80" y2="15"/><line x1="140" y1="15" x2="140" y2="40" id="rope"/></g>
 <g id="man"><circle class="p p1" cx="140" cy="58" r="18"/><g id="eyes" class="p p1"><circle cx="133" cy="54" r="2.5"/><circle cx="147" cy="54" r="2.5"/></g><g id="dead" hidden><path d="M129 50l8 8M137 50l-8 8M143 50l8 8M151 50l-8 8"/><path d="M132 68q8-6 16 0"/></g>
@@ -146,15 +146,15 @@ if(w){over=true;wl=w;P===1?wr++:wy++;draw4();const name=P===1?"ROJO":"AMARILLO";
 setTimeout(()=>{$("banner").className=P===1?"":"y";$("banner").innerHTML=`<span>¡GANÓ ${name}!</span>`;$("banner").hidden=false;party(P===1?"#ff3e7f":"#ffd23f");if(navigator.vibrate)navigator.vibrate([100,50,200])},450)}
 else{draw4();if(!G.includes(0)){over=true;$("turn").textContent="Empate"}else{P=3-P;$("turn").textContent="Turno: "+(P===1?"rojo":"amarillo")}}return}}};
 $("reset4").onclick=reset4;reset4();
-const H=Object.entries(W).flatMap(([k,v])=>v.map(w=>[k,w]));let hw="",hk=new Set(),hl=6;
+const H=Object.entries(W).flatMap(([k,v])=>v.map(w=>[k,w]));let hw="",hk=new Set(),hl=6,HL=6;
 const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
-function hshow(){const done=[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch)),miss=6-hl;
+function hshow(){const done=[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch)),miss=HL-hl,parts=Math.ceil(miss*6/HL);
 $("hword").textContent=[...hw].map((ch,i)=>{const n=norm(hw)[i];return /[A-ZÑ]/.test(n)&&!hk.has(n)&&hl>0?"_":ch.toUpperCase()}).join("");
-for(let k=1;k<=6;k++)document.querySelectorAll("#hang .p"+k).forEach(e=>e.classList.toggle("on",k<=miss));
+for(let k=1;k<=6;k++)document.querySelectorAll("#hang .p"+k).forEach(e=>e.classList.toggle("on",k<=parts));
 const lost=hl<=0;$("man").classList.toggle("lost",lost);$("man").classList.toggle("saved",done&&!lost);$("eyes").style.display=lost?"none":"";$("dead").hidden=!lost;
-$("lives").textContent=lost?"¡Lo ahorcaron! 💀":(done?"¡Lo salvaron!":`Errores: ${miss} de 6`);
+$("lives").textContent=lost?"¡Lo ahorcaron! 💀":(done?"¡Lo salvaron!":`Errores: ${miss} de ${HL}`);
 document.querySelectorAll("#keys button").forEach(b=>b.disabled=hk.has(b.textContent)||lost||done)}
-function hnew(){const[k,w]=H[Math.floor(Math.random()*H.length)];hw=w;hk=new Set();hl=6;$("hcat").textContent=k;
+function hnew(){const[k,w]=H[Math.floor(Math.random()*H.length)];hw=w;hk=new Set();const u=new Set([...norm(w)].filter(ch=>/[A-Z]/.test(ch))).size;HL=Math.min(5,Math.max(3,Math.ceil(u/2)));hl=HL;$("hcat").textContent=k;
 $("keys").innerHTML=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].map(l=>`<button>${l}</button>`).join("");hshow()}
 $("keys").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=b.textContent;hk.add(l);if(!norm(hw).includes(l))hl--;hshow();if(hl>0&&[...norm(hw)].every(ch=>!/[A-ZÑ]/.test(ch)||hk.has(ch)))party("#13c4a3")};
 $("hnew").onclick=hnew;hnew();
