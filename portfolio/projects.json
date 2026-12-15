@@ -57,7 +57,8 @@
   "l": "https://forms.gle/R364QB725dFM3yot8",
   "ch": "",
   "s": "google-career-certificates-scholarships",
-  "f": false
+  "f": false,
+  "shot": "https://grow.google/certificates/"
  },
  {
   "n": "McAllen Economic Pulse",
@@ -77,7 +78,8 @@
   "l": "https://eventexpenses.jorgesanchez.me",
   "ch": "flowchart TD\n  A[\"Official event budget<br/>by account\"] --> B[\"Sign a PO\"]\n  B --> C[\"Look up account<br/>and category\"]\n  C --> D[\"Log the estimate\"]\n  D --> E{\"Over the<br/>budget line?\"}\n  E -- Yes --> F[\"Flag + adjusted target\"]\n  E -- No --> G[\"Budget vs spend<br/>updates live\"]\n  F --> G\n  G --> H[\"Event report<br/>multi-year history\"]",
   "s": "event-expense-tracker",
-  "f": false
+  "f": false,
+  "prefer": "diagram"
  },
  {
   "n": "Chamber Financials Sync",
@@ -97,7 +99,8 @@
   "l": "",
   "ch": "",
   "s": "chamberbot",
-  "f": false
+  "f": false,
+  "mock": "chat"
  },
  {
   "n": "New Member Drip Campaign",
@@ -107,7 +110,8 @@
   "l": "",
   "ch": "",
   "s": "new-member-drip-campaign",
-  "f": false
+  "f": false,
+  "mock": "email"
  },
  {
   "n": "Free Professional Services Directory",
@@ -137,7 +141,8 @@
   "l": "https://jorgesanchez.me/portfolio/work/gew-mcallen-2026-kickoff.pdf",
   "ch": "",
   "s": "gew-mcallen-2026-kick-off",
-  "f": false
+  "f": false,
+  "img": "covers/gew-mcallen-2026-kick-off.jpg"
  },
  {
   "n": "GEW McAllen 2026 Brand & Media Kit",
@@ -147,7 +152,8 @@
   "l": "",
   "ch": "",
   "s": "gew-mcallen-2026-brand-media-kit",
-  "f": false
+  "f": false,
+  "shot": "https://gew.mcallenedc.com/#toolkit"
  },
  {
   "n": "Government Contracting Academy",
@@ -157,7 +163,8 @@
   "l": "",
   "ch": "",
   "s": "government-contracting-academy",
-  "f": false
+  "f": false,
+  "shot": "https://mcallenchamber.com/?p=10013336"
  },
  {
   "n": "AI Workforce Course",
@@ -167,7 +174,8 @@
   "l": "",
   "ch": "",
   "s": "ai-workforce-course",
-  "f": false
+  "f": false,
+  "mock": "course"
  },
  {
   "n": "McAllen Chamber Programs",
@@ -177,7 +185,8 @@
   "l": "https://claude.ai/artifact/9AW9AS5KQerejAFcrM3hce",
   "ch": "",
   "s": "mcallen-chamber-programs",
-  "f": false
+  "f": false,
+  "mock": "doc"
  },
  {
   "n": "1MC West Region Dashboards",
@@ -237,7 +246,8 @@
   "l": "https://claude.ai/artifact/Lj38ycYjnpggNYxh9R78Z8",
   "ch": "",
   "s": "1mc-lead-organizer-playbook",
-  "f": false
+  "f": false,
+  "mock": "doc"
  },
  {
   "n": "1MC Presenter Sign-up Guide",
@@ -267,7 +277,8 @@
   "l": "https://claude.ai/artifact/J8kuWvNsYBtbm8YeG2VE4e",
   "ch": "",
   "s": "1mc-weekly-deck",
-  "f": false
+  "f": false,
+  "mock": "doc"
  },
  {
   "n": "1MC Pre-Launch Call Deck",
@@ -277,7 +288,8 @@
   "l": "https://claude.ai/artifact/NLXzRJXR1hpmxWox7jaSeT",
   "ch": "",
   "s": "1mc-pre-launch-call-deck",
-  "f": false
+  "f": false,
+  "mock": "doc"
  },
  {
   "n": "Lorena Lopez Foundation",
