@@ -10,7 +10,7 @@ const projects = JSON.parse(readFileSync('portfolio/projects.json', 'utf8'));
 mkdirSync('portfolio/shots', { recursive: true });
 const W = 1440, H = 900;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const canShoot = (u) => /^https:\/\//.test(u || '') && !/\.pdf($|[?#])/i.test(u) && !/forms\.gle|docs\.google/i.test(u);
+const canShoot = (u) => /^https:\/\//.test(u || '') && !/\.pdf($|[?#])/i.test(u) && !/forms\.gle|docs\.google|claude\.ai/i.test(u);
 const ACC = { 'McAllen Chamber': '#ff5c8a', '1MC West': '#f2c46d', 'Personal': '#8fd3ff', 'Clients': '#6fe3b4' };
 
 const shell = (p, inner) => `<!doctype html><html><head><meta charset="utf-8">
@@ -50,11 +50,11 @@ const MOCK = {
 
 const diagramPage = (p) => `<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;width:${W}px;height:${H}px;background:radial-gradient(90% 80% at 100% 0%,${ACC[p.o] || '#8fd3ff'}26,transparent 60%),#06182d;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#d{max-width:1300px;max-height:820px}#d svg{max-width:1300px!important;max-height:820px;height:auto}</style></head>
+#d{margin:0;display:flex;align-items:center;justify-content:center;width:1300px;height:800px}</style></head>
 <body><pre class="mermaid" id="d">${esc(p.ch)}</pre>
 <script type="module">import m from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
 m.initialize({startOnLoad:false,theme:'base',themeVariables:{darkMode:true,background:'#06182d',primaryColor:'#102c4d',primaryTextColor:'#eef4fb',primaryBorderColor:'#8fd3ff',lineColor:'#8fd3ff',fontFamily:'Hanken Grotesk, sans-serif',fontSize:'20px'}});
-await m.run({querySelector:'#d'});document.body.dataset.done='1';</script></body></html>`;
+await m.run({querySelector:'#d'});const sv=document.querySelector('#d svg');const vb=sv.viewBox.baseVal;const k=Math.min(1300/vb.width,800/vb.height,2.2);sv.removeAttribute('style');sv.setAttribute('width',vb.width*k);sv.setAttribute('height',vb.height*k);document.body.dataset.done='1';</script></body></html>`;
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: 'dark' });
@@ -71,7 +71,7 @@ for (const p of projects) {
       await page.waitForTimeout(target.includes('#') ? 3500 : 6000);
       const url = page.url();
       const text = (await page.evaluate(() => document.body.innerText || '')).slice(0, 2000).toLowerCase();
-      const blocked = /login|signin|sign-in|auth/.test(url) || /verify you are human|log in to continue|sign in to continue/.test(text);
+      const blocked = /login|signin|sign-in|auth/.test(url) || /verify you are human|security verification|log in to continue|sign in to continue|checking your browser/.test(text);
       if (!blocked) { await page.screenshot({ path: out(p), type: 'jpeg', quality: 74 }); done = true; console.log('shot', p.s); }
       else console.log('blocked', p.s, url);
     } catch (e) { console.log('fail', p.s, String(e).slice(0, 100)); }
