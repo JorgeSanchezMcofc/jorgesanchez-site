@@ -1,9 +1,843 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0; url=https://claude.ai/artifact/LgEuxCJUa4zayfowVzi1bh">
-<link rel="canonical" href="https://claude.ai/artifact/LgEuxCJUa4zayfowVzi1bh">
-<title>Radar de Tendencias · Jorge Sanchez</title></head>
-<body style="background:#141414;color:#F5F4F0;font-family:system-ui,sans-serif;padding:24px">
-<a style="color:#D4A843" href="https://claude.ai/artifact/LgEuxCJUa4zayfowVzi1bh">Ir al Radar de Tendencias</a>
-</body></html>
+<title>Radar de Tendencias · Jorge Sanchez</title>
+<meta name="description" content="Radar semanal de tendencias de consumo y negocio, con oportunidades para el Valle del Río Grande. Se actualiza cada lunes.">
+<meta property="og:title" content="Radar de Tendencias · Jorge Sanchez">
+<meta property="og:description" content="Qué está creciendo esta semana y qué oportunidades todavía no llegan al Valle.">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --font-anthropic-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-anthropic-serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --color-bg:#141414;--color-fg:#F5F4F0;--color-fg-muted:#A8A59C;--color-panel:#1C1C1B;--color-border-line:#2E2D2A;
+  --color-ok:#5FBF8A;--color-warn:#D4A843;--color-bad:#E5675B;
+  --c-series:#D4A843;
+  --cds-text-secondary:#A8A59C;--cds-chart-axis:#4A4842;--cds-chart-grid:#2E2D2A;--cds-chart-reference:#55524B;
+  --cds-surface-popover:#222220;--cds-border:#3A3935;--cds-shadow-popover:0 8px 24px rgba(0,0,0,.4);
+  --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;
+  --cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:12px;
+  --cds-dur-slow:300ms;--cds-ease-out:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:light){:root{
+  --color-bg:#FAF9F5;--color-fg:#1F1E1B;--color-fg-muted:#6B6860;--color-panel:#FFFFFF;--color-border-line:#E6E3DA;
+  --color-ok:#2F8F5B;--color-warn:#A87B12;--c-series:#B8892A;
+  --cds-text-secondary:#6B6860;--cds-chart-axis:#CFCBC0;--cds-chart-reference:#BDB8AB;
+  --cds-surface-popover:#FFFFFF;--cds-border:#E0DCD1;--cds-shadow-popover:0 8px 24px rgba(0,0,0,.12);
+}}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);-webkit-font-smoothing:antialiased}
+.rt-page{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+a{color:inherit}
+</style>
+<script>
+(function () {
+  const SRC = { topics: 'data/topics.json', picks: 'data/picks.json', picks_en: 'data/picks_en.json', buzz: 'data/buzz.json' };
+  const store = {}; const calcs = {}; const draws = {};
+  Object.keys(SRC).forEach(k => { store[k] = { status: 'loading', data: [] }; });
+  let seg = []; try { seg = JSON.parse(localStorage.getItem('rt_seguidos') || '[]'); } catch (e) {}
+  store.seguidos = { status: 'ok', data: seg };
+  const cache = new Map();
+  function data(id) {
+    if (store[id]) return store[id];
+    const c = calcs[id];
+    if (!c) return { status: 'missing', data: [] };
+    if (cache.has(id)) return cache.get(id);
+    const ins = c.inputs.map(data);
+    const bad = ins.find(r => r.status !== 'ok');
+    const out = bad ? { status: bad.status, data: [] } : (() => { try { return { status: 'ok', data: c.fn(...ins.map(r => r.data)) }; } catch (e) { console.error(id, e); return { status: 'error', data: [] }; } })();
+    cache.set(id, out);
+    return out;
+  }
+  function run(name) {
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach(el => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+  }
+  function runAll() { cache.clear(); Object.keys(draws).forEach(run); }
+  window.dash = {
+    colors: ['var(--c-series)', 'var(--color-ok)', 'var(--color-warn)'],
+    calc: (id, def) => { calcs[id] = def; },
+    data,
+    draw: (name, fn) => { if (fn) draws[name] = fn; else if (draws[name]) { cache.clear(); run(name); } },
+    onData: () => {}, setLink: () => {}
+  };
+  window.__rtSetSeguidos = (rows) => { store.seguidos = { status: 'ok', data: rows }; runAll(); };
+  document.addEventListener('DOMContentLoaded', () => {
+    runAll();
+    Promise.all(Object.entries(SRC).map(([k, u]) => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j => { store[k] = { status: 'ok', data: j }; }).catch(() => { store[k] = { status: 'error', data: [] }; })))
+      .then(runAll);
+    let w = window.innerWidth, t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth !== w) { w = window.innerWidth; runAll(); } }, 150); });
+  });
+})();
+</script>
+</head>
+<body>
+<main class="rt-page">
+<style>
+.rt{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:calc(var(--cds-gap-xl) * 1.6);--rt-acc:var(--color-ok)}
+.rt h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(36px,6.5vw,58px);line-height:1.02;letter-spacing:-.025em;margin:var(--cds-gap-sm) 0 0}
+.rt h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(23px,3.4vw,30px);letter-spacing:-.01em;margin:0 0 var(--cds-gap-xs)}
+.rt-top{display:flex;justify-content:space-between;align-items:center;gap:var(--cds-gap-md);flex-wrap:wrap}
+.rt-eyebrow{font-size:var(--cds-font-size-caption);text-transform:uppercase;letter-spacing:.14em;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.rt-lang{display:inline-flex;border:1px solid var(--color-border-line);border-radius:999px;padding:2px}
+.rt-lang button{font:inherit;font-size:var(--cds-font-size-caption);background:transparent;color:var(--color-fg-muted);border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
+.rt-lang button.on{background:var(--color-fg);color:var(--color-bg)}
+.rt-sub{color:var(--color-fg-muted);margin:var(--cds-gap-sm) 0 0;font-size:var(--cds-font-size-caption)}
+.rt-take{margin:var(--cds-gap-md) 0 0;font-size:clamp(18px,2.5vw,22px);line-height:1.45;max-width:44ch}
+.rt-take b{font-weight:var(--cds-font-weight-medium)}
+.rt-take .rt-hl{box-shadow:inset 0 -.38em 0 color-mix(in srgb,var(--rt-acc) 28%,transparent)}
+.rt-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md);max-width:70ch}
+.rt-nav{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;padding:var(--cds-pad-sm) 0;background:var(--color-bg);border-bottom:1px solid var(--color-border-line);scrollbar-width:none}
+.rt-nav a{flex:none;color:var(--color-fg-muted);text-decoration:none;font-size:var(--cds-font-size-caption);padding:5px 12px;border-radius:999px}
+.rt-nav a:hover{color:var(--color-fg);background:var(--color-panel)}
+.rt-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.rt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--cds-gap-md);flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.rt-toggle,.rt-chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:transparent;border:1px solid var(--color-border-line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.rt-toggle:hover,.rt-chip:hover{border-color:var(--color-fg-muted)}
+.rt-toggle.on{background:var(--rt-acc);border-color:var(--rt-acc);color:var(--color-bg)}
+.rt-chip.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.rt-chip em{font-style:normal;opacity:.6}
+.rt-toggle::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rt-acc)}
+.rt-toggle.on::before{background:var(--color-bg)}
+.rt-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:var(--cds-gap-md);min-height:200px}
+.rt-pick{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.rt-pick.st-no{box-shadow:inset 3px 0 0 var(--rt-acc)}
+.rt-pick-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--cds-gap-sm)}
+.rt-rank{font-family:var(--font-anthropic-serif);font-size:28px;line-height:1;color:var(--color-fg-muted)}
+.rt-pick h3{margin:0;font-size:19px;line-height:1.25;font-weight:var(--cds-font-weight-medium)}
+.rt-tag{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rt-pick p{margin:0;line-height:1.45}
+.rt-lbl{font-size:11px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.08em}
+.rt-signal{color:var(--color-fg-muted)}
+.rt-idea{background:color-mix(in srgb,var(--color-fg) 6%,transparent);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md)}
+.rt-idea p{margin-top:2px}
+.rt-valle{margin-top:auto;padding-top:var(--cds-gap-sm);border-top:1px solid var(--color-border-line)}
+.rt-badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);border:1px solid currentColor;color:var(--color-fg-muted)}
+.rt-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.rt-badge-no{color:var(--rt-acc)}
+.rt-pick p.rt-localnote{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-top:4px}
+.rt-hero{grid-column:1/-1;padding:calc(var(--cds-pad-lg) * 1.6);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--cds-gap-md) calc(var(--cds-gap-xl) * 1.5);align-items:start}
+.rt-hero>.rt-pick-top,.rt-hero>h3,.rt-hero>.rt-signal{grid-column:1}
+.rt-hero h3{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4.4vw,40px);line-height:1.1;letter-spacing:-.015em}
+.rt-hero .rt-signal{font-size:17px}
+.rt-hero .rt-side{grid-column:2;grid-row:1/span 4;display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.rt-hero .rt-idea p{font-size:17px}
+.rt-hero .rt-rank{font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--font-anthropic-sans);color:var(--rt-acc)}
+@media (max-width:700px){.rt-hero{grid-template-columns:1fr}.rt-hero .rt-side{grid-column:1;grid-row:auto}}
+.rt-changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--cds-gap-md)}
+.rt-changes h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);display:flex;justify-content:space-between;gap:var(--cds-gap-sm)}
+.rt-changes h3 span:last-child{color:var(--color-fg-muted);font-weight:400}
+.rt-changes ol{list-style:none;margin:0;padding:0}
+.rt-changes li{display:flex;justify-content:space-between;gap:var(--cds-gap-sm);padding:7px 0;border-bottom:1px solid var(--color-border-line);font-size:var(--cds-font-size-body)}
+.rt-changes li:last-child{border-bottom:0}
+.rt-changes .rt-v{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--color-fg-muted)}
+.rt-changes .rt-up{color:var(--rt-acc)}
+.rt-chips{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);margin-bottom:var(--cds-gap-md)}
+.rt-rankbars{display:flex;flex-direction:column;gap:6px;min-height:200px}
+.rt-rb{display:grid;grid-template-columns:minmax(110px,32%) 1fr auto;gap:var(--cds-gap-sm);align-items:center;font-size:var(--cds-font-size-body)}
+.rt-rb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-rb-track{height:22px;border-radius:4px;background:color-mix(in srgb,var(--color-fg) 5%,transparent);overflow:hidden}
+.rt-rb-fill{height:100%;border-radius:4px}
+.rt-rb-val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:9ch}
+.rt-rb-val small{display:block;color:var(--color-fg-muted);font-size:11px}
+.rt-adv{margin-top:var(--cds-gap-lg)}
+.rt-adv summary{cursor:pointer;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rt-chart{position:relative;min-height:380px;margin-top:var(--cds-gap-md)}
+.rt-chart svg{display:block;max-width:100%}
+.rt-chart .tick text,.rt-chart .rt-lab{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.rt-chart .rt-q{font-style:italic}
+.rt-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);max-width:240px;z-index:2}
+.rt-tools{display:flex;gap:var(--cds-gap-md);align-items:center;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.rt-search{font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 12px;flex:1;min-width:min(100%,220px);max-width:360px}
+.rt-count{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.rt-tablewrap{overflow:auto;max-height:660px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.rt-table{width:100%;border-collapse:collapse}
+.rt-table th,.rt-table td{text-align:left;padding:var(--cds-pad-sm) var(--cds-pad-md);border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.rt-table tbody tr:last-child td{border-bottom:0}
+.rt-table th{position:sticky;top:0;background:var(--color-panel);z-index:1;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);white-space:nowrap}
+.rt-table th[data-sort]{cursor:pointer;user-select:none}
+.rt-table th[data-sort]:hover{color:var(--color-fg)}
+.rt-table th[aria-sort="ascending"]::after{content:" ↑"}
+.rt-table th[aria-sort="descending"]::after{content:" ↓"}
+.rt-table .rt-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt-table td.rt-st{width:1%;padding-right:0}
+.rt-star{font:inherit;font-size:18px;line-height:1;background:transparent;border:0;cursor:pointer;color:var(--color-fg-muted);padding:0}
+.rt-star.on{color:var(--color-warn)}
+.rt-topic{font-weight:var(--cds-font-weight-medium)}
+.rt-desc{display:block;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-weight:400;max-width:48ch}
+.rt-new{font-size:11px;color:var(--rt-acc);margin-left:var(--cds-gap-xs);border:1px solid currentColor;border-radius:999px;padding:0 6px}
+.rt-spark{display:block;margin:4px 0 0 auto;overflow:visible}
+.rt-more{margin-top:var(--cds-gap-sm);font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:transparent;border:1px solid var(--color-border-line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.rt-follow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--cds-gap-md)}
+.rt-follow .rt-card{display:flex;flex-direction:column;gap:6px}
+.rt-follow h3{margin:0;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.rt-follow .rt-fnote{margin:0;font-size:var(--cds-font-size-caption);white-space:pre-wrap}
+.rt-follow .rt-fnote.empty{color:var(--color-fg-muted);font-style:italic}
+.rt-follow .rt-acts{display:flex;gap:var(--cds-gap-sm);margin-top:auto;padding-top:6px}
+.rt-link{font:inherit;font-size:var(--cds-font-size-caption);background:transparent;border:0;padding:0;color:var(--color-fg);text-decoration:underline;cursor:pointer}
+.rt-empty{color:var(--color-fg-muted);margin:0}
+.rt-editor{display:flex;flex-direction:column;gap:var(--cds-gap-sm);margin-top:var(--cds-gap-md);max-width:560px}
+.rt-editor textarea{font:inherit;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;min-height:90px;resize:vertical}
+.rt-editor .rt-row{display:flex;gap:var(--cds-gap-sm)}
+.rt-btn{font:inherit;font-size:var(--cds-font-size-caption);border-radius:999px;padding:6px 16px;cursor:pointer;border:1px solid var(--color-fg);background:var(--color-fg);color:var(--color-bg)}
+.rt-btn.ghost{background:transparent;color:var(--color-fg);border-color:var(--color-border-line)}
+.rt-warn{color:var(--color-bad);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-sm) 0 0}
+.rt-buzz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--cds-gap-md)}
+.rt-buzz h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.rt-buzz ul{list-style:none;margin:0;padding:0}
+.rt-buzz li{padding:var(--cds-pad-sm) 0;border-bottom:1px solid var(--color-border-line);line-height:1.35}
+.rt-buzz li:last-child{border-bottom:0}
+.rt-buzz a{color:var(--color-fg)}
+.rt-buzz .rt-tag{display:block;margin-bottom:2px}
+.rt-foot{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.rt-foot summary{cursor:pointer}
+.rt-foot p{margin:var(--cds-gap-xs) 0;max-width:75ch}
+.rt-sign{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);display:flex;justify-content:space-between;gap:var(--cds-gap-md);flex-wrap:wrap}
+.rt-sign a{color:var(--color-fg)}
+@media (max-width:640px){.rt-hide-sm{display:none}.rt-desc{max-width:none}.rt-rb{grid-template-columns:minmax(90px,38%) 1fr auto}}
+@media (prefers-reduced-motion:no-preference){.rt-rb-fill{transition:width var(--cds-dur-slow) var(--cds-ease-out)}.rt-chip,.rt-toggle,.rt-card{transition:border-color var(--cds-dur-slow) var(--cds-ease-out),background var(--cds-dur-slow) var(--cds-ease-out)}}
+</style>
+
+<div class="rt" lang="es">
+  <header id="encabezado">
+    <div class="rt-top">
+      <div class="rt-eyebrow">Jorge Sanchez · <span class="rt-es" lang="es">Radar semanal</span><span class="rt-en" lang="en" hidden>Weekly radar</span></div>
+      <div class="rt-lang" role="group" aria-label="Idioma / Language">
+        <button type="button" class="on" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1><span class="rt-es" lang="es">Radar de Tendencias</span><span class="rt-en" lang="en" hidden>Trend Radar</span></h1>
+    <p class="rt-sub"><span class="rt-es" lang="es">Semana del</span><span class="rt-en" lang="en" hidden>Week of</span> <span data-draw="semana" data-source="resumen" data-field="week">—</span> · <span class="rt-es" lang="es">se actualiza solo cada lunes</span><span class="rt-en" lang="en" hidden>updates itself every Monday</span></p>
+    <p class="rt-take rt-es" data-read lang="es"><b data-draw="nTemas" data-source="resumen" data-field="temas">—</b> temas en alza esta semana, <b data-draw="nNuevos" data-source="resumen" data-field="nuevos">—</b> de ellos nuevos. El que más crece es <b class="rt-hl" data-draw="topTema" data-source="resumen" data-field="top_topic">—</b>, con <b data-draw="topCrec" data-source="resumen" data-field="top_growth">—</b>.</p>
+    <p class="rt-take rt-en" data-read lang="en" hidden><b data-draw="nTemas" data-source="resumen" data-field="temas">—</b> topics on the rise this week, <b data-draw="nNuevos" data-source="resumen" data-field="nuevos">—</b> of them new. The fastest grower is <b class="rt-hl" data-draw="topTema" data-source="resumen" data-field="top_topic">—</b>, at <b data-draw="topCrec" data-source="resumen" data-field="top_growth">—</b>.</p>
+  </header>
+
+  <nav class="rt-nav" aria-label="Secciones">
+    <a href="#picks"><span class="rt-es" lang="es">Lo mejor</span><span class="rt-en" lang="en" hidden>Top picks</span></a>
+    <a href="#cambios"><span class="rt-es" lang="es">Qué cambió</span><span class="rt-en" lang="en" hidden>What changed</span></a>
+    <a href="#ranking"><span class="rt-es" lang="es">Ranking</span><span class="rt-en" lang="en" hidden>Ranking</span></a>
+    <a href="#todos"><span class="rt-es" lang="es">Todos los temas</span><span class="rt-en" lang="en" hidden>All topics</span></a>
+    <a href="#sigo"><span class="rt-es" lang="es">Lo que sigo</span><span class="rt-en" lang="en" hidden>Following</span></a>
+    <a href="#ruido"><span class="rt-es" lang="es">Conversación</span><span class="rt-en" lang="en" hidden>Buzz</span></a>
+  </nav>
+
+  <section id="picks">
+    <div class="rt-head">
+      <div>
+        <h2><span class="rt-es" lang="es">Lo más interesante de la semana</span><span class="rt-en" lang="en" hidden>This week's best opportunities</span></h2>
+        <p class="rt-note"><span class="rt-es" lang="es">Tendencias agrupadas por Claude, con por qué importan y una idea para aprovecharlas. La línea verde marca las que todavía no llegan al Valle.</span><span class="rt-en" lang="en" hidden>Trends grouped by Claude, with why they matter and an idea to act on. The green line marks the ones that haven't reached the Valley yet.</span></p>
+      </div>
+      <button type="button" class="rt-toggle" id="rt-opp" aria-pressed="false"><span class="rt-es" lang="es">Solo lo que no ha llegado al Valle</span><span class="rt-en" lang="en" hidden>Only what's not in the Valley yet</span></button>
+    </div>
+    <div class="rt-picks" data-draw="picks" data-source="picks_semana picks_en"></div>
+  </section>
+
+  <section id="cambios">
+    <h2><span class="rt-es" lang="es">Qué cambió contra la semana pasada</span><span class="rt-en" lang="en" hidden>What changed since last week</span></h2>
+    <p class="rt-note"><span class="rt-es" lang="es">Comparado con la revisión anterior del</span><span class="rt-en" lang="en" hidden>Compared with the previous check on</span> <span data-draw="semPrev" data-source="resumen" data-field="prev_week">—</span>. <span data-draw="nSiguen" data-source="resumen" data-field="siguen">—</span> <span class="rt-es" lang="es">temas siguen,</span><span class="rt-en" lang="en" hidden>topics stayed,</span> <span data-draw="nSalieron" data-source="resumen" data-field="salieron">—</span> <span class="rt-es" lang="es">salieron del radar.</span><span class="rt-en" lang="en" hidden>dropped off the radar.</span></p>
+    <div class="rt-changes">
+      <div class="rt-card">
+        <h3><span class="rt-es" lang="es">Aceleraron</span><span class="rt-en" lang="en" hidden>Sped up</span></h3>
+        <ol data-draw="chUp" data-source="cambios"></ol>
+      </div>
+      <div class="rt-card">
+        <h3><span class="rt-es" lang="es">Nuevos más fuertes</span><span class="rt-en" lang="en" hidden>Strongest newcomers</span></h3>
+        <ol data-draw="chNew" data-source="cambios"></ol>
+      </div>
+      <div class="rt-card">
+        <h3><span class="rt-es" lang="es">Salieron del radar</span><span class="rt-en" lang="en" hidden>Dropped off</span></h3>
+        <ol data-draw="chOut" data-source="cambios"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="ranking">
+    <h2><span class="rt-es" lang="es">Los 12 temas más fuertes</span><span class="rt-en" lang="en" hidden>The 12 strongest topics</span></h2>
+    <p class="rt-note"><span class="rt-es" lang="es">Ordenados por puntaje, que premia lo que crece rápido y ya tiene demanda. Debajo de cada puntaje va el crecimiento.</span><span class="rt-en" lang="en" hidden>Ranked by score, which rewards fast growth with real demand. Growth is shown under each score.</span></p>
+    <div class="rt-chips" data-draw="chips" data-source="ultimos"></div>
+    <div class="rt-rankbars" data-draw="ranking" data-source="ultimos"></div>
+    <details class="rt-adv" id="mapa">
+      <summary><span class="rt-es" lang="es">Vista avanzada: mapa de crecimiento contra búsquedas</span><span class="rt-en" lang="en" hidden>Advanced view: growth vs search volume map</span></summary>
+      <div class="rt-chart" data-draw="scatter" data-source="ultimos"></div>
+    </details>
+  </section>
+
+  <section id="todos">
+    <h2><span class="rt-es" lang="es">Todos los temas</span><span class="rt-en" lang="en" hidden>All topics</span></h2>
+    <div class="rt-tools">
+      <input type="search" id="rt-q" class="rt-search" placeholder="Buscar / Search" aria-label="Buscar tema / Search topic">
+      <span class="rt-count" data-draw="conteo" data-source="ultimos"></span>
+    </div>
+    <div class="rt-tablewrap">
+      <table class="rt-table" data-source="ultimos" data-row-key="topic">
+        <thead><tr>
+          <th aria-label="Seguir"></th>
+          <th data-field="topic" data-sort="topic"><span class="rt-es" lang="es">Tema</span><span class="rt-en" lang="en" hidden>Topic</span></th>
+          <th data-field="category" data-sort="category" class="rt-hide-sm"><span class="rt-es" lang="es">Categoría</span><span class="rt-en" lang="en" hidden>Category</span></th>
+          <th data-field="growth_pct" data-sort="growth_pct" class="rt-num"><span class="rt-es" lang="es">Crecimiento</span><span class="rt-en" lang="en" hidden>Growth</span></th>
+          <th data-field="volume" data-sort="volume" class="rt-num"><span class="rt-es" lang="es">Búsquedas/mes</span><span class="rt-en" lang="en" hidden>Searches/mo</span></th>
+          <th data-field="score" data-sort="score" class="rt-num"><span class="rt-es" lang="es">Puntaje</span><span class="rt-en" lang="en" hidden>Score</span></th>
+          <th data-field="weeks_seen" data-sort="weeks_seen" class="rt-num rt-hide-sm"><span class="rt-es" lang="es">Semanas</span><span class="rt-en" lang="en" hidden>Weeks</span></th>
+        </tr></thead>
+        <tbody data-draw="tabla"></tbody>
+      </table>
+    </div>
+    <button type="button" class="rt-more" id="rt-more" hidden><span class="rt-es" lang="es">Ver todos / ver menos</span><span class="rt-en" lang="en" hidden>Show all / show less</span></button>
+  </section>
+
+  <section id="sigo">
+    <h2><span class="rt-es" lang="es">Lo que sigo</span><span class="rt-en" lang="en" hidden>Topics I follow</span></h2>
+    <p class="rt-note"><span class="rt-es" lang="es">Toca la estrella de un tema en la tabla para seguirlo y dejarle una nota. Se guarda en este navegador.</span><span class="rt-en" lang="en" hidden>Tap a topic's star in the table to follow it and add a note. Saved in this browser.</span></p>
+    <div class="rt-follow" data-draw="sigo" data-source="seguidos"></div>
+    <form class="rt-card rt-editor" id="rt-editor" hidden>
+      <div class="rt-lbl"><span class="rt-es" lang="es">Nota para</span><span class="rt-en" lang="en" hidden>Note for</span> <b data-draw="editTopic"></b></div>
+      <textarea id="rt-notetext" aria-label="Nota / Note"></textarea>
+      <div class="rt-row">
+        <button type="submit" class="rt-btn"><span class="rt-es" lang="es">Guardar nota</span><span class="rt-en" lang="en" hidden>Save note</span></button>
+        <button type="button" class="rt-btn ghost" id="rt-cancel"><span class="rt-es" lang="es">Cancelar</span><span class="rt-en" lang="en" hidden>Cancel</span></button>
+      </div>
+    </form>
+    <p class="rt-warn" id="rt-unsaved" hidden><span class="rt-es" lang="es">No se guardó. Tu navegador no permite guardar aquí.</span><span class="rt-en" lang="en" hidden>Not saved. Your browser blocks saving here.</span></p>
+  </section>
+
+  <section id="ruido">
+    <h2><span class="rt-es" lang="es">De qué se está hablando</span><span class="rt-en" lang="en" hidden>What people are talking about</span></h2>
+    <p class="rt-note"><span class="rt-es" lang="es">Lo más comentado en Hacker News, lanzamientos en Product Hunt y búsquedas que se disparan en Google Trends.</span><span class="rt-en" lang="en" hidden>Top Hacker News stories, Product Hunt launches and breakout Google Trends searches.</span></p>
+    <div class="rt-buzz" data-draw="buzz" data-source="buzz_semana"></div>
+  </section>
+
+  <details class="rt-foot" id="notas">
+    <summary><span class="rt-es" lang="es">Cómo se arma este radar</span><span class="rt-en" lang="en" hidden>How this radar is built</span></summary>
+    <div class="rt-es" lang="es">
+      <p>Crecimiento y búsquedas/mes vienen de las listas públicas de Exploding Topics (inicio, negocios, e-commerce, comida y tecnología). Se omiten temas con menos de 1,000 búsquedas al mes, salvo que crezcan más de 1,000%.</p>
+      <p>Puntaje: log(1 + crecimiento) × log(1 + búsquedas), escalado para que el más alto valga 100. Premia lo que crece rápido y ya tiene demanda real.</p>
+      <p>Semanas: cuántas semanas seguidas ha aparecido el tema en el radar. "Nuevo" quiere decir que apareció por primera vez esta semana. "Qué cambió" compara contra la revisión anterior; la mini gráfica de la tabla muestra el crecimiento en cada revisión.</p>
+      <p>¿Ya llegó al Valle?: cada semana se busca en la web si ya hay negocios en McAllen y el Valle que ofrezcan cada tendencia. "Todavía no" es la mayor oportunidad; "Apenas empieza" hay uno o dos jugadores; "Ya llegó" el mercado local ya tiene varios. Es una revisión de presencia, no de volumen de búsqueda local.</p>
+      <p>Una tarea programada vuelve a revisar las fuentes cada lunes en la mañana y reemplaza los datos.</p>
+    </div>
+    <div class="rt-en" lang="en" hidden>
+      <p>Growth and searches/month come from Exploding Topics' public lists (home, business, e-commerce, food and tech). Topics under 1,000 searches a month are left out unless they grew more than 1,000%.</p>
+      <p>Score: log(1 + growth) × log(1 + searches), scaled so the top one is 100. It rewards fast growth with real demand.</p>
+      <p>Weeks: how many weeks in a row a topic has been on the radar. "New" means it showed up for the first time this week. "What changed" compares with the previous check; the table's mini chart shows growth at each check.</p>
+      <p>In the Valley yet?: each week a web search checks whether businesses in McAllen and the Rio Grande Valley already offer each trend. It checks presence, not local search volume.</p>
+      <p>A scheduled task re-checks the sources every Monday morning and replaces the data.</p>
+    </div>
+  </details>
+
+  <footer class="rt-sign">
+    <span><span class="rt-es" lang="es">Hecho por</span><span class="rt-en" lang="en" hidden>Made by</span> Jorge Sanchez · <a href="https://jorgesanchez.me" target="_blank" rel="noopener">jorgesanchez.me</a></span>
+    <span><span class="rt-es" lang="es">Inspirado en el antiguo Trends de The Hustle</span><span class="rt-en" lang="en" hidden>Inspired by The Hustle's old Trends</span></span>
+  </footer>
+</div>
+
+<script>
+dash.calc('ultimos', {
+  title: 'Temas de la última semana con puntaje',
+  description: 'Temas de la semana más reciente, con un puntaje de 0 a 100 que combina crecimiento y búsquedas.',
+  inputs: ['topics'],
+  fn: (topics) => {
+    const weeks = topics.map(t => t.week).sort();
+    const wk = weeks[weeks.length - 1];
+    const rows = topics.filter(t => t.week === wk).map(t => {
+      const g = Number(t.growth_pct), v = Number(t.volume);
+      return { ...t, growth_pct: g, volume: v, weeks_seen: Number(t.weeks_seen), raw: Math.log10(1 + g) * Math.log10(1 + v) };
+    });
+    const max = Math.max(...rows.map(r => r.raw), 1);
+    return rows.map(r => { const { raw, ...rest } = r; return { ...rest, score: Math.round(100 * raw / max) }; })
+      .sort((a, b) => b.score - a.score);
+  }
+});
+dash.calc('cambios', {
+  title: 'Cambios contra la revisión anterior',
+  description: 'Cada tema de la última revisión o de la anterior: si aceleró, frenó, es nuevo o salió, con su crecimiento en ambas.',
+  inputs: ['topics'],
+  fn: (topics) => {
+    const weeks = Array.from(new Set(topics.map(t => t.week))).sort();
+    if (weeks.length < 2) return [];
+    const cur = weeks[weeks.length - 1], prev = weeks[weeks.length - 2];
+    const P = new Map(topics.filter(t => t.week === prev).map(t => [t.topic, t]));
+    const C = new Map(topics.filter(t => t.week === cur).map(t => [t.topic, t]));
+    const out = [];
+    C.forEach((t, k) => {
+      const g = Number(t.growth_pct), p = P.get(k);
+      if (p) { const pg = Number(p.growth_pct); out.push({ topic: k, category: t.category, kind: g >= pg ? 'sube' : 'baja', growth_pct: g, prev_growth: pg, delta: g - pg, volume: Number(t.volume) }); }
+      else out.push({ topic: k, category: t.category, kind: 'nuevo', growth_pct: g, prev_growth: null, delta: null, volume: Number(t.volume) });
+    });
+    P.forEach((p, k) => { if (!C.has(k)) out.push({ topic: k, category: p.category, kind: 'salio', growth_pct: null, prev_growth: Number(p.growth_pct), delta: null, volume: Number(p.volume) }); });
+    return out;
+  }
+});
+dash.calc('picks_semana', {
+  title: 'Picks de la última semana',
+  description: 'Las tendencias destacadas de la semana más reciente.',
+  inputs: ['picks'],
+  fn: (picks) => {
+    const weeks = picks.map(p => p.week).sort();
+    const wk = weeks[weeks.length - 1];
+    return picks.filter(p => p.week === wk).sort((a, b) => Number(a.rank) - Number(b.rank));
+  }
+});
+dash.calc('buzz_semana', {
+  title: 'Conversación de la última semana',
+  description: 'Noticias, lanzamientos y búsquedas de la semana más reciente.',
+  inputs: ['buzz'],
+  fn: (buzz) => {
+    const weeks = buzz.map(b => b.week).sort();
+    const wk = weeks[weeks.length - 1];
+    return buzz.filter(b => b.week === wk);
+  }
+});
+dash.calc('resumen', {
+  title: 'Resumen de la semana',
+  description: 'Cuántos temas hay, cuántos son nuevos, cuántos siguen o salieron contra la revisión anterior, y cuál crece más.',
+  inputs: ['ultimos', 'cambios', 'topics'],
+  fn: (ultimos, cambios, topics) => {
+    if (!ultimos.length) return [];
+    const top = ultimos.reduce((a, b) => (b.growth_pct > a.growth_pct ? b : a));
+    const weeks = Array.from(new Set(topics.map(t => t.week))).sort();
+    return [{
+      week: ultimos[0].week,
+      prev_week: weeks.length > 1 ? weeks[weeks.length - 2] : null,
+      temas: ultimos.length,
+      nuevos: ultimos.filter(r => r.weeks_seen === 1).length,
+      siguen: cambios.filter(c => c.kind === 'sube' || c.kind === 'baja').length,
+      salieron: cambios.filter(c => c.kind === 'salio').length,
+      top_topic: top.topic,
+      top_growth: top.growth_pct
+    }];
+  }
+});
+
+const RT_LIMIT = 12;
+const RT_T = {
+  es: { why: 'Por qué importa', idea: 'Idea', valle: '¿Ya llegó al Valle?', top: 'La oportunidad #1', nuevo: 'Nuevo', temas: 'temas', de: 'de', all: 'Todas',
+    noRows: 'No hay temas con ese filtro.', noPicks: 'Esta semana no hay picks que todavía no hayan llegado al Valle.', fail: 'No se pudo cargar.',
+    out: 'ya no está en el radar', follow: 'Seguir', unfollow: 'Dejar de seguir', note: 'Nota', addNote: 'Agregar nota', noNote: 'Sin nota',
+    noFollow: 'Todavía no sigues ningún tema. Toca ☆ en la tabla de abajo.', none: 'Nada esta semana.', searches: 'búsquedas/mes', score: 'puntaje',
+    late: 'Temprano, todavía nicho', hot: 'Crece rápido y ya hay demanda', xAxis: 'Búsquedas por mes →', yAxis: '↑ Crecimiento',
+    status: { 'Ya llegó': 'Ya llegó', 'Apenas empieza': 'Apenas empieza', 'Todavía no': 'Todavía no', 'Sin datos': 'Sin datos' } },
+  en: { why: 'Why it matters', idea: 'Idea', valle: 'In the Valley yet?', top: 'Opportunity #1', nuevo: 'New', temas: 'topics', de: 'of', all: 'All',
+    noRows: 'No topics match that filter.', noPicks: 'No picks this week that are still missing from the Valley.', fail: 'Could not load.',
+    out: 'no longer on the radar', follow: 'Follow', unfollow: 'Unfollow', note: 'Note', addNote: 'Add note', noNote: 'No note',
+    noFollow: 'You are not following any topic yet. Tap ☆ in the table below.', none: 'Nothing this week.', searches: 'searches/mo', score: 'score',
+    late: 'Early, still niche', hot: 'Fast growth, real demand', xAxis: 'Searches per month →', yAxis: '↑ Growth',
+    status: { 'Ya llegó': 'Already here', 'Apenas empieza': 'Just starting', 'Todavía no': 'Not yet', 'Sin datos': 'No data' } }
+};
+window.rtLang = 'es';
+const RT_CAT_EN = { 'Belleza': 'Beauty', 'Comida y bebida': 'Food & drink', 'Consumo': 'Consumer', 'Hogar': 'Home', 'E-commerce': 'E-commerce', 'Negocios y SaaS': 'Business & SaaS', 'Tecnología': 'Technology', 'Finanzas': 'Finance', 'Salud': 'Health', 'Educación': 'Education', 'Empleo': 'Jobs', 'Deportes': 'Sports', 'Entretenimiento': 'Entertainment' };
+window.rtCatName = (c) => (window.rtLang === 'en' && RT_CAT_EN[c]) || c;
+window.rtT = (k) => RT_T[window.rtLang][k];
+window.rtFmtPct = (g) => '+' + d3.format(',')(g) + '%';
+window.rtFmtVol = (v) => d3.format('.3~s')(v).replace('G', 'B');
+window.rtWhere = (t) => 'topic=' + encodeURIComponent(t);
+window.rtCat = '';
+window.rtQ = '';
+window.rtMore = false;
+window.rtOpp = false;
+window.rtSort = { key: 'score', dir: -1 };
+window.rtEditing = null;
+window.rtId = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9._~:@+-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'tema';
+window.rtFollowed = () => {
+  const d = dash.data('seguidos');
+  return new Map((d.status === 'ok' && Array.isArray(d.data) ? d.data : []).map(r => [r.topic, r]));
+};
+const RT_ALL = ['semana', 'semPrev', 'nTemas', 'nNuevos', 'topTema', 'topCrec', 'nSiguen', 'nSalieron', 'picks', 'chUp', 'chNew', 'chOut', 'chips', 'ranking', 'scatter', 'conteo', 'tabla', 'sigo', 'editTopic', 'buzz'];
+
+function rtField(name, field, fmt) {
+  dash.draw(name, (el) => {
+    const d = dash.data('resumen');
+    if (d.status !== 'ok' || !d.data || !d.data.length || d.data[0][field] == null) {
+      el.textContent = d.status === 'error' ? 'error' : '—';
+      return;
+    }
+    const v = d.data[0][field];
+    el.textContent = fmt ? fmt(v) : String(v);
+  });
+}
+const rtDate = (w) => {
+  const dt = new Date(w + 'T00:00:00Z');
+  return window.rtLang === 'en' ? d3.utcFormat('%b %-d, %Y')(dt) : d3.utcFormat('%-d %b %Y')(dt);
+};
+rtField('semana', 'week', rtDate);
+rtField('semPrev', 'prev_week', rtDate);
+rtField('nTemas', 'temas');
+rtField('nNuevos', 'nuevos');
+rtField('nSiguen', 'siguen');
+rtField('nSalieron', 'salieron');
+rtField('topTema', 'top_topic');
+rtField('topCrec', 'top_growth', (g) => window.rtFmtPct(g));
+
+dash.draw('picks', (el) => {
+  const d = dash.data('picks_semana');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? window.rtT('fail') : '—'; return; }
+  const en = dash.data('picks_en');
+  const EN = new Map(window.rtLang === 'en' && en.status === 'ok' && Array.isArray(en.data) ? en.data.map(r => [r.week + '|' + Number(r.rank), r]) : []);
+  const list = d.data.map((p, i) => ({ p, i })).filter(o => !window.rtOpp || o.p.local_status === 'Todavía no');
+  if (!list.length) { const e = document.createElement('p'); e.className = 'rt-empty'; e.textContent = window.rtT('noPicks'); el.appendChild(e); return; }
+  list.forEach(({ p, i }, n) => {
+    const hero = n === 0;
+    const card = document.createElement('article');
+    card.className = 'rt-card rt-pick' + (hero ? ' rt-hero' : '');
+    const key = { 'Ya llegó': 'si', 'Apenas empieza': 'medio', 'Todavía no': 'no' }[p.local_status] || 'nd';
+    card.classList.add('st-' + key);
+    const tr = EN.get(p.week + '|' + Number(p.rank));
+    const add = (parent, tag, cls, text, field) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      const useEn = tr && field && tr[field] != null && field !== 'rank' && field !== 'local_status';
+      e.textContent = useEn ? tr[field] : (field === 'category' ? window.rtCatName(text) : text);
+      if (field && useEn) { e.dataset.source = 'picks_en'; e.dataset.field = field; e.dataset.where = 'week=' + encodeURIComponent(p.week) + '&rank=' + encodeURIComponent(String(p.rank)); }
+      else if (field) { e.dataset.source = 'picks_semana'; e.dataset.field = field; e.dataset.row = String(i); }
+      parent.appendChild(e);
+      return e;
+    };
+    const top = document.createElement('div'); top.className = 'rt-pick-top'; card.appendChild(top);
+    if (hero) { add(top, 'span', 'rt-rank', window.rtT('top')); add(top, 'span', 'rt-tag', p.category, 'category'); }
+    else { add(top, 'span', 'rt-tag', p.category, 'category'); add(top, 'span', 'rt-rank', String(p.rank).padStart(2, '0'), 'rank'); }
+    add(card, 'h3', '', p.title, 'title');
+    add(card, 'p', 'rt-signal', p.signal, 'signal');
+    const side = hero ? document.createElement('div') : card;
+    if (hero) { side.className = 'rt-side'; card.appendChild(side); }
+    const why = document.createElement('div'); side.appendChild(why);
+    add(why, 'div', 'rt-lbl', window.rtT('why'));
+    add(why, 'p', '', p.why, 'why');
+    const idea = document.createElement('div'); idea.className = 'rt-idea'; side.appendChild(idea);
+    add(idea, 'div', 'rt-lbl', window.rtT('idea'));
+    add(idea, 'p', '', p.idea, 'idea');
+    if (p.local_status) {
+      const v = document.createElement('div'); v.className = 'rt-valle'; side.appendChild(v);
+      add(v, 'div', 'rt-lbl', window.rtT('valle'));
+      const st = add(v, 'span', 'rt-badge rt-badge-' + key, window.rtT('status')[p.local_status] || p.local_status, 'local_status');
+      if (p.local_note) add(v, 'p', 'rt-localnote', p.local_note, 'local_note');
+    }
+    el.appendChild(card);
+  });
+});
+
+function rtChangeList(name, pick, value) {
+  dash.draw(name, (ol) => {
+    const d = dash.data('cambios');
+    ol.replaceChildren();
+    if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = d.status === 'error' ? window.rtT('fail') : '—'; ol.appendChild(li); return; }
+    const rows = pick(d.data);
+    if (!rows.length) { const li = document.createElement('li'); li.className = 'rt-empty'; li.textContent = window.rtT('none'); ol.appendChild(li); return; }
+    rows.forEach(r => {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.textContent = r.topic; li.appendChild(a);
+      value(li, r);
+      ol.appendChild(li);
+    });
+  });
+}
+const rtMark = (e, field, r) => { e.dataset.source = 'cambios'; e.dataset.field = field; e.dataset.where = window.rtWhere(r.topic); return e; };
+rtChangeList('chUp', (rows) => rows.filter(r => r.kind === 'sube' && r.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 5), (li, r) => {
+  const v = document.createElement('span'); v.className = 'rt-v';
+  v.appendChild(rtMark(document.createElement('span'), 'prev_growth', r)).textContent = window.rtFmtPct(r.prev_growth);
+  v.appendChild(document.createTextNode(' → '));
+  const g = rtMark(document.createElement('b'), 'growth_pct', r); g.className = 'rt-up'; g.textContent = window.rtFmtPct(r.growth_pct); v.appendChild(g);
+  li.appendChild(v);
+});
+rtChangeList('chNew', (rows) => rows.filter(r => r.kind === 'nuevo').sort((a, b) => Math.log10(1 + b.growth_pct) * Math.log10(1 + b.volume) - Math.log10(1 + a.growth_pct) * Math.log10(1 + a.volume)).slice(0, 5), (li, r) => {
+  const v = rtMark(document.createElement('span'), 'growth_pct', r); v.className = 'rt-v'; v.textContent = window.rtFmtPct(r.growth_pct); li.appendChild(v);
+});
+rtChangeList('chOut', (rows) => rows.filter(r => r.kind === 'salio').sort((a, b) => b.prev_growth - a.prev_growth).slice(0, 5), (li, r) => {
+  const v = rtMark(document.createElement('span'), 'prev_growth', r); v.className = 'rt-v'; v.textContent = window.rtFmtPct(r.prev_growth); li.appendChild(v);
+});
+
+dash.draw('chips', (el) => {
+  const d = dash.data('ultimos');
+  el.replaceChildren();
+  if (d.status !== 'ok') return;
+  const counts = d3.rollup(d.data, v => v.length, r => r.category);
+  const cats = Array.from(counts.keys()).sort((a, b) => counts.get(b) - counts.get(a));
+  const mk = (label, val, n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rt-chip' + (window.rtCat === val ? ' on' : '');
+    b.setAttribute('aria-pressed', window.rtCat === val ? 'true' : 'false');
+    b.appendChild(document.createTextNode(label + ' '));
+    const em = document.createElement('em'); em.textContent = String(n); b.appendChild(em);
+    b.onclick = () => { window.rtCat = window.rtCat === val ? '' : val; ['chips', 'ranking', 'scatter', 'tabla', 'conteo'].forEach(n2 => dash.draw(n2)); };
+    el.appendChild(b);
+  };
+  mk(window.rtT('all'), '', d.data.length);
+  cats.forEach(c => mk(window.rtCatName(c), c, counts.get(c)));
+});
+
+dash.draw('ranking', (el) => {
+  const d = dash.data('ultimos');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? window.rtT('fail') : '—'; return; }
+  const rows = d.data.filter(r => !window.rtCat || r.category === window.rtCat).slice().sort((a, b) => b.score - a.score).slice(0, 12);
+  if (!rows.length) { el.textContent = window.rtT('noRows'); return; }
+  rows.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'rt-rb';
+    const nm = document.createElement('div'); nm.className = 'rt-rb-name'; nm.textContent = r.topic; nm.title = r.topic; row.appendChild(nm);
+    const tr = document.createElement('div'); tr.className = 'rt-rb-track'; tr.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('div'); fill.className = 'rt-rb-fill'; fill.style.width = Math.max(2, r.score) + '%';
+    fill.style.background = i === 0 ? 'var(--rt-acc)' : dash.colors[0]; fill.style.opacity = i === 0 ? '1' : '.75';
+    tr.appendChild(fill); row.appendChild(tr);
+    const val = document.createElement('div'); val.className = 'rt-rb-val';
+    const s = document.createElement('span'); s.textContent = String(r.score); s.dataset.source = 'ultimos'; s.dataset.field = 'score'; s.dataset.where = window.rtWhere(r.topic); val.appendChild(s);
+    const g = document.createElement('small'); g.textContent = window.rtFmtPct(r.growth_pct); g.dataset.source = 'ultimos'; g.dataset.field = 'growth_pct'; g.dataset.where = window.rtWhere(r.topic); val.appendChild(g);
+    row.appendChild(val);
+    el.appendChild(row);
+  });
+});
+
+dash.draw('scatter', (el) => {
+  const d = dash.data('ultimos');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? window.rtT('fail') : '—'; return; }
+  if (!el.clientWidth) return;
+  const rows = d.data.filter(r => r.growth_pct > 0 && r.volume > 0);
+  if (!rows.length) return;
+  const W = Math.max(280, el.clientWidth), H = W < 500 ? 360 : 420;
+  const m = { t: 34, r: 18, b: 46, l: 64 };
+  const x = d3.scaleLog().domain(d3.extent(rows, r => r.volume)).nice().range([m.l, W - m.r]);
+  const y = d3.scaleLog().domain(d3.extent(rows, r => r.growth_pct)).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Crecimiento contra búsquedas mensuales de cada tema, ambos en escala logarítmica');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 120)), '~s').tickSizeOuter(0))
+    .call(g => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(5, '~s').tickFormat(v => { const lv = Math.log10(v); return Math.abs(lv - Math.round(lv)) < 1e-9 ? d3.format('~s')(v) + '%' : ''; }).tickSizeOuter(0))
+    .call(g => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  const mx = x(d3.median(rows, r => r.volume)), my = y(d3.median(rows, r => r.growth_pct));
+  svg.append('line').attr('x1', mx).attr('x2', mx).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', my).attr('y2', my).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  svg.append('text').attr('class', 'rt-lab').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text(window.rtT('xAxis'));
+  svg.append('text').attr('class', 'rt-lab').attr('x', 4).attr('y', 12).text(window.rtT('yAxis'));
+  if (W >= 420) {
+    svg.append('text').attr('class', 'rt-lab rt-q').attr('x', W - m.r - 4).attr('y', m.t + 14).attr('text-anchor', 'end').text(window.rtT('hot'));
+    svg.append('text').attr('class', 'rt-lab rt-q').attr('x', m.l + 6).attr('y', m.t + 14).text(window.rtT('late'));
+  }
+  const tip = document.createElement('div'); tip.className = 'rt-tip'; tip.hidden = true; el.appendChild(tip);
+  const on = r => !window.rtCat || r.category === window.rtCat;
+  svg.append('g').selectAll('circle').data(rows).join('circle')
+    .attr('cx', r => x(r.volume)).attr('cy', r => y(r.growth_pct)).attr('r', r => 4 + 6 * r.score / 100)
+    .style('fill', dash.colors[0]).style('fill-opacity', r => on(r) ? 0.75 : 0.1)
+    .style('stroke', 'var(--color-bg)').style('stroke-width', 1).style('cursor', 'pointer')
+    .on('pointerenter pointermove', (ev, r) => {
+      tip.replaceChildren();
+      const b = document.createElement('b'); b.textContent = r.topic; tip.appendChild(b);
+      const l1 = document.createElement('div'); l1.textContent = window.rtCatName(r.category); tip.appendChild(l1);
+      const l2 = document.createElement('div'); l2.textContent = window.rtFmtPct(r.growth_pct) + ' · ' + window.rtFmtVol(r.volume) + ' ' + window.rtT('searches') + ' · ' + window.rtT('score') + ' ' + r.score; tip.appendChild(l2);
+      tip.hidden = false;
+      const [px, py] = d3.pointer(ev, el);
+      tip.style.left = Math.min(Math.max(0, px + 12), W - tip.offsetWidth) + 'px';
+      tip.style.top = Math.max(0, py - 10) + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; })
+    .on('click', (ev, r) => {
+      window.rtQ = r.topic;
+      document.querySelectorAll('#rt-q').forEach(q => { q.value = r.topic; });
+      dash.draw('tabla'); dash.draw('conteo');
+      document.querySelectorAll('#todos').forEach(t => t.scrollIntoView());
+    });
+  const top = rows.filter(on).slice(0, W < 500 ? 4 : 8);
+  const lg = svg.append('g'); const placed = [];
+  svg.selectAll('.tick text, text.rt-lab').each(function () {
+    const b = this.getBBox(); if (!b.width) return;
+    if (this.closest('.tick')) { const m2 = this.getScreenCTM(), s = svg.node().getScreenCTM(); placed.push({ x: b.x + (m2 && s ? m2.e - s.e : 0), y: b.y + (m2 && s ? m2.f - s.f : 0), width: b.width, height: b.height }); }
+    else placed.push(b);
+  });
+  const hit = (a, b) => !(a.x + a.width + 2 < b.x || b.x + b.width + 2 < a.x || a.y + a.height + 1 < b.y || b.y + b.height + 1 < a.y);
+  top.forEach(r => {
+    const right = x(r.volume) > W - 140, rad = 4 + 6 * r.score / 100;
+    const t = lg.append('text').attr('class', 'rt-lab').attr('x', x(r.volume) + (right ? -(rad + 4) : rad + 4)).attr('text-anchor', right ? 'end' : 'start').attr('y', y(r.growth_pct) + 4).text(r.topic);
+    const bb = t.node().getBBox();
+    if (bb.x < m.l || bb.x + bb.width > W || bb.y < 0 || bb.y + bb.height > H - m.b || placed.some(p => hit(p, bb))) t.remove(); else placed.push(bb);
+  });
+});
+
+function rtFiltered() {
+  const d = dash.data('ultimos');
+  if (d.status !== 'ok') return [];
+  const q = window.rtQ.trim().toLowerCase();
+  const { key, dir } = window.rtSort;
+  return d.data.filter(r => (!window.rtCat || r.category === window.rtCat) &&
+    (!q || (r.topic + ' ' + (r.description || '') + ' ' + r.category).toLowerCase().includes(q)))
+    .slice().sort((a, b) => { const A = a[key], B = b[key]; return (typeof A === 'string' ? A.localeCompare(B, 'es') : A - B) * dir; });
+}
+
+dash.draw('conteo', (el) => {
+  const d = dash.data('ultimos');
+  if (d.status !== 'ok') { el.textContent = ''; return; }
+  const n = rtFiltered().length;
+  el.textContent = n === d.data.length ? n + ' ' + window.rtT('temas') : n + ' ' + window.rtT('de') + ' ' + d.data.length + ' ' + window.rtT('temas');
+});
+
+async function rtSave(topic, row) {
+  let ok = true;
+  try {
+    const list = JSON.parse(localStorage.getItem('rt_seguidos') || '[]').filter(r => r.topic !== topic);
+    if (row) list.push(row);
+    localStorage.setItem('rt_seguidos', JSON.stringify(list));
+    window.__rtSetSeguidos(list);
+  } catch (e) { ok = false; }
+  document.querySelectorAll('#rt-unsaved').forEach(p => { p.hidden = ok; });
+  return ok;
+}
+
+dash.draw('tabla', (tb) => {
+  const d = dash.data('ultimos');
+  tb.replaceChildren();
+  const msg = (text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = text; tr.appendChild(td); tb.appendChild(tr); };
+  const btns = document.querySelectorAll('#rt-more');
+  if (d.status !== 'ok') { msg(d.status === 'error' ? window.rtT('fail') : '—'); btns.forEach(b => { b.hidden = true; }); return; }
+  const all = rtFiltered();
+  btns.forEach(b => { b.hidden = all.length <= RT_LIMIT; });
+  if (!all.length) { msg(window.rtT('noRows')); return; }
+  const hist = d3.group(dash.data('topics').status === 'ok' ? dash.data('topics').data : [], t => t.topic);
+  const weeks = Array.from(new Set((dash.data('topics').data || []).map(t => t.week))).sort();
+  const fol = window.rtFollowed();
+  const maxG = d3.max(d.data, r => r.growth_pct);
+  (window.rtMore ? all : all.slice(0, RT_LIMIT)).forEach(r => {
+    const tr = document.createElement('tr');
+    const st = document.createElement('td'); st.className = 'rt-st';
+    const star = document.createElement('button'); star.type = 'button';
+    const on = fol.has(r.topic);
+    star.className = 'rt-star' + (on ? ' on' : ''); star.textContent = on ? '★' : '☆';
+    star.setAttribute('aria-pressed', on ? 'true' : 'false'); star.setAttribute('aria-label', (on ? window.rtT('unfollow') : window.rtT('follow')) + ': ' + r.topic);
+    star.onclick = () => rtSave(r.topic, on ? null : { topic: r.topic, category: r.category, note: '', since: r.week });
+    st.appendChild(star); tr.appendChild(st);
+    const t = document.createElement('td');
+    const name = document.createElement('span'); name.className = 'rt-topic'; name.textContent = r.topic; t.appendChild(name);
+    if (r.weeks_seen === 1) { const n = document.createElement('span'); n.className = 'rt-new'; n.textContent = window.rtT('nuevo'); t.appendChild(n); }
+    const desc = document.createElement('span'); desc.className = 'rt-desc'; desc.textContent = r.description || ''; t.appendChild(desc);
+    tr.appendChild(t);
+    const cell = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.appendChild(c); return c; };
+    cell(window.rtCatName(r.category), 'rt-hide-sm');
+    const gc = cell(window.rtFmtPct(r.growth_pct), 'rt-num');
+    const pts = weeks.map(w => (hist.get(r.topic) || []).find(h => h.week === w)).map((h, i) => h ? { i, g: Number(h.growth_pct) } : null).filter(Boolean);
+    if (pts.length >= 2) {
+      const sw = 56, sh = 16;
+      const sx = d3.scaleLinear().domain([0, weeks.length - 1]).range([2, sw - 2]);
+      const sy = d3.scaleLog().domain([Math.max(1, d3.min(pts, p => p.g)), Math.max(2, d3.max(pts, p => p.g))]).range([sh - 2, 2]);
+      const svg = d3.select(gc).append('svg').attr('class', 'rt-spark').attr('width', sw).attr('height', sh).attr('aria-hidden', 'true');
+      const up = pts[pts.length - 1].g >= pts[0].g;
+      svg.append('path').attr('d', d3.line().x(p => sx(p.i)).y(p => sy(Math.max(1, p.g)))(pts)).style('fill', 'none').style('stroke', up ? 'var(--rt-acc)' : 'var(--color-fg-muted)').style('stroke-width', 1.5);
+      svg.append('circle').attr('cx', sx(pts[pts.length - 1].i)).attr('cy', sy(Math.max(1, pts[pts.length - 1].g))).attr('r', 2).style('fill', up ? 'var(--rt-acc)' : 'var(--color-fg-muted)');
+    }
+    cell(d3.format(',')(r.volume), 'rt-num');
+    cell(String(r.score), 'rt-num');
+    cell(String(r.weeks_seen), 'rt-num rt-hide-sm');
+    tb.appendChild(tr);
+  });
+});
+
+dash.draw('sigo', (el) => {
+  const d = dash.data('seguidos');
+  el.replaceChildren();
+  if (d.status === 'loading') { el.textContent = '—'; return; }
+  const rows = d.status === 'ok' && Array.isArray(d.data) ? d.data.slice().sort((a, b) => String(a.topic).localeCompare(String(b.topic), 'es')) : [];
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'rt-empty'; p.textContent = window.rtT('noFollow'); el.appendChild(p); return; }
+  const u = dash.data('ultimos');
+  const now = new Map((u.status === 'ok' ? u.data : []).map(r => [r.topic, r]));
+  rows.forEach((f, i) => {
+    const c = document.createElement('div'); c.className = 'rt-card';
+    const tg = document.createElement('span'); tg.className = 'rt-tag'; tg.textContent = window.rtCatName(f.category || ''); c.appendChild(tg);
+    const h = document.createElement('h3'); h.textContent = f.topic; h.dataset.source = 'seguidos'; h.dataset.field = 'topic'; h.dataset.row = String(d.data.indexOf(f)); c.appendChild(h);
+    const cur = now.get(f.topic);
+    const s = document.createElement('div'); s.className = 'rt-tag';
+    if (cur) {
+      const g = document.createElement('span'); g.textContent = window.rtFmtPct(cur.growth_pct); g.dataset.source = 'ultimos'; g.dataset.field = 'growth_pct'; g.dataset.where = window.rtWhere(cur.topic); s.appendChild(g);
+      s.appendChild(document.createTextNode(' · ' + window.rtT('score') + ' '));
+      const sc = document.createElement('span'); sc.textContent = String(cur.score); sc.dataset.source = 'ultimos'; sc.dataset.field = 'score'; sc.dataset.where = window.rtWhere(cur.topic); s.appendChild(sc);
+    } else s.textContent = window.rtT('out');
+    c.appendChild(s);
+    const n = document.createElement('p'); n.className = 'rt-fnote' + (f.note ? '' : ' empty'); n.textContent = f.note || window.rtT('noNote'); c.appendChild(n);
+    const acts = document.createElement('div'); acts.className = 'rt-acts';
+    const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'rt-link'; eb.textContent = f.note ? window.rtT('note') : window.rtT('addNote');
+    eb.onclick = () => {
+      window.rtEditing = f;
+      document.querySelectorAll('#rt-notetext').forEach(t => { t.value = f.note || ''; });
+      document.querySelectorAll('#rt-editor').forEach(e => { e.hidden = false; });
+      dash.draw('editTopic');
+      document.querySelectorAll('#rt-notetext').forEach(t => t.focus());
+    };
+    const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'rt-link'; ub.textContent = window.rtT('unfollow');
+    ub.onclick = () => rtSave(f.topic, null);
+    acts.appendChild(eb); acts.appendChild(ub); c.appendChild(acts);
+    el.appendChild(c);
+  });
+});
+
+dash.draw('editTopic', (el) => { el.textContent = window.rtEditing ? window.rtEditing.topic : ''; });
+
+dash.draw('buzz', (el) => {
+  const d = dash.data('buzz_semana');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? window.rtT('fail') : '—'; return; }
+  const groups = d3.group(d.data.map((b, i) => ({ b, i })), o => o.b.source || 'Otros');
+  groups.forEach((items, source) => {
+    const col = document.createElement('div');
+    const h = document.createElement('h3'); h.textContent = source; col.appendChild(h);
+    const ul = document.createElement('ul');
+    items.forEach(({ b, i }) => {
+      const li = document.createElement('li');
+      if (b.metric != null && b.metric !== '') { const tag = document.createElement('span'); tag.className = 'rt-tag'; tag.textContent = d3.format(',')(Number(b.metric)) + ' ' + (b.metric_label || ''); li.appendChild(tag); }
+      const url = String(b.url || '');
+      const t = document.createElement(/^https?:\/\//.test(url) ? 'a' : 'span');
+      if (t.tagName === 'A') { t.href = url; t.target = '_blank'; t.rel = 'noopener'; }
+      t.textContent = b.title;
+      t.dataset.source = 'buzz_semana'; t.dataset.field = 'title'; t.dataset.row = String(i);
+      li.appendChild(t);
+      ul.appendChild(li);
+    });
+    col.appendChild(ul);
+    el.appendChild(col);
+  });
+});
+
+(function () {
+  document.querySelectorAll('.rt-lang button').forEach(b => b.addEventListener('click', () => {
+    window.rtLang = b.dataset.lang;
+    document.querySelectorAll('.rt-lang button').forEach(x => { const on = x.dataset.lang === window.rtLang; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    document.querySelectorAll('.rt-es').forEach(e => { e.hidden = window.rtLang !== 'es'; });
+    document.querySelectorAll('.rt-en').forEach(e => { e.hidden = window.rtLang !== 'en'; });
+    RT_ALL.forEach(n => dash.draw(n));
+  }));
+  document.querySelectorAll('#rt-opp').forEach(b => b.addEventListener('click', () => {
+    window.rtOpp = !window.rtOpp;
+    b.classList.toggle('on', window.rtOpp); b.setAttribute('aria-pressed', window.rtOpp ? 'true' : 'false');
+    dash.draw('picks');
+  }));
+  document.querySelectorAll('#rt-q').forEach(q => q.addEventListener('input', () => { window.rtQ = q.value; dash.draw('tabla'); dash.draw('conteo'); }));
+  document.querySelectorAll('#rt-more').forEach(b => b.addEventListener('click', () => { window.rtMore = !window.rtMore; dash.draw('tabla'); }));
+  document.querySelectorAll('#mapa').forEach(dt => dt.addEventListener('toggle', () => dash.draw('scatter')));
+  document.querySelectorAll('#rt-editor').forEach(f => f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const e = window.rtEditing; if (!e) return;
+    let note = '';
+    document.querySelectorAll('#rt-notetext').forEach(t => { note = t.value.slice(0, 2000); });
+    const ok = await rtSave(e.topic, { topic: e.topic, category: e.category || '', note, since: e.since || '' });
+    if (ok) { f.hidden = true; window.rtEditing = null; }
+  }));
+  document.querySelectorAll('#rt-cancel').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#rt-editor').forEach(f => { f.hidden = true; }); window.rtEditing = null;
+  }));
+  document.querySelectorAll('.rt-table th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort, s = window.rtSort;
+      window.rtSort = s.key === k ? { key: k, dir: -s.dir } : { key: k, dir: (k === 'topic' || k === 'category') ? 1 : -1 };
+      document.querySelectorAll('.rt-table th[data-sort]').forEach(h => {
+        if (h.dataset.sort === window.rtSort.key) h.setAttribute('aria-sort', window.rtSort.dir === 1 ? 'ascending' : 'descending'); else h.removeAttribute('aria-sort');
+      });
+      dash.draw('tabla');
+    });
+    if (th.dataset.sort === window.rtSort.key) th.setAttribute('aria-sort', 'descending');
+  });
+})();
+</script>
+
+</main>
+</body>
+</html>
