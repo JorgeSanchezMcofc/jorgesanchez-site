@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jorge Sanchez — Building Ecosystems That Outlast the People Who Build Them</title>
-<meta name="description" content="SVP McAllen Chamber of Commerce · 1MC West Region Lead · Economic Intelligence Consultant. 12+ years, $5.5M deployed, 285 companies launched or landed.">
+<meta name="description" content="SVP of Small Business and Innovation at the McAllen Chamber of Commerce and West Regional Network Lead for 1 Million Cups. I build live economic intelligence dashboards for mid-size cities, and the entrepreneurial ecosystems behind them.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -530,13 +530,168 @@ footer {
   .steps { grid-template-columns: 1fr; }
   .hero-stat { min-width: 100%; }
 }
+
+/* ===== PREVIEW: new effects ===== */
+#scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:9999;transition:width .08s linear}
+.avail-badge{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(212,168,67,.35);background:rgba(212,168,67,.08);color:#E8E6DF;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.06em;padding:8px 16px;border-radius:100px;margin-bottom:28px;align-self:flex-start}
+.avail-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 10px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.manifesto{background:var(--deep);padding:120px 48px 110px;border-top:1px solid #222}
+.manifesto-label{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:28px;align-self:flex-start}
+.manifesto-text{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,6.2vw,92px);line-height:1;letter-spacing:.01em;max-width:1200px}
+.manifesto-text .w{color:#333;transition:color .35s ease}
+.manifesto-text .w.on{color:#F5F4F0}
+.manifesto-text .w.on.g{color:var(--gold)}
+.action{background:#0E0E0E;padding:80px 48px}
+.action-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:32px;gap:24px}
+.action-h{font-family:'Bebas Neue',sans-serif;font-size:56px;color:#F5F4F0;line-height:1}
+.action-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 260px;gap:12px}
+.ph{position:relative;border-radius:6px;overflow:hidden;background:repeating-linear-gradient(135deg,#1c1c1c 0 14px,#202020 14px 28px);border:1px dashed #3a3a3a;display:flex;align-items:flex-end}
+.ph.big{grid-row:1/3}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;filter:grayscale(15%);transition:transform .6s ease,filter .6s}
+.ph:hover img{transform:scale(1.04);filter:none}
+.ph-cap{position:relative;z-index:2;width:100%;padding:16px 18px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);display:flex;justify-content:space-between;align-items:end;gap:10px}
+.ph-t{color:#F5F4F0;font-size:16px;font-weight:500}
+.ph-m{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+.ph-src{position:absolute;top:14px;left:14px;z-index:2;font-family:'DM Mono',monospace;font-size:11px;color:#bbb;background:rgba(0,0,0,.55);padding:5px 9px;border-radius:3px;letter-spacing:.05em}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;z-index:2;color:#141414;font-size:22px}
+.browser{border-radius:10px;overflow:hidden;border:1px solid #333;background:#1b1b1b;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.browser-bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#222;border-bottom:1px solid #333}
+.browser-bar i{width:10px;height:10px;border-radius:50%;background:#444;display:block}
+.browser-url{margin-left:14px;font-family:'DM Mono',monospace;font-size:12px;color:#999;background:#161616;padding:4px 14px;border-radius:4px}
+.browser img{display:block;width:100%;height:auto}
+.featured{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.feat{background:var(--deep);color:#F5F4F0;border-radius:8px;padding:36px 32px;text-decoration:none;transition:transform .25s ease,box-shadow .25s ease;position:relative;overflow:hidden}
+.feat:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.feat-num{font-family:'Bebas Neue',sans-serif;font-size:84px;line-height:.9;color:var(--gold)}
+.feat-t{font-size:20px;font-weight:500;margin:14px 0 8px}
+.feat-d{font-size:16px;color:#aaa;line-height:1.6}
+.feat-arrow{position:absolute;top:28px;right:28px;color:var(--gold);transition:transform .25s}
+.feat:hover .feat-arrow{transform:translate(4px,-4px)}
+.impact-card{transition:transform .25s ease,box-shadow .25s ease}
+.impact-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.08);z-index:2}
+.services{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #333;margin-top:40px}
+.svc{padding:36px 32px 32px 0;border-right:1px solid #333;margin-right:32px}
+.svc:last-child{border-right:none}
+.svc-n{font-family:'DM Mono',monospace;color:var(--gold);font-size:14px;letter-spacing:.1em}
+.svc-t{font-family:'Bebas Neue',sans-serif;font-size:40px;color:#F5F4F0;margin:10px 0}
+.svc-d{color:#aaa;font-size:16px;line-height:1.65;margin-bottom:22px}
+.svc-inc{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;color:#777;margin-bottom:10px}
+.svc li{list-style:none;color:#ddd;font-size:16px;padding:6px 0;border-bottom:1px solid #262626}
+.wordmark{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,17vw,280px);line-height:.82;color:#1E1E1E;letter-spacing:-.01em;padding:60px 40px 0;background:var(--deep);white-space:nowrap;overflow:hidden;user-select:none}
+.wordmark span{color:#2b2414}
+.prev-tag{position:fixed;bottom:18px;left:18px;z-index:9999;background:#E74C3C;color:#fff;font-family:'DM Mono',monospace;font-size:12px;padding:7px 12px;border-radius:4px;letter-spacing:.06em}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:768px){.action-grid{grid-template-columns:1fr;grid-template-rows:auto}.ph{height:240px}.ph.big{grid-row:auto;height:320px}.featured,.services{grid-template-columns:1fr}.svc{border-right:none;margin-right:0;border-bottom:1px solid #333}.manifesto,.action{padding-left:24px;padding-right:24px}}
+
+/* ===== v2 effects ===== */
+.hero-h1{opacity:1!important;animation:none!important}
+.hero-h1 .ch{display:inline-block;opacity:0;transform:translateY(60%) rotate(4deg);animation:chIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes chIn{to{opacity:1;transform:none}}
+.marquee{position:relative;z-index:3;background:var(--gold);transform:rotate(-2deg) scale(1.04);margin:-18px 0 -10px;padding:18px 0;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.marquee-track{display:flex;width:max-content;animation:mq 38s linear infinite}
+.marquee span{font-family:'Bebas Neue',sans-serif;font-size:44px;color:#141414;letter-spacing:.03em;padding:0 28px;white-space:nowrap;display:flex;align-items:center;gap:56px}
+.marquee span i{font-style:normal;font-size:26px;color:#141414;opacity:.55}
+@keyframes mq{to{transform:translateX(-50%)}}
+.zoom-wrap{position:relative;height:260vh;background:var(--deep)}
+.zoom-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.zoom-frame{position:relative;width:min(1300px,92vw);transform:scale(var(--s,.55));border-radius:calc(28px * (1 - var(--p,0)) + 6px);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6);will-change:transform;border:1px solid #333;background:#1b1b1b}
+.zoom-frame img{display:block;width:100%;height:auto}
+.zoom-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(14,14,14,.92) 0%,rgba(14,14,14,.6) 40%,rgba(14,14,14,0) 70%);opacity:var(--sh,0)}
+.zoom-cap{position:absolute;left:48px;bottom:48px;z-index:3;max-width:520px;opacity:var(--o,0);transform:translateY(calc(20px * (1 - var(--o,0))))}
+.zoom-cap .t{font-family:'Bebas Neue',sans-serif;font-size:64px;line-height:.95;color:#F5F4F0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.zoom-cap .t b{color:var(--gold);font-weight:400}
+.zoom-cap .d{font-family:'DM Mono',monospace;font-size:14px;color:#ddd;letter-spacing:.06em;margin-top:12px;background:rgba(0,0,0,.6);display:inline-block;padding:6px 10px}
+.zoom-intro{position:absolute;top:7vh;left:0;right:0;text-align:center;opacity:calc(1 - var(--p,0)*2.2);z-index:2}
+.zoom-intro .k{font-family:'DM Mono',monospace;font-size:14px;letter-spacing:.16em;color:var(--gold)}
+.zoom-intro .h{font-family:'Bebas Neue',sans-serif;font-size:72px;color:#F5F4F0;line-height:1}
+.work{background:#0E0E0E;padding:110px 48px 60px}
+.work-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,8vw,120px);color:#F5F4F0;line-height:.9;margin:14px 0 60px}
+.work-h span{color:var(--gold)}
+.stack{position:relative}
+.card{position:sticky;top:90px;height:min(560px,74vh);margin-bottom:40px;border-radius:14px;display:grid;grid-template-columns:1.05fr 1fr;overflow:hidden;border:1px solid #2c2c2c;box-shadow:0 -20px 60px rgba(0,0,0,.55);transform-origin:center top}
+.card:nth-child(1){top:90px}.card:nth-child(2){top:110px}.card:nth-child(3){top:130px}.card:nth-child(4){top:150px}.card:nth-child(5){top:170px}.card:nth-child(6){top:190px}
+.card-l{padding:44px 44px 40px;display:flex;flex-direction:column;background:#161616}
+.card-n{font-family:'DM Mono',monospace;color:var(--gold);font-size:14px;letter-spacing:.12em}
+.card-tag{display:inline-block;margin-top:18px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;color:#141414;background:var(--gold);padding:5px 10px;border-radius:100px;align-self:flex-start}
+.card-t{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,5vw,76px);line-height:.92;color:#F5F4F0;margin:18px 0 16px}
+.card-d{color:#aaa;font-size:17px;line-height:1.65;max-width:460px}
+.card-f{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.card-m{font-family:'Bebas Neue',sans-serif;font-size:56px;color:var(--gold);line-height:1}
+.card-m small{display:block;font-family:'DM Sans',sans-serif;font-size:13px;color:#888;letter-spacing:.04em;margin-top:4px}
+.card-go{display:inline-flex;align-items:center;gap:10px;color:#F5F4F0;text-decoration:none;font-size:15px;font-weight:500;border:1px solid #444;padding:12px 18px;border-radius:100px;transition:all .25s}
+.card-go:hover{background:var(--gold);color:#141414;border-color:var(--gold)}
+.card-r{position:relative;overflow:hidden}
+.card-r .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.card-r img{width:100%;height:100%;object-fit:cover;object-position:left top}
+.art-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(120px,16vw,240px);line-height:.8;opacity:.9}
+.work-all{display:inline-flex;margin-top:30px;color:var(--gold);font-family:'DM Mono',monospace;letter-spacing:.1em;text-decoration:none;font-size:14px;border-bottom:1px solid var(--gold);padding-bottom:4px}
+.svc{opacity:0;transform:translateX(-60px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.svc:nth-child(2){transform:translateY(60px);transition-delay:.12s}.svc:nth-child(3){transform:translateX(60px);transition-delay:.24s}
+.svc.in{opacity:1;transform:none}
+.cta-section{clip-path:circle(var(--r,8%) at 50% 60%);transition:clip-path .05s linear;background:var(--gold)!important}
+.cta-section .cta-title{color:#141414!important}.cta-section .cta-title span{color:#141414!important;-webkit-text-stroke:0}
+.cta-section .cta-sub{color:#3a2e10!important}.cta-section .eyebrow{color:#141414!important}.cta-section .eyebrow::before{background:#141414!important}
+.cta-section::before{opacity:.12}
+.cta-btn-v2{display:inline-flex;align-items:center;gap:10px;background:#141414;color:var(--gold);padding:18px 34px;font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:15px;text-decoration:none;border-radius:2px;transition:transform .2s}
+.cta-btn-v2:hover{transform:translateY(-3px)}
+@media(max-width:768px){.marquee span{font-size:30px;gap:30px}.zoom-wrap{height:auto}.zoom-sticky{position:relative;height:auto;padding:60px 16px;flex-direction:column;align-items:stretch}.zoom-shade{display:none}.zoom-frame{transform:none!important;width:100%}.zoom-cap{position:static;margin:20px 0 0;opacity:1;transform:none}.zoom-cap .t{font-size:42px}.zoom-intro{position:static;opacity:1;margin-bottom:24px}.zoom-intro .h{font-size:44px}.work{padding:70px 20px 40px}.card{grid-template-columns:1fr;height:auto;top:70px!important}.card-r{height:200px}.card-l{padding:28px 24px}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero-h1 .ch,.svc,.reveal{opacity:1!important;transform:none!important}.zoom-frame{transform:none!important}.zoom-wrap{height:auto!important}.zoom-sticky{position:relative!important;height:auto!important;flex-direction:column;padding:80px 48px;gap:28px}.zoom-intro,.zoom-cap{position:static!important;opacity:1!important;transform:none!important;text-align:left}.zoom-shade{display:none}.cta-section{clip-path:none!important}.manifesto-text .w{color:#F5F4F0!important}.zoom-cap{opacity:1!important}}
+
+.mid-cta{background:var(--gold);color:#141414;padding:56px 48px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.mid-k{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.16em}
+.mid-h{font-family:'Bebas Neue',sans-serif;font-size:64px;line-height:.95;margin:6px 0 8px}
+.mid-cta p{font-size:17px;max-width:560px;color:#3a2e10}
+.mid-btns{display:flex;gap:14px;flex-wrap:wrap}
+.mid-cta .btn-gold{background:#141414;color:var(--gold);padding:18px 30px;font-size:15px}
+.mid-ghost{display:inline-flex;align-items:center;border:1.5px solid #141414;color:#141414;padding:16px 26px;text-decoration:none;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:14px;border-radius:2px}
+@media(max-width:768px){.mid-cta{padding:44px 20px}.mid-h{font-size:44px}}
+
+.action-grid.v4{grid-template-rows:260px 260px 300px}
+.action-grid.v4 .ph{margin:0;border:none;background:#1a1a1a}
+.action-grid.v4 .ph.wide{grid-column:1/2}
+.action-grid.v4 .ph.reel{grid-column:2/4}
+.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel-btn{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid rgba(245,244,240,.4);background:rgba(0,0,0,.55);color:#F5F4F0;font-size:11px;cursor:pointer}
+.reel-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:768px){.hero{display:flex;flex-direction:column}.hero-right{display:block!important;order:-1;height:340px;border-left:none}.hero-right .live-ticker{display:none}.hero-photo{object-position:60% 20%}.action-grid.v4{grid-template-rows:auto}.action-grid.v4 .ph.wide,.action-grid.v4 .ph.reel{grid-column:auto}.action-grid.v4 .ph.reel{height:220px}}
+.blog-intro{font-size:17px;line-height:1.6;color:#555;max-width:620px;margin:-12px 0 32px;font-weight:300}
+
+.card:nth-child(7){top:210px}
+.card-click{cursor:pointer}
+button.card-go{background:none;font-family:inherit;cursor:pointer}
+.tk{margin:auto;inset:0;position:fixed;border:1px solid #333;border-radius:16px;background:#161616;color:#F5F4F0;padding:0;width:min(920px,92vw);max-height:90vh}
+.tk::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+.tk[open]{animation:tkin .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes tkin{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.tk-top{display:flex;justify-content:space-between;align-items:flex-start;padding:32px 32px 8px}
+.tk-ey{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.tk h3{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:.95;margin:8px 0 0;font-weight:400}
+.tk-x{background:none;border:1px solid #444;color:#F5F4F0;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:14px}
+.tk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:24px 32px 32px}
+.tk-opt{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid #2c2c2c;border-radius:12px;text-decoration:none;color:#F5F4F0;background:#1c1c1c;transition:all .25s}
+.tk-opt:hover,.tk-opt:focus-visible{border-color:var(--gold);transform:translateY(-3px);outline:none}
+.tk-n{font-family:'DM Mono',monospace;color:var(--gold);font-size:13px}
+.tk-t{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1}
+.tk-d{color:#aaa;font-size:15px;line-height:1.55}
+.tk-go{margin-top:auto;padding-top:8px;font-size:14px;font-weight:500;color:var(--gold)}
+@media(max-width:768px){.tk-grid{grid-template-columns:1fr;padding:16px 20px 24px}.tk-top{padding:24px 20px 4px}.tk h3{font-size:40px}}
 </style>
+<meta property="og:title" content="Jorge Sanchez · Building ecosystems that outlast the people who build them">
+<meta property="og:description" content="Live economic intelligence dashboards for mid-size cities, and the entrepreneurial ecosystems behind them.">
+<meta property="og:image" content="https://jorgesanchez.me/og.png">
+<meta property="og:url" content="https://jorgesanchez.me">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jorgesanchez.me/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Jorge Sanchez","url":"https://jorgesanchez.me","jobTitle":"SVP of Small Business and Innovation","worksFor":{"@type":"Organization","name":"McAllen Chamber of Commerce"},"address":{"@type":"PostalAddress","addressLocality":"McAllen","addressRegion":"TX"},"knowsLanguage":["en","es"],"award":["ACCE 40 Under 40 (2025)","IEDC Silver Ribbon (2018)"]}</script>
 </head>
 <body>
 
 <!-- ══════════════════════════════════════
      NAVIGATION
 ══════════════════════════════════════ -->
+<div id="scroll-progress"></div>
 <nav>
   <a class="nav-logo" onclick="showPage('home')">Jorge <span>Sanchez</span></a>
   <div class="nav-links" id="nav-links">
@@ -572,7 +727,7 @@ footer {
   <div class="hero">
     <div class="hero-left">
       <div class="hero-eyebrow">SVP · McAllen Chamber · 1MC West Region Lead</div>
-      <h1 class="hero-h1">
+      <h1 class="hero-h1" aria-label="Building ecosystems that outlast the people who build them.">
         Building<br>
         <span class="gold">ecosystems</span><br>
         that <span class="outline">outlast</span><br>
@@ -585,7 +740,7 @@ footer {
         <div class="hero-stat"><div class="hero-stat-num" id="s1">0</div><div class="hero-stat-label">years of Chamber experience</div></div>
         <div class="hero-stat"><div class="hero-stat-num" id="s2">0</div><div class="hero-stat-label">companies soft-landed in US</div></div>
         <div class="hero-stat"><div class="hero-stat-num" id="s3">0</div><div class="hero-stat-label">companies assisted to start</div></div>
-        <div class="hero-stat"><div class="hero-stat-num" id="s4">0</div><div class="hero-stat-label">1MC communities led</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="s4">0</div><div class="hero-stat-label">1MC communities in the West</div></div>
         <div class="hero-stat"><div class="hero-stat-num" id="s5">0</div><div class="hero-stat-label">women entrepreneurs served</div></div>
       </div>
       <div class="hero-badges">
@@ -599,7 +754,7 @@ footer {
     </div>
     <div class="hero-right">
       <!-- Replace src below with your Higgsfield photo path -->
-      <img class="hero-photo" src="hf_photo.png" alt="Jorge Sanchez" onerror="this.style.background='#2A2A2A';this.removeAttribute('src')">
+      <img class="hero-photo" src="/assets/site/7c46fcea9c.webp" alt="Jorge Sanchez on stage at InnovationTX Demo Day, McAllen" onerror="this.style.background='#2A2A2A';this.removeAttribute('src')">
       <div class="photo-overlay-top"></div>
       <div class="photo-overlay-left"></div>
       <div class="photo-overlay-bottom"></div>
@@ -614,23 +769,32 @@ footer {
 
 
 
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Economic Pulse<i>✦</i>1 Million Cups West<i>✦</i>GEW McAllen<i>✦</i>Project Next Move<i>✦</i>Latina Hope<i>✦</i>InnovationTX<i>✦</i>Grow with Google<i>✦</i></span><span>Economic Pulse<i>✦</i>1 Million Cups West<i>✦</i>GEW McAllen<i>✦</i>Project Next Move<i>✦</i>Latina Hope<i>✦</i>InnovationTX<i>✦</i>Grow with Google<i>✦</i></span></div></div>
+<div class="manifesto"><div class="manifesto-label">— Why this matters</div><div class="manifesto-text" id="manifesto"><span class="w">Most</span> <span class="w">cities</span> <span class="w">make</span> <span class="w">decisions</span> <span class="w">with</span> <span class="w">data</span> <span class="w">that's</span> <span class="w g">18</span> <span class="w g">months</span> <span class="w g">old.</span> <span class="w">I</span> <span class="w">build</span> <span class="w">the</span> <span class="w">systems</span> <span class="w">that</span> <span class="w">fix</span> <span class="w g">that.</span></div></div>
+  <div class="action">
+    <div class="action-head"><div><div class="eyebrow ey-gold">In the field</div><div class="action-h">Not a concept. The work, in action.</div></div></div>
+    <div class="action-grid v4"><figure class="ph big reveal"><img src="/assets/site/8738e519a9.webp" alt="Jorge and the Demo Day team celebrating on stage" loading="lazy" style="object-position:50% 35%"><figcaption class="ph-cap"><div class="ph-t">InnovationTX Demo Day · bilingual pitch competition</div><div class="ph-m">Jun 2026</div></figcaption></figure><figure class="ph  reveal"><img src="/assets/site/82622530ef.webp" alt="Jorge speaking with press at the MXLAN summit" loading="lazy" style="object-position:62% 30%"><figcaption class="ph-cap"><div class="ph-t">MXLAN International Economic Summit</div><div class="ph-m">2026</div></figcaption></figure><figure class="ph  reveal"><img src="/assets/site/3ea6b9a010.webp" alt="Jorge emceeing the McAllen City Center groundbreaking" loading="lazy" style="object-position:42% 30%"><figcaption class="ph-cap"><div class="ph-t">Emcee · McAllen City Center groundbreaking</div><div class="ph-m">McAllen, TX</div></figcaption></figure><figure class="ph  reveal"><img src="/assets/site/222cb06985.webp" alt="Jorge in conversation between sessions" loading="lazy" style="object-position:55% 30%"><figcaption class="ph-cap"><div class="ph-t">Working the room</div><div class="ph-m">2026</div></figcaption></figure><figure class="ph  reveal"><img src="/assets/site/3392b86f62.webp" alt="Jorge with Demo Day founders" loading="lazy" style="object-position:50% 40%"><figcaption class="ph-cap"><div class="ph-t">With the founders · Demo Day</div><div class="ph-m">Jun 2026</div></figcaption></figure><figure class="ph wide reveal"><img src="/assets/site/dc66fd00fd.webp" alt="Jorge addressing a full room at the 5-Star Accreditation celebration" loading="lazy" style="object-position:50% 40%"><figcaption class="ph-cap"><div class="ph-t">U.S. Chamber 5-Star Accreditation celebration</div><div class="ph-m">2026</div></figcaption></figure><figure class="ph reel reveal"><video id="reel" muted loop playsinline preload="none" poster="/assets/site/292ae971ca.webp" aria-label="Silent highlights from GEW McAllen 2026"><source src="/assets/site/fc9d3c5103.mp4" type="video/mp4"></video><button class="reel-btn" id="reelBtn" type="button" aria-label="Pause reel">❚❚</button><figcaption class="ph-cap"><div class="ph-t">GEW McAllen 2026 · 37 events, one week</div><div class="ph-m">Nov 2026</div></figcaption></figure></div>
+  </div>
+
+  <div class="zoom-wrap" id="zoom">
+    <div class="zoom-sticky">
+      <div class="zoom-intro"><div class="k">— BUILT AND RUNNING IN McALLEN</div><div class="h">This is what real-time looks like.</div></div>
+      <div class="zoom-frame" id="zframe"><div class="browser-bar"><i></i><i></i><i></i><span class="browser-url">economicpulse.jorgesanchez.me</span></div><img src="/assets/site/c1322dc4d1.webp" alt="McAllen Economic Pulse dashboard, updated monthly"></div>
+      <div class="zoom-shade"></div><div class="zoom-cap" id="zcap"><div class="t">17 variables.<br><b>1,513 data points.</b><br>Updated every month.</div><div class="d">ECONOMIC HEALTH INDEX · McALLEN · LIVE</div></div>
+    </div>
+  </div>
+
+  <div class="mid-cta">
+    <div><div class="mid-k">YOUR CITY, NEXT</div><div class="mid-h">Want this for your city?</div><p>Cities of 50K to 500K that run on Google Workspace can have one live in weeks, not budget cycles.</p></div>
+    <div class="mid-btns"><button class="btn-gold" onclick="showPage('pulse')">Does your city qualify? →</button><a class="mid-ghost" href="https://calendly.com/west-jorge" target="_blank" rel="noopener">Book 30 minutes</a></div>
+  </div>
+
   <!-- ECONOMIC PULSE TEASER -->
   <div class="section-dark">
     <div class="eyebrow ey-gold">Economic Pulse of McAllen</div>
     <div class="section-h-dark">What if your city had<br>real-time economic intelligence?</div>
-    <p class="section-body-dark">Most mid-size cities are flying blind — relying on data that's 12–18 months old. I built a live economic intelligence dashboard for McAllen that tracks what actually moves the needle. I can build one for your city too — and keep it running every month.</p>
-    <div class="pulse-wrap">
-      <div class="dash-panel">
-        <div class="dash-header">
-          <div class="dash-title">McAllen Economic Pulse</div>
-          <div class="dash-live-pill"><div class="live-dot"></div>Live · Feb 2026</div>
-        </div>
-        <div class="dash-row"><div class="dash-row-top"><span class="dash-label">Sales Tax Revenue</span><span class="dash-val">+76% YoY</span></div><div class="dash-track"><div class="dash-fill" style="width:76%"></div></div></div>
-        <div class="dash-row"><div class="dash-row-top"><span class="dash-label">Retail Sales</span><span class="dash-val">+60.5% YoY</span></div><div class="dash-track"><div class="dash-fill" style="width:91%"></div></div></div>
-        <div class="dash-row"><div class="dash-row-top"><span class="dash-label">Construction Permits</span><span class="dash-val">+11.5% YoY</span></div><div class="dash-track"><div class="dash-fill" style="width:64%"></div></div></div>
-        <div class="dash-row"><div class="dash-row-top"><span class="dash-label">Cross-Border Crossings</span><span class="dash-val">+2.6% YoY</span></div><div class="dash-track"><div class="dash-fill" style="width:72%"></div></div></div>
-        <div class="dash-row"><div class="dash-row-top"><span class="dash-label">Economic Health Index</span><span class="dash-val">84 / 100</span></div><div class="dash-track"><div class="dash-fill" style="width:84%"></div></div></div>
-      </div>
+    <p class="section-body-dark">I built a live economic intelligence dashboard for McAllen that tracks what actually moves the needle. I can build one for your city too, and keep it running every month.</p>
+    <div class="pulse-wrap" style="grid-template-columns:1fr;max-width:900px">
       <div class="pulse-copy">
         <div class="pulse-feature"><div class="pulse-feature-title">No expensive software. No IT department required.</div><div class="pulse-feature-desc">Built on Google Sheets and Apps Script — tools your city already has. I configure it, train your team, and hand you the keys.</div></div>
         <div class="pulse-feature"><div class="pulse-feature-title">17 variables. 1,513 data points. AI-powered forecasting.</div><div class="pulse-feature-desc">Real-time indicators, 90-day projections at 85% confidence, seasonality radar charts, and city-to-city benchmarking.</div></div>
@@ -641,36 +805,30 @@ footer {
       <a href="https://economicpulse.jorgesanchez.me" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:14px 24px;border-radius:2px;text-decoration:none;font-family:'DM Sans',sans-serif;">See McAllen's live dashboard ↗</a>
       <button class="btn-gold" onclick="showPage('pulse')" style="width:100%;justify-content:center;">Does your city qualify? →</button>
     </div>
+    <div class="services">
+      <div class="svc"><div class="svc-n">01 / BUILD</div><div class="svc-t">Custom dashboard</div><div class="svc-d">Your city's indicators, wired from sources you already have.</div><div class="svc-inc">INCLUDES</div><ul><li>Data source audit</li><li>Economic Health Index</li><li>Team training</li></ul></div>
+      <div class="svc"><div class="svc-n">02 / RUN</div><div class="svc-t">Monthly updates</div><div class="svc-d">Fresh numbers and a sharper forecast every month.</div><div class="svc-inc">INCLUDES</div><ul><li>Indicator refresh</li><li>90-day forecast</li><li>Seasonality check</li></ul></div>
+      <div class="svc"><div class="svc-n">03 / BRIEF</div><div class="svc-t">Leadership briefing</div><div class="svc-d">One page your council can read in five minutes.</div><div class="svc-inc">INCLUDES</div><ul><li>One-page brief</li><li>City benchmarks</li><li>Sector signals</li></ul></div>
+    </div>
   </div>
 
-  <!-- BLOG -->
-  <div class="section-pale" id="blog" style="background:#F7F9FD;">
-    <div class="eyebrow ey-cobalt">From the blog</div>
-    <div class="section-h-light">Ideas worth<br>building on.</div>
 
-    <div style="margin-bottom:32px;">
-      <div style="border-top:2px solid var(--cobalt);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:32px;">
-        <div class="blog-tag" id="bf-tag">The manifesto</div>
-        <div class="blog-title" id="bf-title">Building Ecosystems That Outlast the People Who Build Them</div>
-        <div class="blog-meta" id="bf-meta"><span>May 13, 2026</span></div>
-        <a class="blog-read" id="bf-link" href="https://jorgesnachez.substack.com/p/building-ecosystems-that-outlast" target="_blank" rel="noopener">Read it →</a>
-      </div>
-    </div>
-
-    <div style="padding-top:0;">
-      <div id="substack-feed" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;min-height:0;background:transparent;">
-        
-      </div>
-      <div style="margin-top:28px;">
-        <a href="https://jorgesnachez.substack.com" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:var(--cobalt);color:#fff;font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;padding:12px 24px;border-radius:2px;text-decoration:none;">Subscribe on Substack →</a>
-      </div>
-    </div>
+  <div class="work" id="work">
+    <div class="eyebrow ey-gold">Selected work</div>
+    <div class="work-h">Built, launched,<br><span>still running.</span></div>
+    <div class="stack"><article class="card"><div class="card-l"><div class="card-n">01 / 07</div><span class="card-tag">ECONOMIC INTELLIGENCE</span><div class="card-t">McAllen Economic Pulse</div><p class="card-d">A live dashboard that tells the Chamber and the City where the economy is heading, updated every month from public data.</p><div class="card-f"><div class="card-m">Monthly<small>new data every month</small></div><a class="card-go" href="https://economicpulse.jorgesanchez.me" target="_blank" rel="noopener">Visit dashboard ↗</a></div></div><div class="card-r"><img src="/assets/site/b1b446ad4b.webp" alt=""></div></article><article class="card"><div class="card-l"><div class="card-n">02 / 07</div><span class="card-tag">SMALL BUSINESS</span><div class="card-t">Project Next Move</div><p class="card-d">A free five-minute assessment that gives every business owner a personal action plan and the exact people to call.</p><div class="card-f"><div class="card-m">111<small>resources matched</small></div><a class="card-go" href="https://mcallenchamber.com/nextmove" target="_blank" rel="noopener">Take the assessment ↗</a></div></div><div class="card-r"><img src="/assets/site/dd5df6fca4.webp" alt="" style="object-position:center top"></div></article><article class="card"><div class="card-l"><div class="card-n">03 / 07</div><span class="card-tag">TREND INTELLIGENCE</span><div class="card-t">Trend Radar</div><p class="card-d">What is growing in consumer and business trends each week, and which of those opportunities have not reached the Valley yet. Bilingual, and it updates itself.</p><div class="card-f"><div class="card-m">Weekly<small>new radar every Monday</small></div><a class="card-go" href="https://jorgesanchez.me/trends" target="_blank" rel="noopener">See this week's radar ↗</a></div></div><div class="card-r" style="background:#FAF9F5"><img src="/assets/site/15b2f1e64e.webp" alt="Trend Radar: this week's top opportunities for the Rio Grande Valley" style="object-position:left top"></div></article><article class="card"><div class="card-l"><div class="card-n">04 / 07</div><span class="card-tag">ECOSYSTEM EVENT</span><div class="card-t">GEW McAllen 2026</div><p class="card-d">The Rio Grande Valley's first Global Entrepreneurship Week: founders, lenders and advisors in the same room.</p><div class="card-f"><div class="card-m">37<small>events in one week</small></div><a class="card-go" href="https://gew.mcallen.org" target="_blank" rel="noopener">Visit the site ↗</a></div></div><div class="card-r"><img src="/assets/site/5d4808be36.webp" alt="GEW McAllen 2026 event flyers" style="object-position:center"></div></article><article class="card"><div class="card-l"><div class="card-n">05 / 07</div><span class="card-tag">WORKFORCE</span><div class="card-t">Grow with Google Scholarships</div><p class="card-d">Free Google Career Certificates for the region, with applicants invited automatically the moment they apply.</p><div class="card-f"><div class="card-m">500<small>scholarships</small></div><a class="card-go" href="https://mcallenchamber.com/google" target="_blank" rel="noopener">See the program ↗</a></div></div><div class="card-r" style="background:#F4F8FE"><img src="/assets/site/f8ab2c6285.webp" alt="Grow with Google and McAllen Chamber: 500 free Google Career Certificate scholarships" style="object-fit:contain;object-position:center"></div></article><article class="card"><div class="card-l"><div class="card-n">06 / 07</div><span class="card-tag">1MC WEST REGION</span><div class="card-t">ESO Mapping Project</div><p class="card-d">A map of the organizations that support founders around each 1MC community, and where the gaps are.</p><div class="card-f"><div class="card-m">64<small>support organizations mapped</small></div><a class="card-go" href="https://jorgesanchez.me/eso/" target="_blank" rel="noopener">Explore the map ↗</a></div></div><div class="card-r"><img src="/assets/site/ee50039071.webp" alt="" style="object-position:left top"></div></article><article class="card card-click" data-open-toolkit><div class="card-l"><div class="card-n">07 / 07</div><span class="card-tag">1MC WEST REGION</span><div class="card-t">Organizer Toolkit</div><p class="card-d">A presentation coach that gets first-time presenters ready for their six minutes, a bilingual presenter guide, and a ready-to-post social kit for organizers across the West.</p><div class="card-f"><div class="card-m">3<small>tools · EN·ES</small></div><button class="card-go" type="button" data-open-toolkit aria-haspopup="dialog">Open the toolkit →</button></div></div><div class="card-r"><img src="/assets/site/9e80a97d8e.webp" alt="" style="object-position:left top"></div></article></div>
+    <a class="work-all" href="https://jorgesanchez.me/portfolio" target="_blank">SEE ALL 28 PROJECTS →</a>
   </div>
 
   <!-- IMPACT -->
   <div class="section-white" id="impact">
     <div class="eyebrow ey-cobalt">Impact & Recognition</div>
     <div class="section-h-light">The work speaks<br>for itself.</div>
+    <div class="featured">
+      <a class="feat reveal" href="https://economicpulse.jorgesanchez.me" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">Monthly</div><div class="feat-t">Economic Pulse of McAllen</div><div class="feat-d">A live read on the local economy for the Chamber and the City. 17 variables, 1,513 data points, refreshed every month.</div></a>
+      <a class="feat reveal" href="https://texasborderbusiness.com/mcallen-partners-with-mcallen-chamber-of-commerce-for-small-business-loans-assistance/" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">$5.5M</div><div class="feat-t">COVID relief distributed</div><div class="feat-d">Small business relief with the City of McAllen, 2022.</div></a>
+      <a class="feat reveal" href="https://www.1millioncups.com/s/team" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">36</div><div class="feat-t">1MC communities, West Region</div><div class="feat-d">Regional Network Lead across 12 western states.</div></a>
+    </div>
     <div class="impact-grid">
       <a class="impact-card gold-hover" href="https://www.iedconline.org/clientuploads/Downloads/awards/2018_winners.pdf" target="_blank">
         <span class="impact-year gy">2018</span><div class="impact-badge badge-silver">Silver Ribbon · IEDC</div>
@@ -704,18 +862,44 @@ footer {
       </a>
       <a class="impact-card" href="https://www.1millioncups.com/s/team" target="_blank">
         <span class="impact-year">Ongoing</span><div class="impact-badge badge-cobalt">1MC West Region</div>
-        <div class="impact-title">Regional Network Lead · 40+ Communities</div>
+        <div class="impact-title">Regional Network Lead · 36 Communities</div>
         <div class="impact-org">1 Million Cups · Kauffman Foundation · 12 Western States</div>
         <div class="impact-link">↗</div>
       </a>
     </div>
   </div>
 
+  <!-- BLOG -->
+  <div class="section-pale" id="blog" style="background:#F7F9FD;">
+    <div class="eyebrow ey-cobalt">The blog · on Substack</div>
+    <div class="section-h-light">I write about<br>building ecosystems.</div>
+    <p class="blog-intro">Essays on data, entrepreneurship and the border economy, from the work in McAllen and across the West. Free to read. New posts go straight to your inbox.</p>
+
+    <div style="margin-bottom:32px;">
+      <div style="border-top:2px solid var(--cobalt);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:32px;">
+        <div class="blog-tag" id="bf-tag">The manifesto</div>
+        <div class="blog-title" id="bf-title">Building Ecosystems That Outlast the People Who Build Them</div>
+        <div class="blog-meta" id="bf-meta"><span>May 13, 2026</span></div>
+        <a class="blog-read" id="bf-link" href="https://jorgesnachez.substack.com/p/building-ecosystems-that-outlast" target="_blank" rel="noopener">Read it →</a>
+      </div>
+    </div>
+
+    <div style="padding-top:0;">
+      <div id="substack-feed" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;min-height:0;background:transparent;">
+        
+      </div>
+      <div style="margin-top:28px;">
+        <a href="https://jorgesnachez.substack.com" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:var(--cobalt);color:#fff;font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;padding:12px 24px;border-radius:2px;text-decoration:none;">Subscribe free →</a>
+      </div>
+    </div>
+  </div>
+
   <!-- CTA -->
-  <div class="cta-section">
+  <div class="cta-section" id="cta">
     <div class="eyebrow ey-gold" style="justify-content:center;">Ready to move</div>
     <div class="cta-title">Does your city<br><span>qualify?</span></div>
     <p class="cta-sub">Let's find out if the Economic Pulse is the right fit for where you are. 30 minutes. No fluff.</p>
+    <a class="cta-btn-v2" href="https://calendly.com/west-jorge" target="_blank" rel="noopener">Book a 30-minute call →</a>
   </div>
 
 </div><!-- /page-home -->
@@ -974,6 +1158,7 @@ footer {
 <!-- ══════════════════════════════════════
      FOOTER
 ══════════════════════════════════════ -->
+<div class="wordmark">JORGE <span>SANCHEZ</span></div>
 <footer>
   <div class="footer-left">© 2026 JORGE SANCHEZ · JORGESANCHEZ.ME</div>
   <div class="footer-right">
@@ -1020,7 +1205,7 @@ function startCounters() {
     animCount('s1', 12, '+', 2000);
     animCount('s2', 34, '', 2000);
     animCount('s3', 251, '', 2000);
-    animCount('s4', 40, '+', 2000);
+    animCount('s4', 36, '', 2000);
     animCount('s5', 1000, '+', 2000);
   }, 300);
 }
@@ -1092,6 +1277,72 @@ document.getElementById('bp-form').addEventListener('submit', function(e) {
   this.style.display = 'none';
   document.getElementById('f-success').style.display = 'block';
 });
+</script>
+
+<script>
+(function(){
+ var bar=document.getElementById('scroll-progress');
+ var m=document.getElementById('manifesto'); var ws=m?m.querySelectorAll('.w'):[];
+ function on(){var d=document.documentElement;var p=d.scrollTop/(d.scrollHeight-d.clientHeight);bar.style.width=(p*100)+'%';
+  if(m){var r=m.getBoundingClientRect();var vh=innerHeight;var prog=Math.min(1,Math.max(0,(vh*0.85-r.top)/(r.height+vh*0.35)));var n=Math.round(prog*ws.length);ws.forEach(function(w,i){w.classList.toggle('on',i<n)});}}
+ addEventListener('scroll',on,{passive:true});on();
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+ window.__revealAll=function(){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});ws.forEach(function(w){w.classList.add('on')})};
+})();
+</script>
+
+<script>
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // split hero letters
+ var h1=document.querySelector('.hero-h1'); var i=0;
+ (function walk(n){[].slice.call(n.childNodes).forEach(function(c){
+   if(c.nodeType===3){var f=document.createDocumentFragment();c.textContent.split('').forEach(function(ch){if(ch.trim()===''){f.appendChild(document.createTextNode(ch));return}var s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=ch;s.style.animationDelay=(0.15+i++*0.025)+'s';f.appendChild(s)});c.replaceWith(f)}
+   else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})})(h1);
+ var z=document.getElementById('zoom'),fr=document.getElementById('zframe'),cap=document.getElementById('zcap'),cta=document.getElementById('cta');
+ function tick(){
+  if(innerWidth>768&&!reduce){
+   var r=z.getBoundingClientRect(),tot=r.height-innerHeight,p=Math.min(1,Math.max(0,-r.top/tot));
+   var q=Math.min(1,p/0.6); z.style.setProperty('--p',q); fr.style.setProperty('--s',(0.55+0.45*q).toFixed(3)); z.style.setProperty('--s',0);
+   fr.style.transform='translateY('+(14*(1-q)).toFixed(2)+'vh) scale('+(0.55+0.45*q).toFixed(3)+')';var sh=Math.max(0,Math.min(1,(p-0.55)/0.2));z.style.setProperty('--sh',sh);
+   cap.style.setProperty('--o',Math.max(0,Math.min(1,(p-0.6)/0.2)));
+   var c=cta.getBoundingClientRect(),cp=Math.min(1,Math.max(0,(innerHeight-c.top)/(innerHeight*0.9)));
+   cta.style.setProperty('--r',(8+cp*92)+'%');
+  } else {cta.style.setProperty('--r','100%')}
+ }
+ addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick();
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
+ document.querySelectorAll('.svc').forEach(function(el){io.observe(el)});
+ // stacked cards: scale down earlier cards as next covers them
+ var cards=[].slice.call(document.querySelectorAll('.card'));
+ function stack(){if(innerWidth<=768||reduce)return;cards.forEach(function(c,k){var nx=cards[k+1];if(!nx){c.style.transform='';c.style.filter='';return}var a=c.getBoundingClientRect(),b=nx.getBoundingClientRect();var cover=Math.min(1,Math.max(0,(a.bottom-b.top)/a.height));c.style.transform='scale('+(1-cover*0.06).toFixed(3)+')';c.style.filter='brightness('+(1-cover*0.45).toFixed(2)+')'})}
+ addEventListener('scroll',stack,{passive:true});stack();
+ var old=window.__revealAll;window.__revealAll=function(){old&&old();document.querySelectorAll('.svc').forEach(function(e){e.classList.add('in')})};
+})();
+</script>
+<script>
+(function(){var v=document.getElementById('reel'),b=document.getElementById('reelBtn');if(!v)return;
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,user=rm;
+function set(p){if(p){v.pause();b.textContent='▶';b.setAttribute('aria-label','Play reel')}else{v.play().catch(function(){});b.textContent='❚❚';b.setAttribute('aria-label','Pause reel')}}
+b.addEventListener('click',function(){user=!v.paused;set(user)});
+if(rm){set(true)}
+new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting&&!user){v.preload='auto';set(false)}else if(!x.isIntersecting){v.pause()}})},{threshold:.35}).observe(v);
+})();
+</script>
+<dialog id="toolkit" class="tk" aria-labelledby="tk-h">
+  <div class="tk-top"><div><div class="tk-ey">1MC Organizer Toolkit</div><h3 id="tk-h">What do you need today?</h3></div><button class="tk-x" type="button" data-close-toolkit aria-label="Close">✕</button></div>
+  <div class="tk-grid">
+    <a class="tk-opt" href="https://jorgesanchez.me/1mcpresenter" target="_blank" rel="noopener"><span class="tk-n">01</span><span class="tk-t">Presenter Prep</span><span class="tk-d">Coach a first-time presenter through their six minutes: structure, cue sheet, timer and slides.</span><span class="tk-go">Start ↗</span></a>
+    <a class="tk-opt" href="https://jorgesanchez.me/portfolio/work/social-kit/" target="_blank" rel="noopener"><span class="tk-n">02</span><span class="tk-t">Social Media Builder</span><span class="tk-d">Ready-to-post graphics and captions to promote your next 1MC Wednesday.</span><span class="tk-go">Build posts ↗</span></a>
+    <a class="tk-opt" href="https://jorgesanchez.me/portfolio/work/presenter-guide/" target="_blank" rel="noopener"><span class="tk-n">03</span><span class="tk-t">Presenter Sign-up Guide</span><span class="tk-d">A bilingual step-by-step to forward to anyone signing up to present.</span><span class="tk-go">Open guide ↗</span></a>
+  </div>
+</dialog>
+<script>
+(function(){var d=document.getElementById('toolkit');if(!d)return;
+document.querySelectorAll('[data-open-toolkit]').forEach(function(el){el.addEventListener('click',function(e){if(e.target.closest('a'))return;e.preventDefault();d.showModal()})});
+d.querySelector('[data-close-toolkit]').addEventListener('click',function(){d.close()});
+d.addEventListener('click',function(e){if(e.target===d)d.close()});})();
 </script>
 </body>
 </html>
