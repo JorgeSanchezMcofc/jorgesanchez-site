@@ -650,16 +650,16 @@ footer {
 
     <div style="margin-bottom:32px;">
       <div style="border-top:2px solid var(--cobalt);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:32px;">
-        <div class="blog-tag">Ecosystem Building</div>
-        <div class="blog-title">The rainforest metaphor, 12 years in: what Victor Hwang got right about border economies</div>
-        <div class="blog-meta"><span>Coming soon</span><span>5 min read</span></div>
-        <a class="blog-read" href="https://jorgesnachez.substack.com" target="_blank">Read on Substack →</a>
+        <div class="blog-tag" id="bf-tag">The manifesto</div>
+        <div class="blog-title" id="bf-title">Building Ecosystems That Outlast the People Who Build Them</div>
+        <div class="blog-meta" id="bf-meta"><span>May 13, 2026</span></div>
+        <a class="blog-read" id="bf-link" href="https://jorgesnachez.substack.com/p/building-ecosystems-that-outlast" target="_blank" rel="noopener">Read it →</a>
       </div>
     </div>
 
     <div style="padding-top:0;">
       <div id="substack-feed" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;min-height:0;background:transparent;">
-        <div style="font-size:16px;color:#999;font-weight:300;padding:8px 0;">Loading latest posts...</div>
+        
       </div>
       <div style="margin-top:28px;">
         <a href="https://jorgesnachez.substack.com" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:var(--cobalt);color:#fff;font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;padding:12px 24px;border-radius:2px;text-decoration:none;">Subscribe on Substack →</a>
@@ -1049,28 +1049,33 @@ function loadSubstackFeed() {
   if (!feed) return;
   const rss = 'https://jorgesnachez.substack.com/feed';
   const proxy = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss);
+  const fmt = (d) => new Date(d.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'});
+  const clean = (s) => (s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const safeLink = (u) => /^https:\/\/jorgesnachez\.substack\.com\//.test(u || '') ? u : 'https://jorgesnachez.substack.com';
   fetch(proxy)
     .then(r => r.json())
     .then(data => {
-      if (!data.items || !data.items.length) {
-        feed.innerHTML = '<p style="font-size:16px;color:#999;font-weight:300;">No posts yet — check back soon.</p>';
-        return;
-      }
-      feed.innerHTML = data.items.map(item => {
-        const date = new Date(item.pubDate).toLocaleDateString('en-US', {month:'long', year:'numeric'});
-        const desc = item.description ? item.description.replace(/<[^>]*>/g,'').substring(0,120) + '...' : '';
-        return `
-          <div style="background:#fff;border:0.5px solid #E8E8E8;border-radius:4px;padding:22px 20px;border-top:2px solid var(--cobalt);">
-            <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--cobalt);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">${date}</div>
-            <div style="font-size:15px;font-weight:500;color:var(--deep);margin-bottom:8px;line-height:1.35;">${item.title}</div>
-            <div style="font-size:13px;font-weight:300;color:#777;line-height:1.7;margin-bottom:14px;">${desc}</div>
-            <a href="${item.link}" target="_blank" style="font-size:11px;color:var(--cobalt);text-decoration:none;font-weight:500;">Read →</a>
-          </div>`;
-      }).join('');
+      const items = (data && data.items || []).slice().sort((a, b) => new Date(b.pubDate.replace(' ', 'T')) - new Date(a.pubDate.replace(' ', 'T')));
+      if (!items.length) { feed.innerHTML = ''; return; }
+      const top = items[0];
+      const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      set('bf-tag', 'Latest post');
+      set('bf-title', clean(top.title));
+      const meta = document.getElementById('bf-meta'); if (meta) { meta.innerHTML = ''; const s = document.createElement('span'); s.textContent = fmt(top.pubDate); meta.appendChild(s); }
+      const link = document.getElementById('bf-link'); if (link) { link.href = safeLink(top.link); link.textContent = 'Read it →'; }
+      feed.innerHTML = '';
+      items.slice(1, 4).forEach(item => {
+        const card = document.createElement('a');
+        card.href = safeLink(item.link); card.target = '_blank'; card.rel = 'noopener';
+        card.style.cssText = 'display:block;text-decoration:none;background:#fff;border:0.5px solid #E8E8E8;border-radius:4px;padding:22px 20px;border-top:2px solid var(--cobalt);';
+        const d = document.createElement('div'); d.style.cssText = "font-family:'DM Mono',monospace;font-size:9px;color:var(--cobalt);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;"; d.textContent = fmt(item.pubDate);
+        const t = document.createElement('div'); t.style.cssText = 'font-size:15px;font-weight:500;color:var(--deep);margin-bottom:8px;line-height:1.35;'; t.textContent = clean(item.title);
+        const desc = clean(item.description); const x = document.createElement('div'); x.style.cssText = 'font-size:13px;font-weight:300;color:#777;line-height:1.7;margin-bottom:14px;'; x.textContent = desc.length > 120 ? desc.slice(0, 120) + '…' : desc;
+        const r = document.createElement('div'); r.style.cssText = 'font-size:11px;color:var(--cobalt);font-weight:500;'; r.textContent = 'Read →';
+        card.append(d, t, x, r); feed.appendChild(card);
+      });
     })
-    .catch(() => {
-      feed.innerHTML = '<p style="font-size:16px;color:#666;font-weight:300;padding:16px 0;">Posts loading — if you are seeing this, your Substack may be set to private. <a href="https://jorgesnachez.substack.com" target="_blank" style="color:var(--cobalt);">Visit directly →</a></p>';
-    });
+    .catch(() => { feed.innerHTML = ''; });
 }
 loadSubstackFeed();
 

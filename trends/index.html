@@ -464,7 +464,8 @@ function rtField(name, field, fmt) {
 }
 const rtDate = (w) => {
   const dt = new Date(w + 'T00:00:00Z');
-  return window.rtLang === 'en' ? d3.utcFormat('%b %-d, %Y')(dt) : d3.utcFormat('%-d %b %Y')(dt);
+  const ES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return window.rtLang === 'en' ? d3.utcFormat('%b %-d, %Y')(dt) : dt.getUTCDate() + ' ' + ES[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
 };
 rtField('semana', 'week', rtDate);
 rtField('semPrev', 'prev_week', rtDate);
