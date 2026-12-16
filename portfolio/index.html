@@ -35,7 +35,6 @@ button{font:inherit;color:inherit}
 .top nav{display:flex;gap:4px}
 .top nav a{text-decoration:none;color:var(--muted);font-size:14px;padding:8px 12px;border-radius:999px}
 .top nav a:hover{color:var(--ink);background:var(--card)}
-@media(max-width:640px){.top nav a:not(.keep){display:none}}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:96px 0 56px}
@@ -104,12 +103,20 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-
 .feat .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:8px}
 .feat h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.6vw,34px);line-height:1.05;margin:0}
 .feat p{margin:0;color:var(--muted)}
-@media(max-width:900px){.bento{grid-template-columns:1fr}.feat,.feat:nth-child(n){grid-column:auto}}
+#feat{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:56px}
+#feat .feat,#feat .feat:nth-child(n){grid-column:auto}
+#feat .feat .cover{min-height:220px}
+.sub{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 14px}
+@media(max-width:900px){.bento,#feat{grid-template-columns:1fr}.feat,.feat:nth-child(n){grid-column:auto}}
 
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--pink)}
 .tag.k{color:var(--muted);font-weight:500}
 .tags{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.tag.lock{color:var(--gold);font-weight:600}
+.tag.lock svg{width:13px;height:13px}
+.incl{font-size:13px;color:var(--muted);margin:0}
+.incl b{color:var(--ink);font-weight:600}
 
 /* filters */
 .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
@@ -136,18 +143,8 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-
 .acts a,.acts button{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;color:var(--sky)}
 .acts svg{width:16px;height:16px}
 .empty{color:var(--muted);padding:40px 0}
-
-/* timeline */
-.tl{position:relative;display:grid;gap:0;border-left:1px solid var(--line);margin-left:8px}
-.tl .it{position:relative;padding:0 0 40px 34px}
-.tl .it::before{content:"";position:absolute;left:-7px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:2px solid var(--pink)}
-.tl .yr{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:600}
-.tl h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:6px 0 6px}
-.tl p{margin:0;color:var(--muted);max-width:62ch}
-.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px)}
-@media(max-width:900px){.two{grid-template-columns:1fr}}
-.quote{font-family:var(--serif);font-size:clamp(30px,3.8vw,48px);line-height:1.1;margin:0 0 20px}
-.quote em{color:var(--pink)}
+.card.flow .cover{background:var(--deep)}
+.card.flow .cover img{object-fit:contain;object-position:center}
 
 /* footer */
 .end{border-top:1px solid var(--line);padding:88px 0 40px;text-align:center}
@@ -168,6 +165,14 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-
 .sheet .row{display:flex;gap:12px;flex-wrap:wrap}
 .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(5,21,40,.7);cursor:pointer;display:grid;place-items:center;z-index:2}
 .x svg{width:20px;height:20px}
+.full{background:#eef3fb;padding:18px;display:flex;justify-content:center}
+.full img{width:100%;max-width:560px;height:auto;display:block;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.parts{display:grid;gap:10px;margin:6px 0 22px}
+.part{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.part h4{margin:0 0 4px;font-size:17px;font-weight:600}
+.part p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.part .acts{margin-top:0}
+.part .chart{margin:12px 0 0}
 
 .reveal{opacity:0;transform:translateY(28px)}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.marquee .track,.eyebrow i{animation:none}}
@@ -177,46 +182,31 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-
 <body class="no-js">
 <header class="top" id="top"><div class="wrap">
   <a class="brand" href="https://jorgesanchez.me">Jorge Sanchez<span>.</span></a>
-  <nav><a href="https://jorgesanchez.me">jorgesanchez.me</a><a href="#about">About</a><a class="keep" href="https://jorgesanchez.me/trends">Trend Radar</a></nav>
+  
 </div></header>
 
 <section class="phead"><div class="wrap">
   <p class="kicker">Portfolio</p>
   <h1>Jorge Sanchez</h1>
-  <p class="lede">Apps, automations, websites and programs I've built. Tap any project to see how it works.</p>
+  <p class="lede">Apps, automations, websites and programs I've built for the McAllen Chamber, 1 Million Cups West and a few clients. Tap any card to see how it works.</p>
 </div></section>
 
 <div class="wrap">
   <section class="sec" id="work">
+    <p class="sub reveal">Highlights</p>
+    <div class="bento" id="feat"></div>
     <div class="tools reveal">
       <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Search projects, e.g. automation, 1MC, GEW" aria-label="Search projects"></label>
       <span class="count" id="count"></span>
     </div>
-    <div class="chips reveal" id="chips"></div>
+    <div class="chips reveal" id="chips" aria-label="Filter by area"></div>
     <div class="grid" id="grid"></div>
   </section>
 
-  <section class="sec" id="about">
-    <div class="two">
-      <div class="reveal">
-        <p class="kicker">About</p>
-        <p class="quote">Small business is how the border <em>builds wealth</em>. I build the systems that help it.</p>
-        <p style="color:var(--muted);margin:0">I work in English and Spanish, between economic development, entrepreneurship and practical AI.</p>
-      </div>
-      <div class="tl">
-        <div class="it reveal"><div class="yr">2026 · Now</div><h3>West Regional Network Lead, 1 Million Cups</h3><p>Supporting organizers in 36 communities across about 12 western states, with the Kauffman Foundation.</p></div>
-        <div class="it reveal"><div class="yr">12+ years · Now</div><h3>SVP of Small Business &amp; Innovation, McAllen Chamber of Commerce</h3><p>Small business and innovation programs in the US–Mexico border corridor. 251+ companies helped to start and 34 soft-landed in the US.</p></div>
-        <div class="it reveal"><div class="yr">2026</div><h3>Contributing author, <i>Brewed From Within</i></h3><p>Chapter contribution to the 1 Million Cups book.</p></div>
-        <div class="it reveal"><div class="yr">2025</div><h3>ACCE 40 Under 40</h3><p>Recognized by the Association of Chamber of Commerce Executives.</p></div>
-        <div class="it reveal"><div class="yr">2022</div><h3>$5.5M in COVID relief</h3><p>Distributed to small businesses in the region.</p></div>
-      </div>
-    </div>
-  </section>
-
   <section class="end reveal">
-    <p class="kicker">Let's build</p>
-    <h2>Got an ecosystem to grow?</h2>
-    <div class="cta"><a class="btn p" href="https://jorgesanchez.me">Get in touch <i data-lucide="arrow-up-right"></i></a><a class="btn" href="https://jorgesanchez.me/trends">See the Trend Radar <i data-lucide="radar"></i></a></div>
+    <p class="kicker">Walkthroughs</p>
+    <h2>Want to see one up close?</h2>
+    <div class="cta"><a class="btn p" href="https://jorgesanchez.me">Get in touch <i data-lucide="arrow-up-right"></i></a></div>
     <div class="foot">Jorge Sanchez · McAllen, Texas · <a href="https://jorgesanchez.me">jorgesanchez.me</a></div>
   </section>
 </div>
@@ -259,29 +249,39 @@ function coverHTML(p) {
     <img src="${esc(p.img || ('shots/' + p.s + '.jpg'))}" alt="" loading="lazy" onerror="this.remove()">
   </div>`;
 }
-const tagsHTML = p => `<div class="tags"><span class="tag"><span class="dot"></span>${esc(p.o)}</span><span class="tag k">${esc(p.c)}</span></div>`;
+const area = o => o === 'Personal' || o === 'Clients' ? 'Personal & clients' : o;
+const tagsHTML = p => `<div class="tags"><span class="tag"><span class="dot"></span>${esc(p.o)}</span><span class="tag k">${esc(p.c)}</span>${p.priv ? `<span class="tag lock"><i data-lucide="lock"></i>${esc(p.priv)}</span>` : ''}</div>`;
+const inclHTML = p => p.parts && p.parts.length ? `<p class="incl"><b>Includes:</b> ${p.parts.map(x => esc(x.n)).join(' · ')}</p>` : '';
+const visitLabel = p => p.lt || 'Visit';
+function actsHTML(p) {
+  if (p.flow) return `<button type="button" data-open="${esc(p.s)}">See the flow <i data-lucide="git-branch"></i></button>`;
+  return `${safe(p.l) ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">${esc(visitLabel(p))} <i data-lucide="arrow-up-right"></i></a>` : ''}
+    <button type="button" data-open="${esc(p.s)}">${p.ch ? 'How it works' : 'Details'} <i data-lucide="${p.ch ? 'git-branch' : 'plus'}"></i></button>`;
+}
 
 let DATA = [], cur = 'All', q = '';
-const FILTERS = [
-  ['All', () => true], ['McAllen Chamber', p => p.o === 'McAllen Chamber'], ['1MC West', p => p.o === '1MC West'],
-  ['Personal & clients', p => p.o === 'Personal' || p.o === 'Clients'],
-  ['Apps & dashboards', p => p.c === 'App / Dashboard'], ['Automations', p => p.c === 'Automation'],
-  ['Websites', p => p.c === 'Website'], ['Programs & content', p => p.c === 'Program / Content']
-];
+const TABS = ['All', 'McAllen Chamber', '1MC West', 'Personal & clients'];
+const inTab = (p, t) => t === 'All' || area(p.o) === t;
 
 function filtered() {
-  const f = FILTERS.find(x => x[0] === cur)[1];
   const terms = norm(q).split(/\s+/).filter(Boolean);
-  return DATA.filter(f).filter(p => { const h = norm([p.n, p.o, p.c, p.d].join(' ')); return terms.every(t => h.includes(t)); });
+  return DATA.filter(p => inTab(p, cur))
+    .filter(p => terms.length || cur !== 'All' || !p.f)
+    .filter(p => { const h = norm([p.n, p.o, p.c, p.d, ...(p.parts || []).map(x => x.n + ' ' + x.d)].join(' ')); return terms.every(t => h.includes(t)); });
+}
+function drawFeat() {
+  const f = DATA.filter(p => p.f).sort((a, b) => a.f - b.f);
+  $('#feat').innerHTML = f.map(p => `<button type="button" class="feat" data-open="${esc(p.s)}">${coverHTML(p)}
+    <div class="body">${tagsHTML(p)}<h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></div></button>`).join('');
 }
 function drawGrid() {
-  $('#chips').innerHTML = FILTERS.map(([n, f]) => `<button type="button" class="chip" data-f="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}<em>${DATA.filter(f).length}</em></button>`).join('');
+  $('#chips').innerHTML = TABS.map(t => `<button type="button" class="chip" data-f="${esc(t)}" aria-pressed="${t === cur}">${esc(t)}<em>${DATA.filter(p => inTab(p, t)).length}</em></button>`).join('');
   const rows = filtered();
-  $('#count').textContent = rows.length === DATA.length ? `${rows.length} projects` : `${rows.length} of ${DATA.length} projects`;
-  $('#grid').innerHTML = rows.length ? rows.map(p => `<article class="card">
-    ${coverHTML(p)}<div class="body">${tagsHTML(p)}<h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
-    <div class="acts">${safe(p.l) ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">Visit <i data-lucide="arrow-up-right"></i></a>` : ''}
-    <button type="button" data-open="${esc(p.s)}">${p.ch ? 'How it works' : 'Details'} <i data-lucide="${p.ch ? 'git-branch' : 'plus'}"></i></button></div></div></article>`).join('')
+  const total = DATA.filter(p => inTab(p, cur)).length;
+  $('#count').textContent = q.trim() ? `${rows.length} of ${total} projects` : `${total} projects`;
+  $('#grid').innerHTML = rows.length ? rows.map(p => `<article class="card${p.flow ? ' flow' : ''}">
+    ${coverHTML(p)}<div class="body">${tagsHTML(p)}<h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>${inclHTML(p)}
+    <div class="acts">${actsHTML(p)}</div></div></article>`).join('')
     : `<p class="empty">Nothing matches that search.</p>`;
   icons();
   if (window.gsap && !reduce) gsap.from('#grid .card', { opacity: 0, y: 18, duration: .45, stagger: .03, ease: 'power2.out', clearProps: 'all' });
@@ -298,24 +298,41 @@ function loadMermaid() {
   });
   return mermaidReady;
 }
-let lastFocus = null, n = 0;
+let lastFocus = null, n = 0, CUR = null;
+async function drawChart(box, code) {
+  try { const m = await loadMermaid(); const { svg } = await m.render('mm' + (++n), code); if (box.isConnected) box.innerHTML = svg; }
+  catch (e) { if (box.isConnected) box.textContent = 'Diagram unavailable.'; }
+}
+function partHTML(x, i) {
+  const link = safe(x.l) ? `<a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.lt || 'Open')} <i data-lucide="arrow-up-right"></i></a>` : '';
+  const flow = x.ch ? `<button type="button" data-part="${i}" aria-expanded="false">See the flow <i data-lucide="git-branch"></i></button>` : '';
+  return `<div class="part"><h4>${esc(x.n)}</h4><p>${esc(x.d)}</p>${link || flow ? `<div class="acts">${link}${flow}</div>` : ''}<div class="pchart"></div></div>`;
+}
 async function open(slug) {
   const p = DATA.find(x => x.s === slug); if (!p) return;
-  lastFocus = document.activeElement;
+  CUR = p; lastFocus = document.activeElement;
+  const top = p.full ? `<div class="full"><img src="${esc(p.full)}" alt="${esc(p.n)} flyer"></div>` : p.flow ? '<div style="height:56px"></div>' : coverHTML(p);
+  const parts = p.parts && p.parts.length ? `<p class="kicker" style="margin-top:8px">What's inside</p><div class="parts">${p.parts.map(partHTML).join('')}</div>` : '';
   $('#sheet').innerHTML = `<button type="button" class="x" id="x" aria-label="Close"><i data-lucide="x"></i></button>
-    ${coverHTML(p)}<div class="in">${tagsHTML(p)}<h3 id="mt">${esc(p.n)}</h3><p>${esc(p.d)}</p>
+    ${top}<div class="in">${tagsHTML(p)}<h3 id="mt">${esc(p.n)}</h3><p>${esc(p.d)}</p>
     ${p.ch ? `<p class="kicker" style="margin-top:8px">How it works</p><div class="chart" id="chart">Loading the diagram…</div>` : ''}
-    <div class="row">${safe(p.l) ? `<a class="btn p" href="${esc(p.l)}" target="_blank" rel="noopener">Visit project <i data-lucide="arrow-up-right"></i></a>` : ''}
+    ${parts}
+    <div class="row">${safe(p.l) && !p.flow ? `<a class="btn p" href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.lt || 'Visit project')} <i data-lucide="arrow-up-right"></i></a>` : ''}
     <button type="button" class="btn" id="x2">Close</button></div></div>`;
   $('#modal').classList.add('open'); $('#modal').scrollTop = 0; document.documentElement.style.overflow = 'hidden'; if (window.__lenis) __lenis.stop();
   icons(); $('#x').focus();
   $('#x').onclick = $('#x2').onclick = close;
   if (window.gsap && !reduce) gsap.from('#sheet', { y: 40, opacity: 0, duration: .45, ease: 'power3.out' });
-  if (p.ch) {
-    try { const m = await loadMermaid(); const { svg } = await m.render('mm' + (++n), p.ch); const box = $('#chart'); if (box) box.innerHTML = svg; }
-    catch (e) { const box = $('#chart'); if (box) box.textContent = 'Diagram unavailable.'; }
-  }
+  if (p.ch) drawChart($('#chart'), p.ch);
 }
+$('#sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-part]'); if (!b || !CUR) return;
+  const box = b.closest('.part').querySelector('.pchart');
+  if (b.getAttribute('aria-expanded') === 'true') { box.innerHTML = ''; b.setAttribute('aria-expanded', 'false'); return; }
+  b.setAttribute('aria-expanded', 'true');
+  box.innerHTML = '<div class="chart">Loading the diagram…</div>';
+  drawChart(box.firstChild, CUR.parts[+b.dataset.part].ch);
+});
 function close() {
   $('#modal').classList.remove('open'); document.documentElement.style.overflow = ''; if (window.__lenis) __lenis.start();
   if (lastFocus) lastFocus.focus();
@@ -340,7 +357,7 @@ function motion() {
 }
 
 fetch('projects.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
-  DATA = d; drawGrid(); icons(); motion();
+  DATA = d; drawFeat(); drawGrid(); icons(); motion();
 }).catch(() => { $('#grid').innerHTML = '<p class="empty">Could not load projects.</p>'; icons(); motion(); });
 })();
 </script>
