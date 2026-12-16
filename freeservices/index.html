@@ -28,87 +28,6 @@
     min-height: 100vh;
   }
 
-  /* PASSWORD GATE */
-  #gate {
-    position: fixed;
-    inset: 0;
-    background: var(--navy);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 24px;
-  }
-  #gate.hidden { display: none; }
-  .gate-box {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 40px 36px;
-    width: 100%;
-    max-width: 380px;
-    text-align: center;
-  }
-  .gate-eyebrow {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--gold);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .gate-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 24px;
-    color: var(--navy);
-    margin-bottom: 8px;
-    line-height: 1.2;
-  }
-  .gate-sub {
-    font-size: 13px;
-    color: var(--text-muted);
-    line-height: 1.6;
-    margin-bottom: 28px;
-  }
-  .gate-input {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    width: 100%;
-    padding: 12px 16px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    outline: none;
-    color: var(--text);
-    margin-bottom: 12px;
-    transition: border-color 0.15s;
-  }
-  .gate-input:focus { border-color: var(--navy); }
-  .gate-input.error { border-color: #ef4444; }
-  .gate-btn {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    width: 100%;
-    padding: 12px;
-    background: var(--navy);
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .gate-btn:hover { background: var(--navy-light); }
-  .gate-error {
-    font-size: 12px;
-    color: #ef4444;
-    margin-top: 10px;
-    min-height: 18px;
-  }
-  .gate-hint {
-    font-size: 11px;
-    color: #bbb;
-    margin-top: 20px;
-  }
-
   /* HERO */
   .hero {
     background: var(--navy);
@@ -263,21 +182,8 @@
 </head>
 <body>
 
-<!-- PASSWORD GATE -->
-<div id="gate">
-  <div class="gate-box">
-    <p class="gate-eyebrow">McAllen Chamber of Commerce</p>
-    <h1 class="gate-title">Member Access</h1>
-    <p class="gate-sub">This directory is an exclusive benefit for Chamber members. Enter your member password to continue.</p>
-    <input type="password" id="pw-input" class="gate-input" placeholder="Enter member password" onkeydown="if(event.key==='Enter')checkPassword()">
-    <button class="gate-btn" onclick="checkPassword()">Access Directory</button>
-    <p class="gate-error" id="gate-error"></p>
-    <p class="gate-hint">Not a member? <a href="https://mcallenchamber.com" style="color:var(--navy);">Join the Chamber</a></p>
-  </div>
-</div>
-
 <!-- MAIN CONTENT -->
-<div id="content" style="display:none;">
+<div id="content">
 
   <div class="hero">
     <div class="hero-inner">
@@ -305,8 +211,6 @@
 </div>
 
 <script>
-const PASSWORD = '5starchamber';
-const SESSION_KEY = 'chamber_access';
 const DATA_URL = 'https://gist.githubusercontent.com/JorgeSanchezMcofc/26937570ba0250cec4703fe1f60f7374/raw/data.json';
 
 const CAT_COLORS = {
@@ -333,29 +237,7 @@ const AVATAR_COLORS = [
 let allMembers = [];
 let activeFilter = 'all';
 
-// Check if already authenticated this session
-if (sessionStorage.getItem(SESSION_KEY) === 'true') {
-  unlockContent();
-}
-
-function checkPassword() {
-  const input = document.getElementById('pw-input');
-  const error = document.getElementById('gate-error');
-  if (input.value.trim() === PASSWORD) {
-    sessionStorage.setItem(SESSION_KEY, 'true');
-    unlockContent();
-  } else {
-    input.classList.add('error');
-    error.textContent = 'Incorrect password. Contact the Chamber for access.';
-    setTimeout(() => { input.classList.remove('error'); error.textContent = ''; }, 3000);
-  }
-}
-
-function unlockContent() {
-  document.getElementById('gate').classList.add('hidden');
-  document.getElementById('content').style.display = 'block';
-  loadData();
-}
+loadData();
 
 async function loadData() {
   try {
