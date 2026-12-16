@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1MC Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep:        #2C2118;
+    --ink:         #3A2E24;
+    --muted:       #8C7B6A;
+    --sand:        #F7F3EE;
+    --parchment:   #EDE7DC;
+    --border:      rgba(44,33,24,0.1);
+    --terracotta:  #B8502F;
+    --healthy:     #2D6A27;
+    --healthy-bg:  #EAF3E8;
+    --monitor:     #8A6010;
+    --monitor-bg:  #FDF3DC;
+    --highrisk:    #8B2020;
+    --highrisk-bg: #FAEAEA;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--deep);
+    color: #fff;
+    padding: 2rem 2.5rem 1.75rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .header-left {}
+  .header-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(196,168,130,0.8);
+    margin-bottom: 0.4rem;
+  }
+  .header-name {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .header-month {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.45);
+    margin-top: 0.4rem;
+  }
+
+  /* SOCIAL LINKS */
+  .soc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .soc-link {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: opacity 0.15s;
+  }
+  .soc-link:hover { opacity: 0.8; }
+  .soc-1mc { background: rgba(196,168,130,0.2); color: #C4A882; border: 1px solid rgba(196,168,130,0.35); }
+  .soc-fb  { background: rgba(24,119,242,0.18); color: #74a7f7; border: 1px solid rgba(24,119,242,0.3); }
+  .soc-ig  { background: rgba(225,48,108,0.18); color: #f47fab; border: 1px solid rgba(225,48,108,0.3); }
+  .soc-li  { background: rgba(10,102,194,0.18); color: #6daee8; border: 1px solid rgba(10,102,194,0.3); }
+  .soc-tw  { background: rgba(255,255,255,0.1);  color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.2); }
+
+  /* RANK BADGE */
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: rgba(196,168,130,0.15);
+    color: #C4A882;
+    border: 1px solid rgba(196,168,130,0.3);
+    margin-top: 0.4rem;
+  }
+  .rank-badge strong { font-size: 1rem; font-weight: 600; }
+
+  /* PRIORITY SECTION */
+  .priority-section {
+    background: #fff;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 1.25rem 2.5rem;
+  }
+  .priority-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+  .priority-card {
+    background: var(--monitor-bg);
+    border: 1px solid rgba(138,96,16,0.2);
+    border-left: 3px solid var(--monitor);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+  }
+  .priority-metric {
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--monitor);
+    margin-bottom: 0.35rem;
+  }
+  .priority-action {
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
+  .priority-sig {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* PRESENTATIONS BREAKDOWN */
+  .pres-factors { display: flex; flex-direction: column; gap: 7px; margin: 0.6rem 0; }
+  .pres-factor {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    background: var(--sand);
+  }
+  .pres-icon {
+    width: 26px; height: 26px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 13px; font-weight: 500;
+  }
+  .pf-good { background: var(--healthy-bg); color: var(--healthy); }
+  .pf-warn { background: var(--monitor-bg); color: var(--monitor); }
+  .pf-low  { background: var(--highrisk-bg); color: var(--highrisk); }
+  .pres-info { flex: 1; }
+  .pres-name { font-size: 11px; color: var(--muted); margin-bottom: 1px; }
+  .pres-val  { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .pres-hint { font-size: 11px; color: var(--muted); }
+  .pres-pts  { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
+  .pts3 { background: var(--healthy-bg); color: var(--healthy); }
+  .pts2 { background: var(--monitor-bg); color: var(--monitor); }
+  .pts1 { background: var(--highrisk-bg); color: var(--highrisk); }
+  .pres-avg {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+    margin-top: 4px;
+  }
+  .pres-avg strong { color: var(--ink); font-weight: 500; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+  }
+  .status-badge.healthy  { background: var(--healthy-bg);  color: var(--healthy); }
+  .status-badge.monitor  { background: var(--monitor-bg);  color: var(--monitor); }
+  .status-badge.highrisk { background: var(--highrisk-bg); color: var(--highrisk); }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .healthy  .status-dot { background: var(--healthy); }
+  .monitor  .status-dot { background: var(--monitor); }
+  .highrisk .status-dot { background: var(--highrisk); }
+
+  /* SCORE HERO */
+  .score-hero {
+    background: var(--parchment);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .score-big { text-align: center; }
+  .score-num {
+    font-family: 'Fraunces', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--deep);
+    line-height: 1;
+  }
+  .score-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+  .score-divider {
+    width: 1px;
+    height: 60px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .score-context { flex: 1; min-width: 200px; }
+  .score-context p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+    margin: 0.6rem 0 0.3rem;
+    max-width: 320px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.8s ease;
+  }
+
+  /* MAIN GRID */
+  .main {
+    padding: 2rem 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    max-width: 1100px;
+  }
+
+  /* METRIC CARDS */
+  .metric-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .metric-card.full-width { grid-column: 1 / -1; }
+  .metric-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .metric-score {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--deep);
+    line-height: 1;
+  }
+  .metric-score span {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 400;
+  }
+  .metric-bar-wrap {
+    height: 6px;
+    background: rgba(44,33,24,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .metric-bar {
+    height: 100%;
+    border-radius: 100px;
+    background: var(--terracotta);
+    transition: width 0.8s ease;
+  }
+  .metric-tip {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.55;
+    border-left: 2px solid var(--terracotta);
+    padding-left: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .metric-tip a {
+    color: var(--terracotta);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .metric-tip a:hover { text-decoration: underline; }
+
+  /* RAW VALUE */
+  .raw-value {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--parchment);
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  /* SCORING LADDER */
+  .scoring-ladder {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0.6rem 0 0.5rem;
+  }
+  .scoring-rung {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+  }
+  .scoring-rung:last-child { border-bottom: none; }
+  .scoring-rung.rung-current {
+    background: rgba(184,80,47,0.06);
+    border-left: 3px solid var(--terracotta);
+  }
+  .scoring-rung.rung-next {
+    background: rgba(45,106,39,0.05);
+    border-left: 3px solid var(--healthy);
+  }
+  .scoring-rung.rung-other { opacity: 0.55; }
+  .rung-pts {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--deep);
+    min-width: 32px;
+    flex-shrink: 0;
+  }
+  .rung-desc { flex: 1; color: var(--ink); }
+  .rung-here {
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--terracotta);
+    background: rgba(184,80,47,0.1);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .rung-goal {
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--healthy);
+    background: rgba(45,106,39,0.1);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* CERTIFICATION BLOCK — inside Organizers card */
+  .cert-block {
+    background: var(--sand);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .cert-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cert-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .cert-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+  }
+  .cert-badge.cert-high   { background: var(--healthy-bg); color: var(--healthy); }
+  .cert-badge.cert-mid    { background: var(--monitor-bg); color: var(--monitor); }
+  .cert-badge.cert-low    { background: var(--highrisk-bg); color: var(--highrisk); }
+  .cert-count {
+    font-size: 0.82rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .cert-track {
+    height: 5px;
+    background: rgba(44,33,24,0.1);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .cert-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.8s ease;
+  }
+  .cert-tip {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .cert-tip a {
+    color: var(--terracotta);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .cert-tip a:hover { text-decoration: underline; }
+
+
+  /* COMPARISON SECTION */
+  .compare-section {
+    padding: 2rem 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .compare-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 0.5rem;
+  }
+  .compare-subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .compare-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .compare-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    width: 110px;
+    flex-shrink: 0;
+  }
+  .compare-bars {
+    flex: 1;
+    position: relative;
+    height: 20px;
+  }
+  .compare-track {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 6px;
+    background: rgba(44,33,24,0.08);
+    border-radius: 100px;
+    overflow: visible;
+  }
+  .compare-bar-comm {
+    height: 100%;
+    border-radius: 100px;
+    position: relative;
+    transition: width 0.8s ease;
+  }
+  .compare-avg-line {
+    position: absolute;
+    top: -5px;
+    width: 2px;
+    height: 16px;
+    background: rgba(44,33,24,0.35);
+    border-radius: 1px;
+    transform: translateX(-50%);
+  }
+  .compare-avg-line::after {
+    content: 'avg';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  .compare-score {
+    font-size: 0.78rem;
+    font-weight: 600;
+    width: 40px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .compare-diff {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+    min-width: 40px;
+    text-align: center;
+  }
+  .diff-up   { background: var(--healthy-bg); color: var(--healthy); }
+  .diff-down { background: var(--highrisk-bg); color: var(--highrisk); }
+  .diff-same { background: var(--parchment); color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .compare-section { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .compare-label { width: 80px; font-size: 0.68rem; }
+  }
+
+  /* TREND CARD */
+  .trend-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    grid-column: 1 / -1;
+  }
+  .trend-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 1.25rem;
+  }
+  .chart-wrap {
+    height: 220px;
+    position: relative;
+  }
+
+  /* DELTA BADGE */
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+  }
+  .delta.up   { background: var(--healthy-bg);  color: var(--healthy); }
+  .delta.down { background: var(--highrisk-bg); color: var(--highrisk); }
+  .delta.same { background: var(--parchment);   color: var(--muted); }
+
+  /* ROSTER SECTION */
+  .roster-section {
+    padding: 2rem 2.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .roster-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 0.3rem;
+  }
+  .roster-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .roster-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .roster-chip {
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-family: 'Instrument Sans', sans-serif;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .roster-chip.active { background: var(--deep); color: #fff; border-color: var(--deep); }
+  .roster-chip.active[data-type='Core']       { background: #4A7C3F; border-color: #4A7C3F; }
+  .roster-chip.active[data-type='Regular']    { background: #7FA96F; border-color: #7FA96F; }
+  .roster-chip.active[data-type='Occasional'] { background: #F76B1C; border-color: #F76B1C; }
+  .roster-chip.active[data-type='New']        { background: #1F7FD1; border-color: #1F7FD1; }
+  .roster-chip.active[data-type='One-time']   { background: #C9BFB4; border-color: #C9BFB4; color: #3A2E24; }
+  .roster-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .roster-table th {
+    background: var(--deep);
+    color: rgba(255,255,255,0.7);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+  .roster-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .roster-table tr:last-child td { border-bottom: none; }
+  .roster-table tr:hover td { background: var(--sand); }
+  .type-badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+  .type-Core      { background: #4A7C3F; color: #fff; }
+  .type-Regular   { background: #7FA96F; color: #fff; }
+  .type-Occasional{ background: #F76B1C; color: #fff; }
+  .type-New       { background: #1F7FD1; color: #fff; }
+  .type-One-time  { background: #C9BFB4; color: #3A2E24; }
+  .attend-bar {
+    display: inline-block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--terracotta);
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+  .trend-up   { color: var(--healthy); font-weight: 600; }
+  .trend-down { color: var(--terracotta); font-weight: 600; }
+  .trend-flat { color: var(--muted); }
+  .pattern-dots {
+    display: inline-flex;
+    gap: 2px;
+    vertical-align: middle;
+  }
+  .pdot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+  }
+
+  /* FOOTER */
+  .dash-footer {
+    padding: 1.5rem 2.5rem 2.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+  .dash-footer a { color: var(--terracotta); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .header, .score-hero, .main, .dash-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .main { grid-template-columns: 1fr; }
+    .metric-card.full-width, .trend-card { grid-column: 1; }
+    .score-divider { display: none; }
+  }
+</style>
+<style>.demo-bar{background:#FDF3DC;color:#8A6010;text-align:center;font:500 13px/1.4 "Instrument Sans",sans-serif;padding:8px 16px;border-bottom:1px solid rgba(138,96,16,.2)}.demo-bar a{color:#8A6010}.roster-section{overflow-x:auto}</style>
+<script src="demo-data.js?v=1"></script>
+<script src="demo-community.js?v=1"></script>
+</head>
+<body>
+<div class="demo-bar"><b>Demo</b> · Made-up community, people and numbers. <a href="./">Back to the admin</a></div>
+
+<script>
+  // Demo: data comes from demo-data.js, picked by ?c=<community name>.
+  const NAME    = new URLSearchParams(location.search).get('c') || Object.keys(window.DEMO_DATA.communities)[0];
+  const RAW     = window.DEMO_DATA.communities[NAME] || [];
+  const RANKING = window.demoRanking(NAME);
+  const ROSTER  = window.demoRoster(NAME);
+
+  const latest = RAW[RAW.length - 1] || {};
+  const prev   = RAW[RAW.length - 2] || null;
+
+  const status = (latest.Quantitative_Status || '').toLowerCase().replace(' ', '');
+  const score  = parseFloat(latest.Score_Total) || 0;
+  const max    = 17;
+
+  const metrics = [
+    { key:'Score_Sponsors',       label:'Sponsors',        max:2, goal:'2 to 6 active sponsors',       anchor:'sponsors' },
+    { key:'Score_Organizers',     label:'Organizers',      max:3, goal:'8 or more active organizers',  anchor:'organizers' },
+    { key:'Score_Meetings',       label:'Meetings',        max:3, goal:'Weekly consistency',            anchor:'meetings' },
+    { key:'Score_Attendance',     label:'Attendance',      max:3, goal:'25+ attendees per meeting',     anchor:'attendance' },
+    { key:'Score_Logins',         label:'Platform Logins', max:3, goal:'>75% of organizers logged in', anchor:'logins' },
+    { key:'Score_Presentations',  label:'Presentations',   max:3, goal:'5+ founders in pipeline',      anchor:'presentations' }
+  ];
+
+  const BP_URL = 'https://jorgesanchez.me/1mc';
+
+  var SOCIAL = {};
+
+  function renderSocialLinks(name) {
+    var s = SOCIAL[name] || {};
+    var links = '';
+    if (s.url) links += '<a href="'+s.url+'" target="_blank" class="soc-link soc-1mc">1millioncups.com</a>';
+    if (s.fb)  links += '<a href="'+s.fb+'" target="_blank" class="soc-link soc-fb">Facebook</a>';
+    if (s.ig)  links += '<a href="https://instagram.com/'+s.ig+'" target="_blank" class="soc-link soc-ig">Instagram</a>';
+    if (s.li)  links += '<a href="'+s.li+'" target="_blank" class="soc-link soc-li">LinkedIn</a>';
+    if (s.tw)  links += '<a href="https://x.com/'+s.tw+'" target="_blank" class="soc-link soc-tw">X</a>';
+    return links;
+  }
+
+  // Use Rachel's w fields for raw display — they have exactly the right human-readable text
+  var RAW_FIELDS = {
+    'Score_Sponsors':      { label: 'Sponsors',      field: 'Raw_W_Sponsors',      suffix: '' },
+    'Score_Organizers':    { label: 'Organizers',    field: 'Raw_W_Organizers',    suffix: '' },
+    'Score_Meetings':      { label: 'Meetings',      field: 'Raw_W_Meetings',      suffix: '' },
+    'Score_Attendance':    { label: 'Attendance',    field: 'Raw_W_Attendance',    suffix: '' },
+    'Score_Logins':        { label: 'Logins',        field: 'Raw_W_Logins',        suffix: '' },
+    'Score_Presentations': { label: 'Presentations', field: 'Raw_W_Presentations', suffix: '' },
+  };
+
+  var SCORING_LADDERS = {
+    'Score_Sponsors': [
+      { pts: 1, desc: 'Fewer than 2 or more than 6 sponsors' },
+      { pts: 2, desc: '2 to 6 active sponsors' },
+    ],
+    'Score_Organizers': [
+      { pts: 1, desc: 'Fewer than 3 active organizers' },
+      { pts: 2, desc: '3 to 7 active organizers' },
+      { pts: 3, desc: '8 or more active organizers' },
+    ],
+    'Score_Meetings': [
+      { pts: 1, desc: 'Monthly meetings' },
+      { pts: 2, desc: 'Inconsistent cadence' },
+      { pts: 3, desc: 'Weekly — every Wednesday' },
+    ],
+    'Score_Attendance': [
+      { pts: 0, desc: 'No attendance data recorded' },
+      { pts: 1, desc: 'Fewer than 10 attendees' },
+      { pts: 2, desc: '10 to 25 attendees' },
+      { pts: 3, desc: '25 or more attendees' },
+    ],
+    'Score_Logins': [
+      { pts: 1, desc: 'Below 50% of organizers logged in recently' },
+      { pts: 2, desc: '50% to 75% logged in recently' },
+      { pts: 3, desc: 'More than 75% logged in recently' },
+    ],
+    'Score_Presentations': [
+      { pts: 1, desc: 'Thin pipeline — fewer than 5 founders' },
+      { pts: 2, desc: 'Moderate — growing pipeline' },
+      { pts: 3, desc: 'Strong — 11+ pipeline, 7+ last month, 4+ next month' },
+    ],
+
+  };
+
+  function getRawValue(key) {
+    var rf = RAW_FIELDS[key];
+    if (!rf || !rf.field) return null;
+    var v = latest[rf.field];
+    return (v && v !== '' && v !== 'N/A') ? v : null;
+  }
+
+  function buildScoringLadder(key, currentVal) {
+    var ladder = SCORING_LADDERS[key];
+    if (!ladder) return '';
+    var html = '<div class="scoring-ladder">';
+    ladder.forEach(function(rung) {
+      var isCurrent = rung.pts === currentVal;
+      var isNext    = rung.pts === currentVal + 1;
+      var cls = isCurrent ? 'rung-current' : (isNext ? 'rung-next' : 'rung-other');
+      html += '<div class="scoring-rung ' + cls + '">' +
+        '<span class="rung-pts">' + rung.pts + ' pt' + (rung.pts !== 1 ? 's' : '') + '</span>' +
+        '<span class="rung-desc">' + rung.desc + '</span>' +
+        (isCurrent ? '<span class="rung-here">you are here</span>' : '') +
+        (isNext    ? '<span class="rung-goal">next goal</span>'    : '') +
+      '</div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  // ── CERTIFICATION BLOCK ──────────────────────────────────────
+  // Reads Raw_Certified_N and Raw_Certified_Pct from the Data tab.
+  // Falls back gracefully if the columns don't exist yet.
+  function buildCertBlock() {
+    var certN   = latest['Raw_Certified_N'] || null; // optional — not always present
+    var certPct = latest['Raw_Certification_Pct'];
+    var orgN    = latest['Raw_Organizers'];
+
+    // If no certification data at all, don't render the block
+    if (certPct === undefined || certPct === null || certPct === '' || certPct === 'N/A') return '';
+
+    var pct     = parseFloat(certPct) || 0;
+    // Handle decimal (0–1) vs percentage (0–100)
+    if (pct > 0 && pct <= 1) pct = Math.round(pct * 100);
+    var pctInt  = Math.round(pct);
+    var fillColor = pct >= 80 ? '#2D6A27' : pct >= 50 ? '#C98B44' : '#B8502F';
+    var badgeCls  = pct >= 80 ? 'cert-high' : pct >= 50 ? 'cert-mid' : 'cert-low';
+    var badgeTxt  = pct >= 80 ? 'On track' : pct >= 50 ? 'In progress' : 'Needs attention';
+
+    var countStr = '';
+    if (certN !== undefined && certN !== null && certN !== '' && orgN !== undefined && orgN !== null && orgN !== '') {
+      countStr = certN + ' of ' + orgN + ' organizers certified';
+    } else if (certN !== undefined && certN !== null && certN !== '') {
+      countStr = certN + ' organizers certified';
+    }
+
+    var tipHtml = '';
+    if (pct < 80) {
+      tipHtml = '<p class="cert-tip">Goal: 80%+ certified. ' +
+        '<a href="https://www.1millioncups.com/organizer-training" target="_blank">Complete training at 1millioncups.com/organizer-training &rarr;</a>' +
+        '</p>';
+    } else {
+      tipHtml = '<p class="cert-tip" style="color:var(--healthy)">Strong certification rate. Keep onboarding new organizers to the training.</p>';
+    }
+
+    return '<div class="cert-block">' +
+      '<div class="cert-header">' +
+        '<span class="cert-label">Organizer Certification</span>' +
+        '<span class="cert-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+      '</div>' +
+      (countStr ? '<span class="cert-count">' + countStr + ' (' + pctInt + '%)</span>' : '<span class="cert-count">' + pctInt + '% certified</span>') +
+      '<div class="cert-track">' +
+        '<div class="cert-fill" style="width:' + pctInt + '%;background:' + fillColor + '"></div>' +
+      '</div>' +
+      tipHtml +
+    '</div>';
+  }
+  // ─────────────────────────────────────────────────────────────
+
+  function tip(metric) {
+    const val = parseFloat(latest[metric.key]) || 0;
+    if (val >= metric.max) return 'Looking strong here. Keep it up!';
+    return 'Goal: ' + metric.goal + '. <a href="' + BP_URL + '#bp-' + metric.anchor + '" target="_blank">See best practices &rarr;</a>';
+  }
+
+  function delta(key) {
+    if (!prev) return { cls: 'same', txt: 'First month' };
+    const d = parseFloat(latest[key]) - parseFloat(prev[key]);
+    if (d > 0) return { cls: 'up',   txt: '+' + d };
+    if (d < 0) return { cls: 'down', txt: '' + d };
+    return { cls: 'same', txt: 'No change' };
+  }
+
+  function statusClass(s) {
+    if (s.includes('high')) return 'highrisk';
+    if (s.includes('monitor')) return 'monitor';
+    return 'healthy';
+  }
+
+  function barColor(pct) {
+    if (pct >= 0.75) return '#2D6A27';
+    if (pct >= 0.5)  return '#C98B44';
+    return '#B8502F';
+  }
+
+  function scoreContext(sc) {
+    if (sc >= 15) return 'Your community is thriving. You are a model for the West Region.';
+    if (sc >= 12) return 'Your community is healthy. A few targeted improvements can make you a regional standout.';
+    if (sc >= 9)  return 'Your community is stable but there are clear areas to address this month.';
+    return 'Your community needs focused attention. Let\'s work through the priorities together.';
+  }
+
+
+  // ── PROGRAM COMPARISON ───────────────────────────────────────
+  // Program averages calculated from 110 communities — June 2026 Kauffman data
+  const PROG_AVGS = {
+    Score_Sponsors:      1.65,
+    Score_Organizers:    2.07,
+    Score_Meetings:      2.55,
+    Score_Attendance:    1.25,
+    Score_Logins:        1.30,
+    Score_Presentations: 2.17
+  };
+  const PROG_MAX = {
+    Score_Sponsors: 2, Score_Organizers: 3, Score_Certification: 3,
+    Score_Meetings: 3, Score_Attendance: 3, Score_Logins: 3, Score_Presentations: 3
+  };
+  const PROG_LABELS = {
+    Score_Sponsors: 'Sponsors', Score_Organizers: 'Organizers',
+Score_Meetings: 'Meetings',
+    Score_Attendance: 'Attendance', Score_Logins: 'Logins',
+    Score_Presentations: 'Presentations'
+  };
+
+  function buildCompareSection() {
+    const progAvgTotal = parseFloat(latest['Prog_Avg'] || latest['prog_avg'] || latest['Raw_Prog_Avg']) || 11.0;
+    const totalDiff    = Math.round((score - progAvgTotal) * 10) / 10;
+    const totalDiffStr = totalDiff >= 0 ? '+' + totalDiff.toFixed(1) : totalDiff.toFixed(1);
+    const totalDiffCls = totalDiff > 0 ? 'diff-up' : totalDiff < 0 ? 'diff-down' : 'diff-same';
+
+    let rowsHtml = '';
+    Object.keys(PROG_AVGS).forEach(key => {
+      const commVal  = parseFloat(latest[key]) || 0;
+      const avgVal   = PROG_AVGS[key];
+      const maxVal   = PROG_MAX[key];
+      const commPct  = (commVal / maxVal) * 100;
+      const avgPct   = (avgVal  / maxVal) * 100;
+      const diff     = commVal - avgVal;
+      const diffStr  = diff >= 0 ? '+' + diff.toFixed(1) : diff.toFixed(1);
+      const diffCls  = diff > 0.1 ? 'diff-up' : diff < -0.1 ? 'diff-down' : 'diff-same';
+      const barColor = diff > 0.1 ? '#2D6A27' : diff < -0.1 ? '#B8502F' : '#C98B44';
+
+      rowsHtml += `
+      <div class="compare-row">
+        <span class="compare-label">${PROG_LABELS[key]}</span>
+        <div class="compare-bars">
+          <div class="compare-track">
+            <div class="compare-bar-comm" style="width:${commPct}%;background:${barColor}"></div>
+            <div class="compare-avg-line" style="left:${avgPct}%"></div>
+          </div>
+        </div>
+        <span class="compare-score" style="color:${barColor}">${commVal}/${maxVal}</span>
+        <span class="compare-diff ${diffCls}">${diffStr}</span>
+      </div>`;
+    });
+
+    // Total score row
+    const totalPct    = (score / 20) * 100;
+    const avgTotalPct = (progAvgTotal / 20) * 100;
+    const totalColor  = totalDiff > 0 ? '#2D6A27' : totalDiff < 0 ? '#B8502F' : '#C98B44';
+
+    const totalRow = `
+    <div class="compare-row" style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
+      <span class="compare-label" style="font-weight:600;color:var(--ink)">Total</span>
+      <div class="compare-bars">
+        <div class="compare-track">
+          <div class="compare-bar-comm" style="width:${totalPct}%;background:${totalColor}"></div>
+          <div class="compare-avg-line" style="left:${avgTotalPct}%"></div>
+        </div>
+      </div>
+      <span class="compare-score" style="color:${totalColor};font-size:0.85rem">${score}/20</span>
+      <span class="compare-diff ${totalDiffCls}">${totalDiffStr}</span>
+    </div>`;
+
+    document.getElementById('compare-section').innerHTML = `
+      <p class="compare-title">How you compare · program averages</p>
+      <p class="compare-subtitle">Your score vs. the program-wide average across all 110 communities. Individual scores are not shared.</p>
+      ${rowsHtml}
+      ${totalRow}
+    `;
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const sc = statusClass(status);
+
+    // Ranking badge
+    if (RANKING && RANKING.rank > 0) {
+      const rankEl  = document.getElementById('rank-badge');
+      const rankTxt = document.getElementById('rank-text');
+      rankEl.style.display = 'inline-flex';
+      rankTxt.textContent  = '#' + RANKING.rank + ' in West Region';
+    }
+
+    // Priority section — find weakest metric
+    const metricPriorities = {
+      'Score_Sponsors':      { label: 'Sponsors',        msg: 'Your sponsor count is outside the ideal range. Aim for 2 to 6 active sponsors — reach out to 1 local business this week to start the conversation.' },
+      'Score_Organizers':    { label: 'Organizers',      msg: 'Growing your organizer team is your biggest opportunity. Recruit 1 to 2 new organizers this month — every Wednesday regular is a potential candidate.' },
+      'Score_Meetings':      { label: 'Meetings',        msg: 'Consistency is everything in 1MC. If your cadence has slipped, recommit to every Wednesday and communicate the schedule to your audience.' },
+      'Score_Attendance':    { label: 'Attendance',      msg: 'Attendance below 10 signals a marketing gap. Promote your next event on social media at least 3 days in advance and ask each organizer to personally invite one person.' },
+      'Score_Logins':        { label: 'Platform logins', msg: 'Getting more organizers to log in is a quick win. Share the login link at your next Wednesday session and follow up with anyone who has not logged in recently.' },
+      'Score_Presentations': { label: 'Presentations',   msg: 'A healthy pipeline is the heartbeat of 1MC. Ask every organizer to personally recruit one founder this week — coffee shop, LinkedIn message, or a warm intro works great.' },
+    };
+
+    const metricKeys = ['Score_Sponsors','Score_Organizers','Score_Meetings','Score_Attendance','Score_Logins','Score_Presentations'];
+    const maxPts     = { Score_Sponsors:2, Score_Organizers:3, Score_Meetings:3, Score_Attendance:3, Score_Logins:3, Score_Presentations:3 };
+    let worstKey = null, worstGap = -1;
+    metricKeys.forEach(function(k) {
+      const val = parseFloat(latest[k]) || 0;
+      const gap = maxPts[k] - val;
+      if (gap > worstGap) { worstGap = gap; worstKey = k; }
+    });
+    if (worstKey && worstGap > 0) {
+      const ps = document.getElementById('priority-section');
+      ps.style.display = 'block';
+      document.getElementById('priority-metric').textContent = metricPriorities[worstKey].label;
+      document.getElementById('priority-action').textContent = metricPriorities[worstKey].msg;
+    }
+
+    // Header
+    document.getElementById('comm-name').textContent   = NAME;
+    document.getElementById('comm-month').textContent  = (latest.Month || '') + ' ' + (latest.Year || '');
+    document.getElementById('status-badge').className  = 'status-badge ' + sc;
+    document.getElementById('status-text').textContent = latest.Quantitative_Status || '';
+    document.getElementById('comm-social').innerHTML   = renderSocialLinks(NAME);
+
+    // Score hero
+    document.getElementById('score-num').textContent = Math.round(score * 10) / 10;
+    document.getElementById('score-ctx').textContent = scoreContext(score);
+    const pct  = score / max;
+    const fill = document.getElementById('score-fill');
+    fill.style.width      = (pct * 100) + '%';
+    fill.style.background = barColor(pct);
+
+    // Build comparison section
+    buildCompareSection();
+
+    // Metric cards
+    const grid = document.getElementById('metric-grid');
+    metrics.forEach(function(m) {
+      const val    = parseFloat(latest[m.key]) || 0;
+      const mpct   = val / m.max;
+      const d      = delta(m.key);
+      const rawVal = getRawValue(m.key);
+      const card   = document.createElement('div');
+
+      if (m.key === 'Score_Presentations') {
+        card.className = 'metric-card';
+        const ladder = buildScoringLadder(m.key, val);
+        card.innerHTML =
+          '<div class="metric-header">' +
+            '<span class="metric-label">' + m.label + '</span>' +
+            '<span class="delta ' + d.cls + '">' + d.txt + '</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:baseline;gap:0.75rem;flex-wrap:wrap">' +
+            '<span class="metric-score">' + val.toFixed(1) + '<span> / ' + m.max + '</span></span>' +
+          '</div>' +
+          '<div class="metric-bar-wrap"><div class="metric-bar" style="width:' + (mpct*100) + '%;background:' + barColor(mpct) + '"></div></div>' +
+          ladder +
+          '<p class="metric-tip">' + tip(m) + '</p>';
+
+      } else if (m.key === 'Score_Certification') {
+        // Certification card — show pct as raw value with ladder
+        card.className = 'metric-card';
+        const ladder = buildScoringLadder(m.key, val);
+        const certPct = latest['Raw_Certification_Pct'];
+        const certPctNum = certPct !== undefined && certPct !== '' && certPct !== 'N/A' ? parseFloat(certPct) : null;
+        const certPctDisplay = certPctNum !== null ? (certPctNum <= 1 ? Math.round(certPctNum * 100) : Math.round(certPctNum)) + '%' : null;
+        const certColor = certPctNum !== null ? barColor(certPctNum > 1 ? certPctNum / 100 : certPctNum) : barColor(mpct);
+        card.innerHTML =
+          '<div class="metric-header">' +
+            '<span class="metric-label">' + m.label + '</span>' +
+            '<span class="delta ' + d.cls + '">' + d.txt + '</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:baseline;gap:0.75rem;flex-wrap:wrap">' +
+            '<span class="metric-score">' + val + '<span> / ' + m.max + '</span></span>' +
+            (certPctDisplay ? '<span class="raw-value">' + certPctDisplay + ' certified</span>' : '') +
+          '</div>' +
+          '<div class="metric-bar-wrap"><div class="metric-bar" style="width:' + (mpct*100) + '%;background:' + certColor + '"></div></div>' +
+          ladder +
+          '<p class="metric-tip">' + tip(m) + '</p>';
+      } else if (m.key === 'Score_Organizers') {
+        card.className = 'metric-card';
+        const ladder  = buildScoringLadder(m.key, val);
+        // Certification % from Rachel's w field
+        const wOrgs = latest['Raw_W_Organizers'] || '';
+        var certLine = '';
+        if (wOrgs) {
+          certLine = '<div style="margin-top:0.75rem;padding:0.6rem 0.75rem;background:var(--healthy-bg);border-radius:8px;border-left:3px solid var(--healthy);">' +
+            '<span style="font-size:0.82rem;font-weight:600;color:var(--healthy);">' + wOrgs + '</span>' +
+          '</div>';
+        }
+        card.innerHTML =
+          '<div class="metric-header">' +
+            '<span class="metric-label">' + m.label + '</span>' +
+            '<span class="delta ' + d.cls + '">' + d.txt + '</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:baseline;gap:0.75rem;flex-wrap:wrap">' +
+            '<span class="metric-score">' + (Number.isInteger(val) ? val : val.toFixed(1)) + '<span> / ' + m.max + '</span></span>' +
+            (rawVal ? '<span class="raw-value">' + rawVal + '</span>' : '') +
+          '</div>' +
+          '<div class="metric-bar-wrap"><div class="metric-bar" style="width:' + (mpct*100) + '%;background:' + barColor(mpct) + '"></div></div>' +
+          ladder +
+          certLine +
+          '<p class="metric-tip">' + tip(m) + '</p>';
+
+      } else {
+        card.className = 'metric-card';
+        const ladder = buildScoringLadder(m.key, val);
+        const valDisplay = Number.isInteger(val) ? val : val.toFixed(1);
+        card.innerHTML =
+          '<div class="metric-header">' +
+            '<span class="metric-label">' + m.label + '</span>' +
+            '<span class="delta ' + d.cls + '">' + d.txt + '</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:baseline;gap:0.75rem;flex-wrap:wrap">' +
+            '<span class="metric-score">' + valDisplay + '<span> / ' + m.max + '</span></span>' +
+            (rawVal ? '<span class="raw-value">' + rawVal + '</span>' : '') +
+          '</div>' +
+          '<div class="metric-bar-wrap"><div class="metric-bar" style="width:' + (mpct*100) + '%;background:' + barColor(mpct) + '"></div></div>' +
+          ladder +
+          '<p class="metric-tip">' + tip(m) + '</p>';
+      }
+      grid.appendChild(card);
+    });
+
+    // Trend chart
+    if (RAW.length > 1) {
+      const labels = RAW.map(function(r){ return r.Month + ' ' + r.Year; });
+      const scores = RAW.map(function(r){ return parseFloat(r.Score_Total) || 0; });
+      const ctx    = document.getElementById('trend-chart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Health Score',
+            data: scores,
+            borderColor: '#B8502F',
+            backgroundColor: 'rgba(184,80,47,0.08)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#B8502F',
+            pointRadius: 5,
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: function(c) { return 'Score: ' + c.parsed.y + ' / 17'; } } }
+          },
+          scales: {
+            y: {
+              min: 9, max: 17,
+              ticks: { stepSize: 2, color: '#8C7B6A', font: { size: 11 } },
+              grid: { color: 'rgba(44,33,24,0.06)' }
+            },
+            x: {
+              ticks: { color: '#8C7B6A', font: { size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    } else {
+      document.getElementById('trend-card').innerHTML =
+        '<p class="trend-title">Score Over Time</p>' +
+        '<p style="color:var(--muted);font-size:0.88rem">Trend data will appear once you have 2 or more months of data.</p>';
+    }
+  });
+</script>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <p class="header-eyebrow">1 Million Cups · West Region · Community Health</p>
+    <h1 class="header-name" id="comm-name"></h1>
+    <p class="header-month" id="comm-month"></p>
+    <div class="soc-links" id="comm-social"></div>
+  </div>
+  <div>
+    <div class="status-badge" id="status-badge">
+      <span class="status-dot"></span>
+      <span id="status-text"></span>
+    </div>
+    <div class="rank-badge" id="rank-badge" style="display:none">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1l1.4 3.8H12L8.8 7.3l1.2 3.7-3.5-2.4L3 11l1.2-3.7L1 4.8h4.1L6.5 1z" fill="#C4A882"/></svg>
+      <span id="rank-text"></span>
+    </div>
+  </div>
+</div>
+
+<!-- SCORE HERO -->
+<div class="score-hero">
+  <div class="score-big">
+    <div class="score-num" id="score-num">--</div>
+    <div class="score-label">Health Score</div>
+  </div>
+  <div class="score-divider"></div>
+  <div class="score-context">
+    <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.4rem">Out of 17 points</p>
+    <div class="progress-track">
+      <div class="progress-fill" id="score-fill" style="width:0%"></div>
+    </div>
+    <p id="score-ctx" style="font-size:0.88rem;color:var(--muted);margin-top:0.5rem"></p>
+  </div>
+</div>
+
+<!-- PRIORITY SECTION -->
+<div class="priority-section" id="priority-section" style="display:none">
+  <p class="priority-label">Your #1 priority this month</p>
+  <div class="priority-card">
+    <p class="priority-metric" id="priority-metric"></p>
+    <p class="priority-action" id="priority-action"></p>
+    <p class="priority-sig">— Jorge Sanchez, RNL West Region</p>
+  </div>
+</div>
+
+<!-- METRIC GRID -->
+<div class="main">
+  <div id="metric-grid" style="display:contents"></div>
+
+  <!-- COMPARISON -->
+  <div class="trend-card" id="compare-section" style="padding:1.5rem"></div>
+
+  <!-- TREND -->
+  <div class="trend-card" id="trend-card">
+    <p class="trend-title">Health Score Over Time</p>
+    <div class="chart-wrap">
+      <canvas id="trend-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ROSTER SECTION -->
+<div class="roster-section" id="roster-section" style="display:none">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.3rem;">
+    <p class="roster-title" style="margin:0">Attendee Roster</p>
+    <div style="display:flex;gap:0.5rem;">
+      <button onclick="downloadCSV()" style="padding:0.3rem 0.75rem;font-size:0.72rem;border-radius:100px;border:1px solid var(--border);background:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--muted);">&#8595; CSV</button>
+      <button onclick="downloadPDF()" style="padding:0.3rem 0.75rem;font-size:0.72rem;border-radius:100px;border:1px solid var(--border);background:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--muted);">&#8595; PDF</button>
+    </div>
+  </div>
+  <p class="roster-sub" id="roster-sub"></p>
+  <div class="roster-chips" id="roster-chips"></div>
+  <table class="roster-table">
+    <thead>
+      <tr id="roster-header">
+        <th onclick="sortRoster('name')" style="cursor:pointer;user-select:none;" data-col="name">Name <span id="sort-name"></span></th>
+        <th onclick="sortRoster('type')" style="cursor:pointer;user-select:none;" data-col="type">Type <span id="sort-type">&#8681;</span></th>
+        <th onclick="sortRoster('attended')" style="cursor:pointer;user-select:none;" data-col="attended">Attendance <span id="sort-attended"></span></th>
+        <th onclick="sortRoster('rate')" style="cursor:pointer;user-select:none;" data-col="rate">Rate <span id="sort-rate"></span></th>
+        <th>Trend</th>
+        <th>Last 8 Meetings</th>
+        <th onclick="sortRoster('first')" style="cursor:pointer;user-select:none;" data-col="first">First Visit <span id="sort-first"></span></th>
+        <th onclick="sortRoster('last')" style="cursor:pointer;user-select:none;" data-col="last">Last Visit <span id="sort-last"></span></th>
+      </tr>
+    </thead>
+    <tbody id="roster-body"></tbody>
+  </table>
+</div>
+
+<script>
+// ── ROSTER ────────────────────────────────────────────────────
+var rosterFilter = 'All';
+var rosterSort = { col: 'type', dir: 1 };
+
+function fmtDate(s) {
+  if (!s) return '-';
+  var parts = s.split('-');
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return parts[2] + ' ' + months[parseInt(parts[1])-1] + ' ' + parts[0];
+}
+
+function buildRoster() {
+  if (!ROSTER || !ROSTER.p || ROSTER.p.length < 2) return;
+
+  var section = document.getElementById('roster-section');
+  section.style.display = 'block';
+
+  var total = ROSTER.p.length;
+  var meetings = ROSTER.d ? ROSTER.d.length : 0;
+  document.getElementById('roster-sub').textContent =
+    total + ' unique attendees tracked across ' + meetings + ' meetings. Based on QR check-in data.';
+
+  // Count by type
+  var typeCounts = {};
+  ROSTER.p.forEach(function(p) {
+    typeCounts[p[1]] = (typeCounts[p[1]] || 0) + 1;
+  });
+
+  // Chips
+  var chips = document.getElementById('roster-chips');
+  var types = ['All', 'Core', 'Regular', 'Occasional', 'New', 'One-time'];
+  chips.innerHTML = types.map(function(t) {
+    var count = t === 'All' ? total : (typeCounts[t] || 0);
+    if (count === 0 && t !== 'All') return '';
+    return '<button class="roster-chip ' + (t === rosterFilter ? 'active' : '') + '" data-type="' + t + '" onclick="filterRoster(\'' + t + '\')">' +
+      t + ' <span style="opacity:0.6">(' + count + ')</span></button>';
+  }).join('');
+
+  renderRosterTable();
+}
+
+function filterRoster(type) {
+  rosterFilter = type;
+  document.querySelectorAll('.roster-chip').forEach(function(c) {
+    c.classList.toggle('active', c.dataset.type === type || (type === 'All' && c.dataset.type === 'All'));
+  });
+  renderRosterTable();
+}
+
+function renderRosterTable() {
+  var filtered = ROSTER.p.filter(function(p) {
+    return rosterFilter === 'All' || p[1] === rosterFilter;
+  });
+
+  // Sort based on current rosterSort
+  var typePriority = {'Core':0,'Regular':1,'Occasional':2,'New':3,'One-time':4};
+  filtered.sort(function(a, b) {
+    var av, bv;
+    switch(rosterSort.col) {
+      case 'name':     av = a[0].toLowerCase(); bv = b[0].toLowerCase(); break;
+      case 'type':     av = typePriority[a[1]] || 9; bv = typePriority[b[1]] || 9; break;
+      case 'attended': av = a[2]; bv = b[2]; break;
+      case 'rate':     av = a[4]; bv = b[4]; break;
+      case 'first':    av = a[9] || ''; bv = b[9] || ''; break;
+      case 'last':     av = a[8] || ''; bv = b[8] || ''; break;
+      default:         av = typePriority[a[1]] || 9; bv = typePriority[b[1]] || 9;
+    }
+    if (av < bv) return -rosterSort.dir;
+    if (av > bv) return  rosterSort.dir;
+    return 0;
+  });
+
+  var maxRate = Math.max.apply(null, ROSTER.p.map(function(p){ return p[4]; }));
+
+  var tbody = document.getElementById('roster-body');
+  tbody.innerHTML = filtered.map(function(p) {
+    var name    = p[0];
+    var type    = p[1];
+    var attended = p[2];
+    var total   = p[3];
+    var rate    = p[4];
+    var trend   = p[5]; // 1 up, -1 down, 0 flat
+    var pattern = p[7] || '';
+    var lastV   = p[8];
+    var firstV  = p[9];
+
+    var pct = Math.round(rate * 100);
+    var barW = Math.round((rate / (maxRate || 1)) * 80);
+
+    var trendHtml = trend > 0
+      ? '<span class="trend-up">&#8679;</span>'
+      : trend < 0
+      ? '<span class="trend-down">&#8681;</span>'
+      : '<span class="trend-flat">-</span>';
+
+    // Pattern dots — last 8 meetings
+    var dots = '';
+    var patternStr = pattern.toString().slice(-8);
+    for (var k = 0; k < patternStr.length; k++) {
+      var filled = patternStr[k] === '1';
+      var typeColors = {'Core':'#4A7C3F','Regular':'#7FA96F','Occasional':'#F76B1C','New':'#1F7FD1','One-time':'#C9BFB4'};
+      var dotColor = typeColors[type] || '#B8502F';
+      dots += '<span class="pdot" style="background:' + (filled ? dotColor : 'rgba(44,33,24,0.1)') + '"></span>';
+    }
+
+    return '<tr>' +
+      '<td style="font-weight:500">' + name + '</td>' +
+      '<td><span class="type-badge type-' + type.replace(' ','-') + '">' + type + '</span></td>' +
+      '<td>' + attended + ' / ' + total + '</td>' +
+      '<td>' +
+        '<span class="attend-bar" style="width:' + barW + 'px"></span>' +
+        '<span style="font-size:0.72rem;color:var(--muted)">' + pct + '%</span>' +
+      '</td>' +
+      '<td>' + trendHtml + '</td>' +
+      '<td><div class="pattern-dots">' + dots + '</div></td>' +
+      '<td style="font-size:0.72rem;color:var(--muted)">' + fmtDate(firstV) + '</td>' +
+      '<td style="font-size:0.72rem;color:var(--muted)">' + fmtDate(lastV) + '</td>' +
+    '</tr>';
+  }).join('');
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1rem">No attendees in this category.</td></tr>';
+  }
+}
+
+function sortRoster(col) {
+  if (rosterSort.col === col) {
+    rosterSort.dir *= -1;
+  } else {
+    rosterSort.col = col;
+    rosterSort.dir = col === 'name' ? 1 : -1; // alpha A-Z, numbers high-to-low by default
+  }
+  // Update header indicators
+  ['name','type','attended','rate','first','last'].forEach(function(c) {
+    var el = document.getElementById('sort-' + c);
+    if (!el) return;
+    if (c === rosterSort.col) {
+      el.innerHTML = rosterSort.dir === 1 ? ' &#8679;' : ' &#8681;';
+    } else {
+      el.innerHTML = '';
+    }
+  });
+  renderRosterTable();
+}
+
+function downloadCSV() {
+  var rows = [['Name','Type','Attended','Total Meetings','Rate %','Trend','First Visit','Last Visit']];
+  var filtered = ROSTER.p.filter(function(p) {
+    return rosterFilter === 'All' || p[1] === rosterFilter;
+  });
+  filtered.forEach(function(p) {
+    var trend = p[5] > 0 ? 'Up' : p[5] < 0 ? 'Down' : 'Stable';
+    rows.push([p[0], p[1], p[2], p[3], Math.round(p[4]*100)+'%', trend, p[9], p[8]]);
+  });
+  var csv = rows.map(function(r) {
+    return r.map(function(c) { return '"' + String(c).replace(/"/g,'""') + '"'; }).join(',');
+  }).join('\n');
+  var blob = new Blob([csv], {type:'text/csv'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = NAME.replace(/[^a-zA-Z0-9]/g,'_') + '_roster.csv';
+  a.click();
+}
+
+function downloadPDF() {
+  var printWin = window.open('', '_blank');
+  var typeColors = {'Core':'#4A7C3F','Regular':'#7FA96F','Occasional':'#F76B1C','New':'#1F7FD1','One-time':'#C9BFB4'};
+  var filtered = ROSTER.p.filter(function(p) {
+    return rosterFilter === 'All' || p[1] === rosterFilter;
+  });
+  var typePriority = {'Core':0,'Regular':1,'Occasional':2,'New':3,'One-time':4};
+  filtered.sort(function(a,b) {
+    var tp = (typePriority[a[1]]||9)-(typePriority[b[1]]||9);
+    return tp !== 0 ? tp : b[4]-a[4];
+  });
+  var rows = filtered.map(function(p) {
+    var color = typeColors[p[1]] || '#8C7B6A';
+    var trend = p[5] > 0 ? '&#8679;' : p[5] < 0 ? '&#8681;' : '-';
+    return '<tr>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;">' + p[0] + '</td>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;"><span style="background:' + color + ';color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;">' + p[1] + '</span></td>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center;">' + p[2] + '/' + p[3] + '</td>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center;">' + Math.round(p[4]*100) + '%</td>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center;">' + trend + '</td>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;font-size:11px;color:#8C7B6A;">' + (p[9]||'-') + '</td>' +
+      '<td style="padding:6px 8px;border-bottom:1px solid #eee;font-size:11px;color:#8C7B6A;">' + (p[8]||'-') + '</td>' +
+    '</tr>';
+  }).join('');
+  printWin.document.write('<!DOCTYPE html><html><head><title>' + NAME + ' Attendee Roster</title>' +
+    '<style>body{font-family:Arial,sans-serif;padding:20px;font-size:13px;}' +
+    'h1{font-size:18px;margin-bottom:4px;}p{color:#8C7B6A;font-size:12px;margin-bottom:16px;}' +
+    'table{width:100%;border-collapse:collapse;}' +
+    'th{background:#2C2118;color:#fff;padding:7px 8px;text-align:left;font-size:11px;letter-spacing:0.05em;}' +
+    '@media print{button{display:none}}</style></head><body>' +
+    '<h1>' + NAME + ' — Attendee Roster</h1>' +
+    '<p>' + filtered.length + ' attendees · Filter: ' + rosterFilter + '</p>' +
+    '<table><thead><tr><th>Name</th><th>Type</th><th>Attended</th><th>Rate</th><th>Trend</th><th>First Visit</th><th>Last Visit</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>' +
+    '<br><button onclick="window.print()">Print / Save as PDF</button>' +
+    '</body></html>');
+  printWin.document.close();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  buildRoster();
+});
+</script>
+
+<!-- FOOTER -->
+
+<div class="dash-footer">
+  Demo with made-up data. Built by <a href="https://jorgesanchez.me" target="_blank">Jorge Sanchez</a>, 1MC West Region Network Lead.
+  &nbsp;·&nbsp;
+  <a href="https://jorgesanchez.me/1mc" target="_blank">View Best Practices &rarr;</a>
+</div>
+
+</body>
+</html>
