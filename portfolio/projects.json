@@ -81,7 +81,6 @@
   "s": "chamber-membership-engine",
   "f": false,
   "flow": true,
-  "prefer": "diagram",
   "parts": [
    {
     "n": "RGV Success Project",
@@ -99,7 +98,8 @@
     "d": "Automated onboarding email series for new Chamber members."
    }
   ],
-  "lt": "Visit"
+  "lt": "Visit",
+  "img": "covers/chamber-membership-engine.jpg"
  },
  {
   "n": "ChamberBot",
@@ -159,7 +159,7 @@
   "ch": "",
   "s": "mcallen-chamber-programs",
   "f": false,
-  "mock": "doc"
+  "img": "covers/mcallen-chamber-programs.jpg"
  },
  {
   "n": "1MC Presentation Builder",
@@ -251,7 +251,8 @@
   "l": "https://claude.ai/artifact/UyijGK134smdorgmYDJcej",
   "ch": "flowchart TD\n  A[\"Communities + health scores\"] --> B[\"Map of communities\"]\n  C[\"Capital sources<br/>lenders, SBA, angels\"] --> E[\"Capital pins\"]\n  E --> F[\"Pick a community\"]\n  B --> F\n  F --> G[\"Count sources within radius\"]\n  G --> H{\"Enough sources nearby?\"}\n  H -- Yes --> I[\"Low gap\"]\n  H -- No --> J[\"Medium or high gap\"]\n  I --> K[\"Community snapshot\"]\n  J --> K",
   "s": "1mc-capital-resources-map",
-  "f": false
+  "f": false,
+  "img": "covers/1mc-capital-resources-map.jpg"
  },
  {
   "n": "Energy Check",
@@ -281,7 +282,8 @@
   "l": "https://strateviaadvisory.com",
   "ch": "",
   "s": "stratevia-advisory",
-  "f": false
+  "f": false,
+  "img": "covers/stratevia-advisory.jpg"
  },
  {
   "n": "Lorena Lopez Foundation",
