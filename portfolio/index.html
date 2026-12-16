@@ -254,7 +254,7 @@ const tagsHTML = p => `<div class="tags"><span class="tag"><span class="dot"></s
 const inclHTML = p => p.parts && p.parts.length ? `<p class="incl"><b>Includes:</b> ${p.parts.map(x => esc(x.n)).join(' · ')}</p>` : '';
 const visitLabel = p => p.lt || 'Visit';
 function actsHTML(p) {
-  if (p.flow) return `<button type="button" data-open="${esc(p.s)}">See the flow <i data-lucide="git-branch"></i></button>`;
+  if (p.flow) return `${safe(p.l) ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">${esc(visitLabel(p))} <i data-lucide="arrow-up-right"></i></a>` : ''}<button type="button" data-open="${esc(p.s)}">See the flow <i data-lucide="git-branch"></i></button>`;
   return `${safe(p.l) ? `<a href="${esc(p.l)}" target="_blank" rel="noopener">${esc(visitLabel(p))} <i data-lucide="arrow-up-right"></i></a>` : ''}
     <button type="button" data-open="${esc(p.s)}">${p.ch ? 'How it works' : 'Details'} <i data-lucide="${p.ch ? 'git-branch' : 'plus'}"></i></button>`;
 }
@@ -317,7 +317,7 @@ async function open(slug) {
     ${top}<div class="in">${tagsHTML(p)}<h3 id="mt">${esc(p.n)}</h3><p>${esc(p.d)}</p>
     ${p.ch ? `<p class="kicker" style="margin-top:8px">How it works</p><div class="chart" id="chart">Loading the diagram…</div>` : ''}
     ${parts}
-    <div class="row">${safe(p.l) && !p.flow ? `<a class="btn p" href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.lt || 'Visit project')} <i data-lucide="arrow-up-right"></i></a>` : ''}
+    <div class="row">${safe(p.l) ? `<a class="btn p" href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.lt || 'Visit project')} <i data-lucide="arrow-up-right"></i></a>` : ''}
     <button type="button" class="btn" id="x2">Close</button></div></div>`;
   $('#modal').classList.add('open'); $('#modal').scrollTop = 0; document.documentElement.style.overflow = 'hidden'; if (window.__lenis) __lenis.stop();
   icons(); $('#x').focus();

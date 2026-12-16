@@ -76,7 +76,7 @@
   "o": "McAllen Chamber",
   "c": "Automation",
   "d": "Finds newly registered businesses in public records, reaches the owners and welcomes every new member with an onboarding email series.",
-  "l": "",
+  "l": "https://claude.ai/artifact/VKKAxwLCUUpNiGumUvH3Gy",
   "ch": "flowchart TD\n  A[\"New LLC or county filing<br/>Texas SOS + county records\"] --> B{\"Already a<br/>chamber member?\"}\n  B -- Yes --> X[\"Skip\"]\n  B -- No --> C[\"Find owner email\"]\n  C --> D{\"Email found?\"}\n  D -- No --> E[\"Monthly list for the chamber<br/>walk-ins, calls, mailers\"]\n  D -- Yes --> G[\"Daily send queue\"]\n  G --> H[\"4-email sequence<br/>A/B tested\"]\n  H --> I{\"Fills out<br/>the form?\"}\n  I -- No --> J[\"Sequence ends\"]\n  I -- Yes --> K[\"New member<br/>10% off + ribbon cutting\"]",
   "s": "chamber-membership-engine",
   "f": false,
@@ -93,7 +93,8 @@
     "n": "New Member Drip Campaign",
     "d": "Automated onboarding email series for new Chamber members."
    }
-  ]
+  ],
+  "lt": "See the page"
  },
  {
   "n": "ChamberBot",
