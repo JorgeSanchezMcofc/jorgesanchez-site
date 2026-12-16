@@ -1,5 +1,15 @@
 [
  {
+  "n": "McAllen Economic Pulse",
+  "o": "McAllen Chamber",
+  "c": "App / Dashboard",
+  "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen.",
+  "l": "https://economicpulse.jorgesanchez.me",
+  "ch": "flowchart LR\n  A[\"FRED\"] --> D[\"Apps Script\"]\n  B[\"BTS\"] --> D\n  C[\"Texas Open Data<br/>+ TRERC\"] --> D\n  D --> E{\"New data<br/>published?\"}\n  E -- No --> F[\"Keep last value\"]\n  E -- Yes --> G[\"Append to<br/>history sheet\"]\n  G --> H[\"9 indicators<br/>with history\"]\n  F --> H\n  H --> I[\"Dashboard + analysis<br/>Chamber and City\"]",
+  "s": "mcallen-economic-pulse",
+  "f": 1
+ },
+ {
   "n": "Project Next Move",
   "o": "McAllen Chamber",
   "c": "App / Dashboard",
@@ -7,7 +17,7 @@
   "l": "https://mcallenchamber.com/nextmove",
   "ch": "flowchart TD\n  A[\"Business owner<br/>feels stuck\"] --> B[\"16-question assessment\"]\n  B --> C[\"Scoring engine<br/>6 tracks\"]\n  C --> D[\"Top tracks for<br/>this business\"]\n  D --> E{\"Local program<br/>available?\"}\n  E -- Yes --> F[\"Chamber and RGV<br/>programs first\"]\n  E -- No --> G{\"State or national<br/>option?\"}\n  G -- Yes --> H[\"State and federal<br/>resources\"]\n  G -- No --> I[\"Personal follow-up<br/>from the team\"]\n  F --> J[\"Action plan<br/>3 to 5 next steps\"]\n  H --> J\n  I --> J",
   "s": "project-next-move",
-  "f": 1,
+  "f": false,
   "parts": [
    {
     "n": "Project Next Move Lead Plans",
@@ -34,16 +44,6 @@
     "ch": "flowchart TD\n  A[\"Applicant submits form\"] --> B[\"New row in applications sheet\"]\n  B --> C{\"Already invited?\"}\n  C -- Yes --> F[\"Skip\"]\n  C -- No --> D[\"Send Coursera invite<br/>with welcome text\"]\n  D --> E{\"Invite sent OK?\"}\n  E -- Yes --> G[\"Mark status: Invited\"]\n  E -- No --> H[\"Mark status: Error\"]"
    }
   ]
- },
- {
-  "n": "McAllen Economic Pulse",
-  "o": "McAllen Chamber",
-  "c": "App / Dashboard",
-  "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen.",
-  "l": "https://economicpulse.jorgesanchez.me",
-  "ch": "flowchart LR\n  A[\"FRED\"] --> D[\"Apps Script\"]\n  B[\"BTS\"] --> D\n  C[\"Texas Open Data<br/>+ TRERC\"] --> D\n  D --> E{\"New data<br/>published?\"}\n  E -- No --> F[\"Keep last value\"]\n  E -- Yes --> G[\"Append to<br/>history sheet\"]\n  G --> H[\"9 indicators<br/>with history\"]\n  F --> H\n  H --> I[\"Dashboard + analysis<br/>Chamber and City\"]",
-  "s": "mcallen-economic-pulse",
-  "f": false
  },
  {
   "n": "Chamber Finance Tools",
