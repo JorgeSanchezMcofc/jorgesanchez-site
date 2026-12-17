@@ -3,11 +3,23 @@
   "n": "McAllen Economic Pulse",
   "o": "McAllen Chamber",
   "c": "App / Dashboard",
-  "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen.",
+  "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen, plus a benchmark that compares 425 local industries with county, state and national Census data.",
   "l": "https://economicpulse.jorgesanchez.me",
   "ch": "flowchart LR\n  A[\"FRED\"] --> D[\"Apps Script\"]\n  B[\"BTS\"] --> D\n  C[\"Texas Open Data<br/>+ TRERC\"] --> D\n  D --> E{\"New data<br/>published?\"}\n  E -- No --> F[\"Keep last value\"]\n  E -- Yes --> G[\"Append to<br/>history sheet\"]\n  G --> H[\"9 indicators<br/>with history\"]\n  F --> H\n  H --> I[\"Dashboard + analysis<br/>Chamber and City\"]",
   "s": "mcallen-economic-pulse",
-  "f": 1
+  "f": 1,
+  "parts": [
+   {
+    "n": "Economic Pulse dashboard",
+    "d": "Nine economic indicators with history, updated as new data is published.",
+    "l": "https://economicpulse.jorgesanchez.me"
+   },
+   {
+    "n": "McAllen Business Benchmark",
+    "d": "Compares 425 industries in McAllen with Hidalgo County, Texas and the US using public Census data. A free alternative to paid market tools.",
+    "l": "https://claude.ai/artifact/FV998J7NRwkZLXapDvchTt"
+   }
+  ]
  },
  {
   "n": "Project Next Move",
@@ -102,15 +114,25 @@
   "img": "covers/chamber-membership-engine.jpg"
  },
  {
-  "n": "ChamberBot",
+  "n": "Chatbots",
   "o": "McAllen Chamber",
   "c": "App / Dashboard",
-  "d": "Bilingual WhatsApp assistant that answers member and small business questions for the McAllen Chamber.",
+  "d": "Bilingual assistants that answer questions for the people I serve: Chamber members and small businesses, and 1 Million Cups organizers.",
   "l": "",
   "ch": "",
   "s": "chamberbot",
   "f": false,
-  "mock": "chat"
+  "mock": "chat",
+  "parts": [
+   {
+    "n": "ChamberBot",
+    "d": "WhatsApp assistant that answers member and small business questions for the McAllen Chamber."
+   },
+   {
+    "n": "1MC Bot",
+    "d": "Chatbot that answers organizer questions from the 1MC playbook, in English and Spanish. Shown as a demo."
+   }
+  ]
  },
  {
   "n": "Free Professional Services Directory",
@@ -327,6 +349,42 @@
   "s": "subastas-rgv",
   "f": false,
   "priv": "Private"
+ },
+ {
+  "n": "Border Economy Notes",
+  "o": "Personal",
+  "c": "Program / Content",
+  "d": "Short notes on how big news and AI trends play out in the US-Mexico border economy and the Rio Grande Valley.",
+  "l": "https://jorgesnachez.substack.com",
+  "lt": "Read",
+  "ch": "",
+  "s": "border-economy-notes",
+  "f": false
+ },
+ {
+  "n": "RGV AI",
+  "o": "Personal",
+  "c": "Program / Content",
+  "d": "My AI news brand for the Rio Grande Valley: fresh AI news turned into Instagram and Facebook carousels, made with my own carousel studio.",
+  "l": "",
+  "ch": "",
+  "s": "rgv-ai",
+  "f": false,
+  "parts": [
+   {
+    "n": "Instagram",
+    "d": "Carousels with the day's AI news, explained for the Valley."
+   },
+   {
+    "n": "Facebook",
+    "d": "The same updates for the RGV AI Facebook page."
+   },
+   {
+    "n": "RGV AI Carousel Studio",
+    "d": "Turns a news story into a ready-to-post carousel in the RGV AI style.",
+    "l": "https://claude.ai/artifact/39wbkhiHnBihLcyJq6rZB6"
+   }
+  ]
  },
  {
   "n": "StraTevia Advisory",
