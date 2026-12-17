@@ -384,7 +384,9 @@
   "parts": [
    {
     "n": "Instagram",
-    "d": "Carousels with the day's AI news, explained for the Valley."
+    "d": "Carousels with the day's AI news, explained for the Valley.",
+    "l": "https://www.instagram.com/rgv_ai/",
+    "lt": "@rgv_ai"
    },
    {
     "n": "Facebook",
