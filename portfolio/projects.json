@@ -318,6 +318,17 @@
   "f": false
  },
  {
+  "n": "Subastas RGV",
+  "o": "Personal",
+  "c": "Automation",
+  "d": "Bot that reads the county tax-foreclosure auction lists for Hidalgo and Cameron, checks each property against the appraisal district, scores it by size and value, and suggests a top bid. Results land in a private dashboard and an email with the top picks.",
+  "l": "",
+  "ch": "flowchart LR\n  A[\"County auction lists<br/>Hidalgo and Cameron\"] --> B[\"Read each property\"]\n  B --> C[\"Appraisal district<br/>value and acres\"]\n  C --> D[\"Score by size<br/>and value\"]\n  D --> E[\"Suggested<br/>top bid\"]\n  E --> F[\"Private dashboard\"]\n  E --> G[\"Email with<br/>top 10\"]",
+  "s": "subastas-rgv",
+  "f": false,
+  "priv": "Private"
+ },
+ {
   "n": "StraTevia Advisory",
   "o": "Clients",
   "c": "Website",
