@@ -274,6 +274,50 @@
   "f": 3
  },
  {
+  "n": "Tesla Charge Lounge",
+  "o": "Personal",
+  "c": "App / Dashboard",
+  "d": "A touch-friendly home screen for a car's built-in browser while it charges, plus a page of Spanish party games built for the big screen: word games, Basta, 4 in a row, infinite tic-tac-toe and more.",
+  "l": "https://jorgesanchez.me/tesla",
+  "ch": "flowchart LR\n  A[\"Parked or charging\"] --> B[\"Charge Lounge<br/>home screen\"]\n  B --> C[\"Search, streaming<br/>and saved sites\"]\n  B --> D[\"Juegos de fila\"]\n  D --> E[\"Party games for<br/>the whole car\"]",
+  "s": "tesla-charge-lounge",
+  "f": false,
+  "parts": [
+   {
+    "n": "Charge Lounge",
+    "d": "Dark, big-button start page for the car browser: search, categories of favorite sites and your own shortcuts.",
+    "l": "https://jorgesanchez.me/tesla"
+   },
+   {
+    "n": "Juegos de fila",
+    "d": "Spanish party games for a touch screen, with big buttons, score and timer. Infinite tic-tac-toe never ends in a tie: the oldest mark disappears.",
+    "l": "https://jorgesanchez.me/juegos"
+   }
+  ]
+ },
+ {
+  "n": "My Coach",
+  "o": "Personal",
+  "c": "App / Dashboard",
+  "d": "A personal health coach app: live sleep, recovery and steps from a smart ring, daily food log, weight trend and an AI coach that writes a morning plan and a night recap. The demo runs on made-up data.",
+  "l": "https://jorgesanchez.me/coach/demo/",
+  "lt": "Live demo",
+  "ch": "flowchart TD\n  A[\"Smart ring<br/>sleep, HRV, steps\"] --> C[\"Coach app\"]\n  B[\"Daily food and<br/>weight log\"] --> C\n  C --> D[\"Rings, trends<br/>and alerts\"]\n  C --> E[\"AI coach\"]\n  E --> F[\"Morning plan\"]\n  E --> G[\"Night recap<br/>with a grade\"]\n  E --> H[\"Meal plan and<br/>grocery list\"]",
+  "s": "my-coach",
+  "f": false
+ },
+ {
+  "n": "Spending Tracker",
+  "o": "Personal",
+  "c": "App / Dashboard",
+  "d": "Personal finance dashboard that pulls card and bank transactions into one view: month over month, by card, by category, money lent to friends, and an AI assistant you can ask about your spending. The demo runs on made-up numbers.",
+  "l": "https://jorgesanchez.me/spending/demo/",
+  "lt": "Live demo",
+  "ch": "flowchart TD\n  A[\"Card and bank<br/>transactions\"] --> B[\"One sheet\"]\n  B --> C[\"Dashboard<br/>month vs last month\"]\n  C --> D[\"By card and<br/>by category\"]\n  B --> E[\"Loans to friends<br/>what's still owed\"]\n  B --> F[\"AI assistant<br/>answers questions\"]",
+  "s": "spending-tracker",
+  "f": false
+ },
+ {
   "n": "StraTevia Advisory",
   "o": "Clients",
   "c": "Website",

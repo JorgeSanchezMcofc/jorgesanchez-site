@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>My Coach · Demo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Demo of My Coach, a personal health coach app built with Claude. All data on this page is made up.">
+<style>
+:root{
+  --bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;
+  --sep:rgba(84,84,88,.45);
+  --t1:#fff;--t2:rgba(235,235,245,.62);--t3:rgba(235,235,245,.32);
+  --accent:#ff9f0a;--accent-dim:rgba(255,159,10,.16);
+  --green:#30d158;--yellow:#ffd60a;--red:#ff453a;--blue:#0a84ff;--teal:#64d2ff;--indigo:#5e5ce6;
+  --ring-ready:#30d158;--ring-sleep:#64d2ff;--ring-steps:#ff9f0a;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --r:22px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{color:var(--t1);font-family:var(--sans);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font-family:inherit}
+.app{max-width:440px;margin:0 auto;padding:0 0 calc(96px + var(--safe-b))}
+.num{font-family:var(--round);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* header */
+.top{padding:58px 20px 6px;display:flex;align-items:flex-end;justify-content:space-between}
+.top-date{font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
+.top-title{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#ffb340,#ff7a00);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#000;margin-bottom:4px}
+.sub-status{padding:0 20px 4px;font-size:13px;color:var(--t3);display:flex;gap:6px;align-items:center}
+.live{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(48,209,88,.18)}
+
+/* sections & cards */
+.h{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px;margin:28px 0 10px}
+.h-t{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.h-a{font-size:15px;color:var(--accent)}
+.card{margin:0 16px 12px;background:var(--card);border-radius:var(--r);overflow:hidden}
+.pad{padding:18px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--t2)}
+.caption{font-size:13px;color:var(--t3)}
+.page{display:none;animation:in .35s ease both}
+.page.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* rings hero */
+.rings{display:flex;align-items:center;gap:20px;padding:20px}
+.rings svg{flex-shrink:0}
+.ring-bg{fill:none;stroke-width:13;opacity:.22}
+.ring-fg{fill:none;stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);transform:rotate(-90deg);transform-origin:50% 50%}
+.legend{flex:1;display:flex;flex-direction:column;gap:12px}
+.lg-l{font-size:13px;font-weight:600}
+.lg-v{font-size:24px;font-weight:600;line-height:1.1}
+.lg-v small{font-size:14px;color:var(--t3);font-weight:500;margin-left:2px}
+.ready-status{padding:0 20px 18px;font-size:15px;color:var(--t2);border-top:.5px solid var(--sep);padding-top:14px}
+
+/* coach */
+.coach{padding:18px}
+.coach-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.coach-badge{width:28px;height:28px;border-radius:8px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center}
+.coach-name{font-size:15px;font-weight:600}
+.coach-sub{font-size:12px;color:var(--t3)}
+.coach-text{font-size:15px;line-height:1.5;color:rgba(235,235,245,.86)}
+.coach-text strong{color:var(--t1);font-weight:600}
+.dots{display:flex;gap:5px;padding:6px 0}
+.dots span{width:7px;height:7px;border-radius:50%;background:var(--t3);animation:b 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* tiles */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 12px}
+.tile{background:var(--card);border-radius:var(--r);padding:16px}
+.tile .eyebrow{display:flex;align-items:center;gap:6px}
+.tile-v{font-size:32px;font-weight:600;margin-top:10px;line-height:1}
+.tile-v small{font-size:15px;color:var(--t3);font-weight:500;margin-left:3px}
+.tile-s{font-size:12px;color:var(--t3);margin-top:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.stages{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-top:12px;background:var(--card2)}
+.stages div{height:100%}
+.stage-key{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:6px}
+
+/* list rows */
+.row{display:flex;align-items:center;gap:12px;padding:13px 18px;position:relative;min-height:48px}
+.row+.row:before{content:'';position:absolute;top:0;left:18px;right:0;border-top:.5px solid var(--sep)}
+.row-l{flex:1;font-size:15px;min-width:0}
+.row-l .caption{margin-top:1px}
+.row-v{font-size:15px;color:var(--t2);text-align:right}
+.row-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+
+/* nutrition */
+.nut{display:flex;gap:18px;align-items:center;padding:18px}
+.bars{flex:1;display:flex;flex-direction:column;gap:12px}
+.bar-h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.bar-h span:last-child{color:var(--t3)}
+.track{height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.track div{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+/* segmented */
+.seg{display:flex;background:var(--card2);border-radius:9px;padding:2px;margin:0 0 14px}
+.seg button{flex:1;border:none;background:none;color:var(--t1);font-size:13px;font-weight:500;padding:6px 0;border-radius:7px}
+.seg button.active{background:var(--card3);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* buttons & inputs */
+.btn{display:block;width:calc(100% - 32px);margin:0 16px 12px;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:600;background:var(--accent);color:#000;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98);opacity:.85}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.in{flex:0 0 96px;width:96px;min-width:0;background:none;border:none;color:var(--t1);text-align:right;font-size:17px;font-family:var(--round);outline:none}
+.in::placeholder{color:var(--t3)}
+.unit{font-size:15px;color:var(--t3);width:34px}
+.note{margin:0 32px 12px;font-size:13px;color:var(--t3);line-height:1.45}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding:4px 0 0}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .bv{font-size:10px;color:var(--t3);font-family:var(--round)}
+.chart .b{width:100%;max-width:26px;border-radius:6px;background:var(--card2);transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.chart .b.on{background:var(--accent)}
+.chart .bl{font-size:11px;color:var(--t3)}
+.goal-line{font-size:12px;color:var(--t3);margin-top:10px}
+
+/* workout */
+.wk-hero{padding:22px 18px}
+.wk-type{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.wk-meta{font-size:15px;color:var(--t2);margin-top:2px}
+.ex{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;position:relative}
+.ex+.ex:before{content:'';position:absolute;top:0;left:62px;right:0;border-top:.5px solid var(--sep)}
+.ex-n{width:30px;height:30px;border-radius:50%;background:var(--card2);color:var(--accent);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--round)}
+.ex-b{flex:1}
+.ex-name{font-size:16px;font-weight:600}
+.ex-spec{font-size:13px;color:var(--t2);margin-top:2px}
+.ex-tip{font-size:13px;color:var(--t3);margin-top:3px}
+.ex-play{color:var(--accent);font-size:13px;font-weight:600;text-decoration:none;padding:5px 10px;background:var(--accent-dim);border-radius:20px;flex-shrink:0;margin-top:2px}
+.zone{padding:18px}
+.zone-big{font-size:44px;font-weight:600;line-height:1;margin:8px 0 4px}
+.zone-big small{font-size:17px;color:var(--t3);font-weight:500}
+.zbar{display:flex;gap:3px;margin-top:14px}
+.zbar div{flex:1;height:8px;border-radius:4px;opacity:.35}
+.zbar div.on{opacity:1;height:8px}
+.zkey{display:flex;gap:3px;margin-top:6px}
+.zkey span{flex:1;text-align:center;font-size:10px;color:var(--t3);font-family:var(--round)}
+
+/* meals / grocery */
+.meal{padding:16px 18px;position:relative}
+.meal+.meal:before{content:'';position:absolute;top:0;left:18px;right:0;border-top:.5px solid var(--sep)}
+.meal-time{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
+.meal-name{font-size:16px;font-weight:600;margin-top:3px}
+.meal-ingr{font-size:14px;color:var(--t2);margin-top:3px}
+.meal-mac{font-size:13px;color:var(--t3);margin-top:6px;font-family:var(--round)}
+.chk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--t3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#000;transition:all .2s}
+.chk.done{background:var(--accent);border-color:var(--accent)}
+.done-t{text-decoration:line-through;color:var(--t3)!important}
+.grp-t{font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.03em;padding:0 34px;margin:20px 0 8px}
+
+/* plan */
+.plan-hero{padding:22px 18px;background:linear-gradient(160deg,rgba(255,159,10,.22),rgba(255,159,10,.04) 60%),var(--card)}
+.plan-k{font-size:13px;font-weight:600;color:var(--accent)}
+.plan-t{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:4px 0 6px;line-height:1.15}
+.plan-s{font-size:15px;color:var(--t2)}
+.plan-bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:18px;overflow:hidden}
+.plan-bar div{height:100%;background:var(--accent);border-radius:3px;transition:width 1s}
+.plan-key{display:flex;justify-content:space-between;font-size:13px;color:var(--t2);margin-top:8px}
+.tg{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;align-items:center}
+.tg-now{font-family:var(--round);color:var(--t2);text-align:right;font-size:15px}
+.tg-goal{font-family:var(--round);color:var(--green);text-align:right;font-size:15px;min-width:64px}
+.tg-head{font-size:12px;color:var(--t3)!important;font-family:var(--sans)!important}
+.pill-li{list-style:none;padding:0 18px 16px}
+.pill-li li{font-size:15px;color:var(--t2);padding:6px 0 6px 18px;position:relative;line-height:1.45}
+.pill-li li:before{content:'';position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.pill-li li b{color:var(--t1);font-weight:600}
+.pill-h{display:flex;align-items:center;gap:10px;padding:16px 18px 6px;font-size:17px;font-weight:600}
+.sep{border-top:.5px solid var(--sep);margin-left:18px}
+.time{font-family:var(--round);font-size:15px;color:var(--t2);width:52px;flex-shrink:0}
+
+/* tab bar */
+.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:440px;display:flex;padding:7px 6px calc(8px + var(--safe-b));background:rgba(22,22,24,.78);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-top:.5px solid var(--sep);z-index:50}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8e8e93;cursor:pointer;padding:2px 0}
+.tab svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:10px;font-weight:500}
+.tab.active{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div style="position:sticky;top:0;z-index:30;background:#ff9f0a;color:#000;font-size:13px;font-weight:600;text-align:center;padding:8px 12px">Demo · datos de ejemplo inventados, no son de una persona real</div>
+
+  <div class="top">
+    <div><div class="top-date" id="dateBadge">—</div><div class="top-title" id="pageTitle">Hoy</div></div>
+    <div class="avatar">A</div>
+  </div>
+  <div class="sub-status"><span class="live"></span><span>Oura · <span id="ouraTime">sincronizando</span></span><span>·</span><span id="streakText">Día 1</span></div>
+
+  <!-- ═══ HOY ═══ -->
+  <div class="page active" id="page-today">
+    <div class="card" style="margin-top:14px">
+      <div class="rings">
+        <svg width="132" height="132" viewBox="0 0 132 132" id="ringsSvg">
+          <circle class="ring-bg" cx="66" cy="66" r="58" stroke="var(--ring-ready)"/>
+          <circle class="ring-fg" cx="66" cy="66" r="58" stroke="var(--ring-ready)" id="ringReady"/>
+          <circle class="ring-bg" cx="66" cy="66" r="43" stroke="var(--ring-sleep)"/>
+          <circle class="ring-fg" cx="66" cy="66" r="43" stroke="var(--ring-sleep)" id="ringSleep"/>
+          <circle class="ring-bg" cx="66" cy="66" r="28" stroke="var(--ring-steps)"/>
+          <circle class="ring-fg" cx="66" cy="66" r="28" stroke="var(--ring-steps)" id="ringSteps"/>
+        </svg>
+        <div class="legend">
+          <div><div class="lg-l" style="color:var(--ring-ready)">Readiness</div><div class="lg-v num"><span id="readinessNum">—</span><small>/100</small></div></div>
+          <div><div class="lg-l" style="color:var(--ring-sleep)">Sueño</div><div class="lg-v num"><span id="sleepScore">—</span><small>/100</small></div></div>
+          <div><div class="lg-l" style="color:var(--ring-steps)">Pasos ayer</div><div class="lg-v num"><span id="stepsVal">—</span><small id="stepsGoal">/8k</small></div></div>
+        </div>
+      </div>
+      <div class="ready-status" id="readinessStatus">Sincronizando con Oura…</div>
+    </div>
+
+    <div class="card coach">
+      <div class="coach-top">
+        <div class="coach-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 5.5L20 9.3l-4.4 3.9L17 19l-5-3-5 3 1.4-5.8L4 9.3l5.8-.8z"/></svg></div>
+        <div><div class="coach-name">Tu coach</div><div class="coach-sub">Plan del día con tus datos de Oura</div></div>
+      </div>
+      <div class="coach-text" id="morningMsg"><div class="dots"><span></span><span></span><span></span></div></div>
+    </div>
+
+    <div id="nightSection" style="display:none">
+      <div class="card coach">
+        <div class="coach-top">
+          <div class="coach-badge" style="background:rgba(94,92,230,.18)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7d7aff" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></div>
+          <div><div class="coach-name">Resumen de la noche</div><div class="coach-sub">Después de tu registro</div></div>
+        </div>
+        <div class="coach-text" id="nightMsg"></div>
+      </div>
+    </div>
+
+    <div class="h"><div class="h-t">Recuperación</div></div>
+    <div class="grid2">
+      <div class="tile"><div class="eyebrow"><span class="dot" id="hrvDot" style="background:var(--t3)"></span>HRV</div><div class="tile-v num"><span id="hrvVal">—</span><small>ms</small></div><div class="tile-s" id="hrvSub">Meta: subiendo</div></div>
+      <div class="tile"><div class="eyebrow"><span class="dot" id="rhrDot" style="background:var(--t3)"></span>Pulso en reposo</div><div class="tile-v num"><span id="rhrVal">—</span><small>bpm</small></div><div class="tile-s">Meta: menos de 75</div></div>
+      <div class="tile"><div class="eyebrow"><span class="dot" id="sleepDot" style="background:var(--t3)"></span>Sueño</div><div class="tile-v num"><span id="sleepHrs">—</span><small>h</small></div>
+        <div class="stages"><div id="stDeep" style="background:var(--indigo);width:0"></div><div id="stRem" style="background:var(--teal);width:0"></div><div id="stLight" style="background:rgba(100,210,255,.35);width:0"></div></div>
+        <div class="stage-key"><span>Prof. <b id="deepSleep">—</b></span><span>REM <b id="remSleep">—</b></span><span>Ligero <b id="lightSleep">—</b></span></div></div>
+      <div class="tile"><div class="eyebrow"><span class="dot" id="debtDot" style="background:var(--t3)"></span>Deuda de sueño</div><div class="tile-v num"><span id="sleepDebtVal">—</span><small>h</small></div><div class="tile-s" id="sleepDebtSub">Últimos 7 días</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="row-l">Temperatura</div><div class="row-v num" id="tempVal">—</div></div>
+      <div class="row"><div class="row-l">Actividad (ayer)</div><div class="row-v num" id="activityVal">—</div></div>
+      <div class="row"><div class="row-l">Calorías activas (ayer)</div><div class="row-v num" id="activeCal">—</div></div>
+    </div>
+
+    <div class="h"><div class="h-t">Señales</div></div>
+    <div class="card" id="alertsContainer"></div>
+
+    <div class="h"><div class="h-t">Comida de hoy</div><div class="h-a" onclick="goTab('log')">Registrar</div></div>
+    <div class="card">
+      <div class="nut">
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle class="ring-bg" cx="48" cy="48" r="40" stroke="var(--accent)" style="stroke-width:11"/>
+          <circle class="ring-fg" cx="48" cy="48" r="40" stroke="var(--accent)" style="stroke-width:11" id="calRing"/>
+          <text x="48" y="46" text-anchor="middle" fill="#fff" font-size="20" font-weight="600" class="num" id="calPct">0%</text>
+          <text x="48" y="62" text-anchor="middle" fill="rgba(235,235,245,.4)" font-size="10" id="calSub">de 1,600</text>
+        </svg>
+        <div class="bars">
+          <div><div class="bar-h"><span>Proteína</span><span class="num"><span id="macroP">0</span> / <span class="tP"></span> g</span></div><div class="track"><div id="barP" style="width:0;background:var(--accent)"></div></div></div>
+          <div><div class="bar-h"><span>Carbos</span><span class="num"><span id="macroC">0</span> / <span class="tC"></span> g</span></div><div class="track"><div id="barC" style="width:0;background:var(--teal)"></div></div></div>
+          <div><div class="bar-h"><span>Grasa</span><span class="num"><span id="macroF">0</span> / <span class="tF"></span> g</span></div><div class="track"><div id="barF" style="width:0;background:var(--yellow)"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ENTRENO ═══ -->
+  <div class="page" id="page-workout">
+    <div class="card" style="margin-top:14px" id="workoutContent"></div>
+    <div class="card coach">
+      <div class="coach-top">
+        <div class="coach-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <div><div class="coach-name">¿Fuerte o suave hoy?</div><div class="coach-sub">Según tu recuperación</div></div>
+      </div>
+      <div class="coach-text" id="workoutAdvice"><div class="dots"><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="h"><div class="h-t">Zona 2</div></div>
+    <div class="card zone">
+      <div class="eyebrow">Quema de grasa · con tu pulso de hoy (<span id="rhrPill">—</span>)</div>
+      <div class="zone-big num"><span id="zone2Lo">—</span>–<span id="zone2Hi">—</span> <small>bpm</small></div>
+      <div class="caption">Ritmo en el que todavía puedes platicar. 30–40 min, 2 veces por semana.</div>
+      <div class="zbar"><div style="background:var(--teal)"></div><div class="on" style="background:var(--green)"></div><div style="background:var(--yellow)"></div><div style="background:var(--accent)"></div><div style="background:var(--red)"></div></div>
+      <div class="zkey" id="zoneRanges"><span>Z1</span><span>Z2</span><span>Z3</span><span>Z4</span><span>Z5</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ COMIDA ═══ -->
+  <div class="page" id="page-nutrition">
+    <div class="grid2" style="margin-top:14px">
+      <div class="tile"><div class="eyebrow">Calorías</div><div class="tile-v num tCal"></div><div class="tile-s">al día</div></div>
+      <div class="tile"><div class="eyebrow">Proteína</div><div class="tile-v num"><span class="tP"></span><small>g</small></div><div class="tile-s">35–45 g por comida</div></div>
+      <div class="tile"><div class="eyebrow">Carbos</div><div class="tile-v num"><span class="tC"></span><small>g</small></div><div class="tile-s">Fibra 30 g+</div></div>
+      <div class="tile"><div class="eyebrow">Grasa</div><div class="tile-v num"><span class="tF"></span><small>g</small></div><div class="tile-s">Agua ~100 oz</div></div>
+    </div>
+    <div class="h"><div class="h-t">Plan de comidas</div></div>
+    <div class="card" id="mealPlanContent"><div class="row"><div class="row-l caption">Hecho a tu medida con tus shakes y tus macros.</div></div></div>
+    <button class="btn" onclick="generateMealPlan()">Generar plan de hoy</button>
+    <div class="h"><div class="h-t">Lista del súper</div></div>
+    <div id="groceryContent"><div class="card"><div class="row"><div class="row-l caption">7 días para tus metas. HEB o Walmart.</div></div></div></div>
+    <button class="btn ghost" onclick="generateGroceryList()">Generar lista</button>
+  </div>
+
+  <!-- ═══ REGISTRO ═══ -->
+  <div class="page" id="page-log">
+    <div class="grp-t" style="margin-top:18px">Cuerpo · solo lunes</div>
+    <div class="card">
+      <div class="row"><div class="row-l">Peso</div><input class="in" type="number" id="inputWeight" placeholder="—" step="0.1" inputmode="decimal"><div class="unit">lbs</div></div>
+    </div>
+    <div class="grp-t">Comida</div>
+    <div class="card">
+      <div class="row"><div class="row-l">Calorías</div><input class="in" type="number" id="inputCals" inputmode="numeric"><div class="unit">kcal</div></div>
+      <div class="row"><div class="row-l">Proteína</div><input class="in" type="number" id="inputProtein" inputmode="numeric"><div class="unit">g</div></div>
+      <div class="row"><div class="row-l">Carbos</div><input class="in" type="number" id="inputCarbs" inputmode="numeric"><div class="unit">g</div></div>
+      <div class="row"><div class="row-l">Grasa</div><input class="in" type="number" id="inputFat" inputmode="numeric"><div class="unit">g</div></div>
+    </div>
+    <div class="note">Sueño, HRV, pulso y pasos llegan solos desde Oura.</div>
+    <button class="btn" id="saveBtn" onclick="saveLog()">Guardar y analizar</button>
+
+    <div class="h"><div class="h-t">Últimos 7 días</div></div>
+    <div class="card pad">
+      <div class="seg"><button class="active" onclick="switchChart('calories',this)">Calorías</button><button onclick="switchChart('protein',this)">Proteína</button><button onclick="switchChart('weight',this)">Peso</button></div>
+      <div class="chart" id="progressChart"></div>
+      <div class="goal-line" id="chartGoal"></div>
+    </div>
+
+    <div class="h"><div class="h-t">Meta 185 lbs</div></div>
+    <div class="card">
+      <div class="row"><div class="row-l">Fecha estimada</div><div class="row-v num" id="predDate">—</div></div>
+      <div class="row"><div class="row-l">Ritmo</div><div class="row-v num" id="predPace">Registra 2+ lunes</div></div>
+      <div class="row"><div class="row-l">Bajado</div><div class="row-v num"><span id="predLost">0.0</span> lbs</div></div>
+      <div class="row"><div class="row-l">Por bajar</div><div class="row-v num"><span id="predRemain">—</span> lbs</div></div>
+      <span id="predRate" style="display:none"></span>
+    </div>
+
+    <div class="h"><div class="h-t">Historial de peso</div></div>
+    <div class="card" id="historyList"></div>
+  </div>
+
+  <!-- ═══ PLAN ═══ -->
+  <div class="page" id="page-plan">
+    <div class="card plan-hero" style="margin-top:14px">
+      <div class="plan-k">Plan · 8 semanas</div>
+      <div class="plan-t">Bajar grasa,<br>cuidar músculo.</div>
+      <div class="plan-s">Ocho semanas para bajar grasa sin perder músculo.</div>
+      <div class="plan-bar"><div id="planBar" style="width:0"></div></div>
+      <div class="plan-key"><span id="planWeek">Semana 1 de 8</span><span id="planLeft">—</span></div>
+    </div>
+
+    <div class="h"><div class="h-t">Dónde estás</div></div>
+    <div class="card">
+      <div class="row tg" style="padding-bottom:6px"><div class="tg-head caption"></div><div class="tg-now tg-head">Ahora</div><div class="tg-goal tg-head">Meta</div></div>
+      <div class="row tg"><div>Peso</div><div class="tg-now" id="tgtWeight">199 lbs</div><div class="tg-goal">185–188</div></div>
+      <div class="row tg"><div>Pulso en reposo</div><div class="tg-now" id="tgtRhr">64 bpm</div><div class="tg-goal">&lt; 62</div></div>
+      <div class="row tg"><div>HRV</div><div class="tg-now" id="tgtHrv">—</div><div class="tg-goal">↑</div></div>
+      <div class="row tg"><div>Grasa corporal</div><div class="tg-now">27.6%</div><div class="tg-goal">~24%</div></div>
+      <div class="row tg"><div>Grasa visceral</div><div class="tg-now">9</div><div class="tg-goal">↓</div></div>
+      <div class="row tg"><div>Músculo</div><div class="tg-now">82.4 lbs</div><div class="tg-goal">≥ 82</div></div>
+    </div>
+
+    <div class="h"><div class="h-t">Pendientes</div></div>
+    <div class="card" id="msList"></div>
+
+    <div class="h"><div class="h-t">Las reglas</div></div>
+    <div class="card">
+      <div class="pill-h"><span class="row-icon" style="background:rgba(255,159,10,.18)">🍽</span>Comida</div>
+      <ul class="pill-li">
+        <li><b>Proteína primero.</b> 35–45 g por comida, 4 comidas, nunca menos de <span class="tP"></span> g.</li>
+        <li><b><span class="tCal"></span> kcal al día.</b> Si bajas más de 2 lbs/semana dos semanas seguidas, súbele 100–150. Si bajas menos de 0.5, bájale 100.</li>
+        <li><b>Cero bebidas azucaradas.</b> Menos pan, tortilla de harina, arroz y postres de noche.</li>
+        <li><b>Alcohol solo el fin de semana, máximo 2.</b></li>
+        <li>Cena 3 horas antes de dormir.</li>
+      </ul>
+      <div class="sep"></div>
+      <div class="pill-h"><span class="row-icon" style="background:rgba(48,209,88,.18)">💪</span>Movimiento</div>
+      <ul class="pill-li">
+        <li><b>Fuerza lun, mié y vie.</b> Sube de 10 a 30–45 min, con mancuernas o gym.</li>
+        <li><b><span class="tSteps"></span>+ pasos diarios.</b> Meta final 10,000.</li>
+        <li><b>Zona 2 dos veces por semana</b>, 30–40 min.</li>
+      </ul>
+      <div class="sep"></div>
+      <div class="pill-h"><span class="row-icon" style="background:rgba(100,210,255,.18)">🌙</span>Recuperación</div>
+      <ul class="pill-li">
+        <li><b>7.5 h de sueño.</b> Teléfono abajo a las 10:30.</li>
+        <li>Readiness bajo: cambia la fuerza por caminata.</li>
+      </ul>
+    </div>
+
+    <div class="h"><div class="h-t">Tu día</div></div>
+    <div class="card">
+      <div class="row"><div class="time">7:00</div><div class="row-l">Abre My Coach<div class="caption">Revisa readiness y el plan del día</div></div></div>
+      <div class="row"><div class="time">11:00</div><div class="row-l">Primer shake<div class="caption">Proteína whey + leche de almendra</div></div></div>
+      <div class="row"><div class="time">12:30</div><div class="row-l">Comida<div class="caption">35–45 g de proteína. Regístrala en tu app de comida</div></div></div>
+      <div class="row"><div class="time">6:00</div><div class="row-l">Revisa pasos<div class="caption">¿Faltan? Camina 30 min</div></div></div>
+      <div class="row"><div class="time">7:30</div><div class="row-l">Cena<div class="caption">Proteína + verduras + carbo de fibra</div></div></div>
+      <div class="row"><div class="time">8:00</div><div class="row-l">Shake de cierre<div class="caption">Proteína + leche 2%</div></div></div>
+      <div class="row"><div class="time" style="color:var(--accent)">9:00</div><div class="row-l">Registro diario<div class="caption">Registro → Guardar y analizar</div></div></div>
+      <div class="row"><div class="time">10:30</div><div class="row-l">Modo sueño<div class="caption">Teléfono abajo</div></div></div>
+    </div>
+
+    <div class="h"><div class="h-t">Composición corporal</div></div>
+    <div class="card">
+      <div class="row"><div class="row-l">Peso</div><div class="row-v num">204.6 lbs</div></div>
+      <div class="row"><div class="row-l">Grasa corporal</div><div class="row-v num" style="color:var(--red)">27.6% · 56.5 lbs</div></div>
+      <div class="row"><div class="row-l">Grasa visceral</div><div class="row-v num" style="color:var(--red)">Nivel 9</div></div>
+      <div class="row"><div class="row-l">Músculo esquelético</div><div class="row-v num" style="color:var(--green)">82.4 lbs</div></div>
+      <div class="row"><div class="row-l">Metabolismo basal</div><div class="row-v num">~1,840 kcal</div></div>
+      <div class="row"><div class="row-l">InBody Score</div><div class="row-v num" style="color:var(--yellow)">74</div></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="tabbar">
+  <div class="tab active" data-t="today" onclick="switchTab('today',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Hoy</span></div>
+  <div class="tab" data-t="workout" onclick="switchTab('workout',this)"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg><span>Entreno</span></div>
+  <div class="tab" data-t="nutrition" onclick="switchTab('nutrition',this)"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 002 2v9M11 3v7a2 2 0 01-2 2M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg><span>Comida</span></div>
+  <div class="tab" data-t="log" onclick="switchTab('log',this)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Registro</span></div>
+  <div class="tab" data-t="plan" onclick="switchTab('plan',this)"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Plan</span></div>
+</nav>
+<script>
+// ══ CONFIG ══
+// DEMO: nothing on this page calls a server. All numbers are made up.
+const CLAUDE_URL = null, SHEET_WRITE = null;
+const CAL=1900, PROT=170, CARB=170, FAT=60, SLEEP_T=7.5, STEPS_T=9000, SW=212.0, GW=185;
+const JORGE = 'Demo persona: Alex, a made-up user. No real data.';
+
+const WORKOUTS={
+  MON:{type:'Upper Body',dur:'10 min',ex:[
+    {n:'Push-Ups',s:3,r:'10-15',rest:'45s',tip:'Chest to floor, core tight',yt:'https://youtube.com/results?search_query=push+ups+form+beginner'},
+    {n:'Shoulder Taps',s:3,r:'20 taps',rest:'30s',tip:'Keep hips still, slow',yt:'https://youtube.com/results?search_query=shoulder+taps+plank'},
+    {n:'Tricep Dips',s:3,r:'10-12',rest:'45s',tip:'Sturdy chair, elbows close',yt:'https://youtube.com/results?search_query=chair+tricep+dips'},
+    {n:'Superman Hold',s:3,r:'10 × 3s',rest:'30s',tip:'Squeeze glutes at top',yt:'https://youtube.com/results?search_query=superman+exercise+back'},
+  ]},
+  WED:{type:'Lower Body',dur:'10 min',ex:[
+    {n:'Bodyweight Squats',s:3,r:'15-20',rest:'45s',tip:'Sit back, knees over toes',yt:'https://youtube.com/results?search_query=bodyweight+squat+form'},
+    {n:'Reverse Lunges',s:3,r:'10 each',rest:'45s',tip:'Front knee 90°',yt:'https://youtube.com/results?search_query=reverse+lunge+form'},
+    {n:'Glute Bridges',s:3,r:'15-20',rest:'30s',tip:'Squeeze hard, hold 1 sec',yt:'https://youtube.com/results?search_query=glute+bridge+exercise'},
+    {n:'Calf Raises',s:3,r:'20-25',rest:'30s',tip:'Hold top, full range',yt:'https://youtube.com/results?search_query=calf+raises+standing'},
+  ]},
+  FRI:{type:'Full Body',dur:'10 min',ex:[
+    {n:'Jumping Jacks',s:3,r:'30 sec',rest:'15s',tip:'Warm-up, elevate heart rate',yt:'https://youtube.com/results?search_query=jumping+jacks+exercise'},
+    {n:'Mountain Climbers',s:3,r:'20 sec',rest:'20s',tip:'Hips down, drive knees fast',yt:'https://youtube.com/results?search_query=mountain+climbers+exercise'},
+    {n:'Squat to Press',s:3,r:'12-15',rest:'45s',tip:'Water bottles, press at top',yt:'https://youtube.com/results?search_query=squat+overhead+press'},
+    {n:'Plank Hold',s:3,r:'20-30 sec',rest:'30s',tip:'Hips level, breathe steadily',yt:'https://youtube.com/results?search_query=plank+exercise+form'},
+  ]},
+};
+const REST={
+  TUE:{e:'🚶',t:'Active Recovery',m:'Rest day — 7,500 steps. 30-min walk after work. Muscles recovering from Monday.'},
+  THU:{e:'😴',t:'Rest + Walk',m:'Rest day. Steps (7,500 min) and sleep tonight. Growth happens during rest.'},
+  SAT:{e:'🧘',t:'Active Recovery',m:'Weekend rest. Longer walk if possible — 45 min comfortable pace counts as Zone 2.'},
+  SUN:{e:'😴',t:'Full Rest',m:'Full rest. Prioritize 8+ hrs sleep tonight. Tomorrow: Monday weigh-in + upper body.'},
+};
+
+// ══ STORAGE ══
+const MEM = {};
+const st = k => (k in MEM ? JSON.parse(JSON.stringify(MEM[k])) : null);
+const sv = (k,v) => { MEM[k] = v; };
+
+let logs = st('jlogs_v5')||[];
+let today = st('jtoday_v5')||{cals:0,prot:0,carb:0,fat:0};
+let cache = st('jcache_v5')||{};
+let gcheck = st('jgrocery_v5')||{};
+let oura = null;
+let chartMode = 'calories';
+
+// ══ DATE ══
+const now = new Date();
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+const dn = DAYS[now.getDay()];
+const isMon = now.getDay()===1;
+
+
+
+// ══ HELPERS ══
+const $=id=>document.getElementById(id);
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const C={green:'var(--green)',yellow:'var(--yellow)',red:'var(--red)',blue:'var(--blue)',t3:'var(--t3)'};
+const nf=n=>Number(n).toLocaleString('en-US');
+function ring(el,pct){const r=+el.getAttribute('r'),c=2*Math.PI*r;el.style.strokeDasharray=c;el.style.strokeDashoffset=c*(1-Math.max(0,Math.min(1,pct)));}
+function fill(sel,txt){document.querySelectorAll(sel).forEach(e=>e.textContent=txt);}
+const TITLES={today:'Hoy',workout:'Entreno',nutrition:'Comida',log:'Registro',plan:'Plan'};
+const loadingHTML='<div class="dots"><span></span><span></span><span></span></div>';
+
+$('dateBadge').textContent=`${DIAS[now.getDay()]} ${now.getDate()} de ${MESES[now.getMonth()]}`;
+fill('.tP',PROT); fill('.tC',CARB); fill('.tF',FAT); fill('.tCal',nf(CAL)); fill('.tSteps',nf(STEPS_T));
+$('inputCals').placeholder=CAL;$('inputProtein').placeholder=PROT;$('inputCarbs').placeholder=CARB;$('inputFat').placeholder=FAT;
+$('stepsGoal').textContent='/'+(STEPS_T/1000)+'k'; $('calSub').textContent='de '+nf(CAL);
+['ringReady','ringSleep','ringSteps','calRing'].forEach(id=>ring($(id),0));
+
+// ══ ZONES ══
+function zones(rhr){const max=220-34,hrr=max-rhr;return{z1:Math.round(rhr+hrr*.5),z2l:Math.round(rhr+hrr*.6),z2h:Math.round(rhr+hrr*.7),z3:Math.round(rhr+hrr*.8),z4:Math.round(rhr+hrr*.9)};}
+function setZones(rhr){
+  const z=zones(rhr);
+  $('zone2Lo').textContent=z.z2l; $('zone2Hi').textContent=z.z2h; $('rhrPill').textContent=rhr+' bpm';
+  $('zoneRanges').innerHTML=`<span>&lt;${z.z2l}</span><span>${z.z2l}–${z.z2h}</span><span>${z.z2h+1}–${z.z3}</span><span>${z.z3+1}–${z.z4}</span><span>${z.z4+1}+</span>`;
+}
+
+// ══ OURA ══
+async function fetchOura(){
+  await new Promise(r=>setTimeout(r,350));
+  oura={fetchedAt:new Date().toISOString(),readinessScore:82,sleepScore:79,steps:7420,hrv:52,rhr:61,bodyTemp:-0.12,totalSleep:7.1,deepSleep:1.4,remSleep:1.7,lightSleep:4.0,activityScore:86,activeCalories:540};
+  applyOura(oura);
+}
+function applyOura(d){
+  const t=new Date(d.fetchedAt);
+  $('ouraTime').textContent=`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`;
+  if(d.readinessScore){
+    const s=d.readinessScore;
+    $('readinessNum').textContent=s; ring($('ringReady'),s/100);
+    $('readinessStatus').innerHTML=s>=85?'<b style="color:var(--green)">Óptimo.</b> Hoy puedes darle con todo.':s>=70?'<b style="color:var(--green)">Bien.</b> Intensidad normal.':s>=50?'<b style="color:var(--yellow)">Ojo.</b> Mejor un día suave.':'<b style="color:var(--red)">Bajo.</b> Descansa, solo camina.';
+  }
+  if(d.sleepScore){$('sleepScore').textContent=d.sleepScore;ring($('ringSleep'),d.sleepScore/100);}
+  if(d.steps){$('stepsVal').textContent=d.steps>=1000?(d.steps/1000).toFixed(1)+'k':d.steps;ring($('ringSteps'),d.steps/STEPS_T);}
+  if(d.hrv){
+    $('hrvVal').textContent=d.hrv;
+    $('hrvDot').style.background=d.hrv>=45?C.green:d.hrv>=30?C.yellow:C.red;
+    $('hrvSub').textContent=d.hrv>=45?'En rango para tu edad':d.hrv>=30?'Bajo tu rango (45–85)':'Bajo, prioriza recuperar';
+  }
+  if(d.rhr){$('rhrVal').textContent=d.rhr;$('rhrDot').style.background=d.rhr<75?C.green:d.rhr<=82?C.yellow:C.red;setZones(d.rhr);}
+  if(d.bodyTemp!=null) $('tempVal').textContent=(d.bodyTemp>0?'+':'')+d.bodyTemp.toFixed(2)+'°F';
+  if(d.totalSleep){$('sleepHrs').textContent=d.totalSleep;$('sleepDot').style.background=d.totalSleep>=SLEEP_T?C.green:d.totalSleep>=6?C.yellow:C.red;}
+  const tot=(d.deepSleep||0)+(d.remSleep||0)+(d.lightSleep||0);
+  if(tot){$('stDeep').style.width=(d.deepSleep/tot*100)+'%';$('stRem').style.width=(d.remSleep/tot*100)+'%';$('stLight').style.width=(d.lightSleep/tot*100)+'%';}
+  if(d.deepSleep) $('deepSleep').textContent=d.deepSleep+'h';
+  if(d.remSleep) $('remSleep').textContent=d.remSleep+'h';
+  if(d.lightSleep) $('lightSleep').textContent=d.lightSleep+'h';
+  if(d.activityScore) $('activityVal').textContent=d.activityScore;
+  if(d.activeCalories) $('activeCal').textContent=nf(d.activeCalories)+' kcal';
+  updateDebt(); updateAlerts();
+}
+
+// ══ SLEEP DEBT ══
+function debtCalc(){
+  const l7=logs.slice(-7);
+  const hrs=l7.length>0?l7.reduce((a,l)=>a+Math.max(0,SLEEP_T-(l.sleep||0)),0):oura?.totalSleep?Math.max(0,SLEEP_T-oura.totalSleep)*5:5;
+  return{hrs:hrs.toFixed(1),cls:hrs<=1?'low':hrs<=3?'med':'high'};
+}
+function updateDebt(){
+  const d=debtCalc();
+  $('sleepDebtVal').textContent=d.hrs;
+  $('debtDot').style.background={low:C.green,med:C.yellow,high:C.red}[d.cls];
+  $('sleepDebtSub').textContent={low:'Bajo control',med:'Duerme temprano hoy',high:'Alta: a la cama 10:30'}[d.cls];
+}
+
+// ══ ALERTS ══
+function updateAlerts(){
+  const a=[],d=oura;
+  if(d){
+    if(d.totalSleep&&d.totalSleep<SLEEP_T) a.push([C.red,'Dormiste '+d.totalSleep+' h',`Te faltaron ${(SLEEP_T-d.totalSleep).toFixed(1)} h. A la cama a las 10:30.`]);
+    else if(d.totalSleep) a.push([C.green,'Sueño cumplido',d.totalSleep+' h anoche.']);
+    if(d.steps&&d.steps<STEPS_T) a.push([C.yellow,nf(d.steps)+' pasos ayer',`Faltaron ${nf(STEPS_T-d.steps)}. Una caminata de 30 min lo cubre.`]);
+    else if(d.steps) a.push([C.green,'Pasos cumplidos',nf(d.steps)+' ayer.']);
+    if(d.readinessScore&&d.readinessScore<70) a.push([C.yellow,'Recuperación baja','Entreno suave o caminata hoy.']);
+  }
+  if(isMon) a.push(['var(--accent)','Lunes de báscula','Registra tu peso en Registro.']);
+  if(today.prot&&today.prot<PROT*.9) a.push([C.yellow,'Proteína corta',`Último registro: ${today.prot} de ${PROT} g.`]);
+  if(!a.length) a.push([C.t3,'Sincronizando Oura','Vuelve en un momento.']);
+  $('alertsContainer').innerHTML=a.map(([c,t,m])=>`<div class="row"><span class="dot" style="background:${c}"></span><div class="row-l">${t}<div class="caption">${m}</div></div></div>`).join('');
+}
+
+// ══ CLAUDE ══
+const fmt=t=>t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+const DEMO_AI={
+  morning:'**Readiness 82 y HRV 52:** te recuperaste bien. Hoy sí dale a la fuerza con buena técnica.\nAnoche dormiste 7.1 h, casi en la meta. Te faltan unos 1,600 pasos de ayer: una caminata de 20 min después de comer lo cubre.\n**Un solo enfoque:** llega a 170 g de proteína. Let\'s go.',
+  night:'**GRADE: B+.** Buen día, cerca de la meta.\n**WINS:** 1,860 kcal y 165 g de proteína.\n**FIX TOMORROW:** proteína en el desayuno para no llegar corto en la noche.\n**SLEEP:** a la cama 10:30, mañana es día de fuerza.',
+  workout:'**Readiness 82:** día para empujar. Sube una serie más si la técnica aguanta. Shake de proteína dentro de la hora después de entrenar.'
+};
+async function ai(prompt){
+  await new Promise(r=>setTimeout(r,700));
+  if(/^Morning/.test(prompt)) return DEMO_AI.morning;
+  if(/^Night/.test(prompt)) return DEMO_AI.night;
+  if(/workout briefing/.test(prompt)) return DEMO_AI.workout;
+  throw new Error('demo');
+}
+const WP={MON:'Fuerza: tren superior',WED:'Fuerza: tren inferior',FRI:'Fuerza: cuerpo completo'};
+const avg=(arr,k)=>arr.length?Math.round(arr.reduce((a,l)=>a+(l[k]||0),0)/arr.length):0;
+
+async function loadMorning(){
+  const d=oura,yest=logs[logs.length-1],debt=debtCalc(),l7=logs.slice(-7);
+  const wl=logs.filter(l=>l.weight),lost=wl.length?(SW-wl[wl.length-1].weight).toFixed(1):0,z=d?.rhr?zones(d.rhr):null;
+  const p=`Morning briefing for Alex — ${dn} ${MONS[now.getMonth()]} ${now.getDate()}.
+
+LIVE OURA: Readiness ${d?.readinessScore||'—'} | HRV ${d?.hrv||'—'}ms | RHR ${d?.rhr||'—'}bpm | Sleep ${d?.totalSleep||'—'}hrs (score ${d?.sleepScore||'—'}) | Deep ${d?.deepSleep||'—'}h | REM ${d?.remSleep||'—'}h | Steps ${d?.steps||'—'} | Temp ${d?.bodyTemp!=null?(d.bodyTemp>0?'+':'')+d.bodyTemp+'°F':'—'}
+YESTERDAY (${yest?.date||'no data'}): ${yest?`${yest.cals}kcal, ${yest.prot}g protein, ${yest.carb}g carbs, ${yest.fat}g fat, ${yest.sleep}hrs sleep`:'No data yet'}
+Last 7 days avg: ${avg(l7,'cals')}kcal, ${avg(l7,'prot')}g protein
+Sleep debt: ${debt.hrs}hrs | Lost so far: ${lost}lbs | Total logged days: ${logs.length}
+Today: ${WP[dn]||'Rest day, walk for steps'} | Zone 2: ${z?z.z2l+'–'+z.z2h+' bpm':'calculating'}
+${isMon?'MONDAY: remind to weigh in.':''}
+
+Under 120 words. Open with one specific Oura insight. Targets: ${CAL}kcal / ${PROT}g protein / ${STEPS_T} steps. Workout advice based on HRV/readiness. One focus. Spanglish closer. No headers.`;
+  try{$('morningMsg').innerHTML=fmt(await ai(p));}
+  catch(e){$('morningMsg').innerHTML=`<strong>Coach sin conexión.</strong> Metas de hoy: <strong>${nf(CAL)} kcal · ${PROT} g de proteína · ${nf(STEPS_T)} pasos</strong>. ${WP[dn]||'Día de descanso, camina.'}`;}
+}
+
+async function nightDebrief(entry){
+  $('nightSection').style.display='block'; $('nightMsg').innerHTML=loadingHTML;
+  const d=oura,debt=debtCalc();
+  const p=`Night debrief for Alex.
+NUTRITION: ${entry.cals}kcal (target ${CAL}) | Protein ${entry.prot}g (target ${PROT}g) ${entry.prot>=PROT*.9?'OK':'LOW'} | Carbs ${entry.carb}g | Fat ${entry.fat}g | Weight ${entry.weight?entry.weight+' lbs ('+(entry.weight-SW).toFixed(1)+' from start)':'no weigh-in (not Monday)'}
+OURA: Sleep ${d?.totalSleep||'—'}hrs | Steps ${d?.steps||'—'} | Readiness ${d?.readinessScore||'—'} | HRV ${d?.hrv||'—'}ms | Sleep debt ${debt.hrs}hrs
+
+**GRADE:** [A/B/C/D/F] one sentence. **WINS:** specific numbers. **FIX TOMORROW:** one thing. **SLEEP:** bedtime + why. Under 140 words. Spanglish.`;
+  try{const r=await ai(p);cache[`night_${dk}`]=r;sv('jcache_v5',cache);$('nightMsg').innerHTML=fmt(r);}
+  catch(e){$('nightMsg').innerHTML='<strong>Coach sin conexión.</strong> Tus datos se guardaron.';}
+}
+
+// ══ WORKOUT ══
+function buildWorkout(){
+  const wo=WORKOUTS[dn],re=REST[dn],c=$('workoutContent');
+  if(wo){
+    c.innerHTML=`<div class="wk-hero"><div class="eyebrow" style="color:var(--accent)">Fuerza · hoy</div><div class="wk-type">${({'Upper Body':'Tren superior','Lower Body':'Tren inferior','Full Body':'Cuerpo completo'})[wo.type]||wo.type}</div><div class="wk-meta">${wo.ex.length} ejercicios · ${wo.dur} · súbele hacia 30–45 min</div></div><div class="sep" style="margin-left:0"></div>`+
+      wo.ex.map((ex,i)=>`<div class="ex"><div class="ex-n">${i+1}</div><div class="ex-b"><div class="ex-name">${ex.n}</div><div class="ex-spec num">${ex.s} × ${ex.r} · descanso ${ex.rest}</div><div class="ex-tip">${ex.tip}</div></div><a class="ex-play" href="${ex.yt}" target="_blank">Ver</a></div>`).join('');
+  }else{
+    const r=re||{t:'Descanso',m:'Camina, recupera y duerme bien.'};
+    c.innerHTML=`<div class="wk-hero"><div class="eyebrow" style="color:var(--green)">Recuperación · hoy</div><div class="wk-type">${r.t}</div><div class="wk-meta" style="margin-top:8px;line-height:1.5">${r.m}</div></div>`;
+  }
+  loadWorkoutAdvice();
+}
+async function loadWorkoutAdvice(){
+  const k=`workout_${dk}`;
+  if(cache[k]){$('workoutAdvice').innerHTML=fmt(cache[k]);return;}
+  const d=oura,isWO=!!WORKOUTS[dn];
+  const p=`Alex workout briefing for ${dn}. Under 90 words. Spanglish. Today: ${isWO?WORKOUTS[dn].type+' strength day':'REST day'}. OURA: Readiness ${d?.readinessScore||'—'} | HRV ${d?.hrv||'—'}ms | Sleep ${d?.totalSleep||'—'}hrs. ${isWO?'Push or easy based on HRV/readiness? One form tip. Protein timing.':'Maximize rest day. Step goal '+STEPS_T+'. Sleep advice.'}`;
+  try{const r=await ai(p);cache[k]=r;sv('jcache_v5',cache);$('workoutAdvice').innerHTML=fmt(r);}
+  catch(e){$('workoutAdvice').innerHTML=isWO?'<strong>Día de fuerza.</strong> 3 rondas, buena técnica.':`<strong>Día de descanso.</strong> ${nf(STEPS_T)} pasos y a la cama 10:30.`;}
+}
+
+// ══ NUTRITION AI ══
+const mealHTML=m=>`<div class="meal"><div class="meal-time">${m.time}</div><div class="meal-name">${m.name}</div><div class="meal-ingr">${m.ingredients}</div><div class="meal-mac">${m.protein} g P · ${m.carbs} g C · ${m.fat} g G · ${m.calories} kcal</div></div>`;
+async function generateMealPlan(){
+  const c=$('mealPlanContent'); c.innerHTML=`<div class="pad">${loadingHTML}</div>`;
+  const p=`Alex's meal plan. Eating window 11am-8pm. Targets: ${CAL}kcal/${PROT}g protein/${CARB}g carbs/${FAT}g fat, 30g+ fiber. Has: whey protein, almond milk, 2% milk. No cooking until 6:30pm. 4 meals with 35-45g protein each. Mexican-American staples OK (corn tortillas, beans). Write names and ingredients in Spanish. JSON only: {"meals":[{"time":"","name":"","ingredients":"","protein":0,"carbs":0,"fat":0,"calories":0}]}`;
+  try{const r=await ai(p),data=JSON.parse(r.replace(/```json|```/g,'').trim());c.innerHTML=data.meals.map(mealHTML).join('');}
+  catch(e){c.innerHTML=[
+    {time:'11:00 AM',name:'Shake de proteína + plátano',ingredients:'1 scoop + 10 oz leche de almendra + 1 plátano',protein:35,carbs:28,fat:3,calories:290},
+    {time:'2:00 PM',name:'Bowl de pollo y frijoles',ingredients:'170 g pollo, ½ taza frijoles, ensalada, ¼ aguacate',protein:45,carbs:30,fat:14,calories:430},
+    {time:'7:30 PM',name:'Tacos de pescado',ingredients:'170 g tilapia, 3 tortillas de maíz, repollo, salsa',protein:40,carbs:38,fat:12,calories:430},
+    {time:'8:30 PM',name:'Proteína + yogurt griego',ingredients:'1 scoop + 8 oz leche 2% + ½ taza yogurt griego',protein:45,carbs:20,fat:7,calories:330}].map(mealHTML).join('');}
+}
+function groceryHTML(cats){
+  gcheck=st('jgrocery_v5')||{};
+  return cats.map(cat=>`<div class="grp-t">${cat.name}</div><div class="card">${cat.items.map((it,i)=>{const k=`${cat.name}_${i}`.replace(/'/g,''),dn_=gcheck[k];
+    return `<div class="row" onclick="toggleGrocery('${k}',this)"><div class="chk ${dn_?'done':''}">${dn_?'✓':''}</div><div class="row-l ${dn_?'done-t':''}">${it.name}</div><div class="row-v">${it.qty}</div></div>`;}).join('')}</div>`).join('');
+}
+async function generateGroceryList(){
+  const c=$('groceryContent'); c.innerHTML=`<div class="card pad">${loadingHTML}</div>`;
+  const p=`Weekly grocery list for Alex: 7 days at ${CAL}kcal/${PROT}g protein/${CARB}g carbs/${FAT}g fat, high fiber. Already has whey protein and almond milk. Category and item names in Spanish. JSON only: {"categories":[{"name":"Proteínas","items":[{"name":"Pechuga de pollo","qty":"2 lbs"}]}]}`;
+  try{const r=await ai(p),data=JSON.parse(r.replace(/```json|```/g,'').trim());c.innerHTML=groceryHTML(data.categories);}
+  catch(e){c.innerHTML=groceryHTML([
+    {name:'Proteínas',items:[{name:'Pechuga de pollo',qty:'3 lbs'},{name:'Tilapia',qty:'1.5 lbs'},{name:'Huevos',qty:'18'},{name:'Yogurt griego 0%',qty:'32 oz'},{name:'Carne molida 96%',qty:'1 lb'}]},
+    {name:'Carbos y fibra',items:[{name:'Frijoles negros',qty:'2 latas'},{name:'Tortillas de maíz',qty:'1 paquete'},{name:'Avena',qty:'1 bolsa'},{name:'Plátanos',qty:'1 racimo'}]},
+    {name:'Verduras y grasas',items:[{name:'Brócoli',qty:'2'},{name:'Lechuga y repollo',qty:'1 c/u'},{name:'Aguacates',qty:'4'},{name:'Aceite de oliva',qty:'1'}]}]);}
+}
+function toggleGrocery(k,row){
+  gcheck[k]=!gcheck[k]; sv('jgrocery_v5',gcheck);
+  const ch=row.querySelector('.chk'),nm=row.querySelector('.row-l');
+  ch.classList.toggle('done',!!gcheck[k]); ch.textContent=gcheck[k]?'✓':''; nm.classList.toggle('done-t',!!gcheck[k]);
+}
+
+// ══ PREDICTION ══
+function updatePred(){
+  const wl=logs.filter(l=>l.weight),total=SW-GW;
+  const lost=wl.length?SW-wl[wl.length-1].weight:0;
+  $('predLost').textContent=Math.max(0,lost).toFixed(1); $('predRemain').textContent=Math.max(0,total-lost).toFixed(1);
+  if(wl.length<2) return;
+  const rate=lost/(wl.length-1),rem=total-lost,wks=rem>0?Math.ceil(rem/Math.max(.1,rate)):0;
+  const gd=new Date(); gd.setDate(gd.getDate()+wks*7);
+  $('predDate').textContent=wks>0?`${MESES[gd.getMonth()]} ${gd.getFullYear()}`:'¡Meta!';
+  $('predPace').textContent=rate>0?`${rate.toFixed(1)} lbs/semana`:'Sigue registrando';
+  $('predRate').textContent=rate>0?rate.toFixed(1):'—';
+}
+
+// ══ CHART ══
+function switchChart(mode,el){chartMode=mode;document.querySelectorAll('.seg button').forEach(t=>t.classList.remove('active'));el.classList.add('active');buildChart();}
+function buildChart(){
+  const l7=logs.slice(-7),key={calories:'cals',protein:'prot',weight:'weight'}[chartMode];
+  const vals=l7.map(e=>e[key]||null),goal={calories:CAL,protein:PROT,weight:GW}[chartMode];
+  const real=vals.filter(Boolean);
+  let mn=0,mx=Math.max(goal*1.25,...real);
+  if(chartMode==='weight'){mn=Math.min(GW,...real)-3;mx=Math.max(...real,GW)+2;}
+  const cols=[];
+  for(let i=0;i<7;i++){
+    const e=l7[i],v=vals[i],h=v?Math.max(6,(v-mn)/(mx-mn)*92):6;
+    cols.push(`<div class="col"><div class="bv">${v?nf(v):''}</div><div class="b ${v?'on':''}" style="height:${h}px"></div><div class="bl">${e?.date?e.date.split(' ')[1]:'·'}</div></div>`);
+  }
+  $('progressChart').innerHTML=cols.join('');
+  $('chartGoal').textContent={calories:`Meta ${nf(CAL)} kcal`,protein:`Meta ${PROT} g`,weight:`Meta ${GW} lbs`}[chartMode];
+}
+
+// ══ SHEETS ══
+async function sendSheets(entry){ /* demo: nothing is saved */ }
+async function loadSheets(){
+  const rows=[], base=new Date(); base.setDate(base.getDate()-56);
+  let w=SW;
+  for(let i=0;i<56;i++){
+    const d=new Date(base); d.setDate(base.getDate()+i);
+    const mon=d.getDay()===1;
+    if(mon) w=+(w-(1.1+((i*7)%5)/10)).toFixed(1);
+    rows.push({date:`${MONS[d.getMonth()]} ${d.getDate()}`,day:i+2,weight:mon?w:null,
+      cals:1780+((i*37)%220),prot:150+((i*13)%30),carb:150+((i*17)%40),fat:52+((i*7)%14),sleep:+(6.4+((i*11)%15)/10).toFixed(1)});
+  }
+  logs=rows; sv('jlogs_v5',logs);
+  const lt=logs[logs.length-1]; today={cals:lt.cals,prot:lt.prot,carb:lt.carb,fat:lt.fat}; sv('jtoday_v5',today);
+  refresh();
+}
+
+// ══ SAVE ══
+async function saveLog(){
+  const g=id=>$(id).value, weight=g('inputWeight')?parseFloat(g('inputWeight')):null;
+  const cals=parseInt(g('inputCals'))||0,prot=parseInt(g('inputProtein'))||0,carb=parseInt(g('inputCarbs'))||0,fat=parseInt(g('inputFat'))||0;
+  const btn=$('saveBtn'); btn.textContent='Guardando…'; btn.style.opacity='.6';
+  const entry={date:`${MONS[now.getMonth()]} ${now.getDate()}`,day:logs.length+2,weight,cals,prot,carb,fat};
+  logs.push(entry); sv('jlogs_v5',logs); today={cals,prot,carb,fat}; sv('jtoday_v5',today);
+  await sendSheets(entry);
+  refresh(); updateAlerts();
+  goTab('today'); window.scrollTo({top:0,behavior:'smooth'});
+  await nightDebrief(entry);
+  ['inputWeight','inputCals','inputProtein','inputCarbs','inputFat'].forEach(id=>$(id).value='');
+  btn.textContent='Guardado ✓'; btn.style.background='var(--green)';
+  setTimeout(()=>{btn.textContent='Guardar y analizar';btn.style.background='';btn.style.opacity='1';},2500);
+}
+
+// ══ UI ══
+function updateCal(){
+  const pct=Math.round((today.cals||0)/CAL*100);
+  $('calPct').textContent=pct+'%'; ring($('calRing'),pct/100);
+  $('macroP').textContent=today.prot||0; $('macroC').textContent=today.carb||0; $('macroF').textContent=today.fat||0;
+  $('barP').style.width=Math.min(100,(today.prot||0)/PROT*100)+'%';
+  $('barC').style.width=Math.min(100,(today.carb||0)/CARB*100)+'%';
+  $('barF').style.width=Math.min(100,(today.fat||0)/FAT*100)+'%';
+}
+function updateStreak(){const s=logs.length;$('streakText').textContent=s===0?'Día 1':`${s+1} días`;}
+function buildHistory(){
+  const wl=logs.filter(l=>l.weight).reverse();
+  const base=`<div class="row"><div class="row-l">Inicio<div class="caption">Hace 8 semanas</div></div><div class="row-v num">${SW} lbs</div></div>`;
+  $('historyList').innerHTML=wl.map((e,i)=>{const prev=wl[i+1],d=prev?(e.weight-prev.weight):(e.weight-SW);
+    const col=d<0?C.green:d>0?C.red:C.t3;
+    return `<div class="row"><div class="row-l">${e.date}</div><div class="row-v num" style="color:var(--t1)">${e.weight} lbs</div><div class="num" style="width:58px;text-align:right;font-size:13px;color:${col}">${d>0?'+':''}${d.toFixed(1)}</div></div>`;}).join('')+base;
+}
+function refresh(){updateCal();updateStreak();buildChart();buildHistory();updatePred();updateDebt();updateAlerts();}
+function switchTab(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $('page-'+name).classList.add('active'); el.classList.add('active');
+  $('pageTitle').textContent=TITLES[name]; window.scrollTo(0,0);
+  if(name==='workout') buildWorkout();
+  if(name==='plan') buildPlan();
+}
+function goTab(name){switchTab(name,document.querySelector(`.tab[data-t="${name}"]`));}
+
+// ══ PLAN ══
+const PLAN_START=new Date(now.getTime()-24*864e5), PLAN_END=new Date(now.getTime()+32*864e5);
+const MILESTONES=[
+  {k:'scan0',w:'Semana 1',n:'Medición inicial',d:'En ayunas, misma hora, sin ejercicio.'},
+  {k:'meal',w:'Semana 1',n:'Plan de comidas de la semana',d:'Cuatro comidas con 35–45 g de proteína.'},
+  {k:'steps',w:'Semana 4',n:'Subir a 10,000 pasos',d:'Marca cuando cumplas 7 días seguidos.'},
+  {k:'scan1',w:'Semana 8',n:'Medición de seguimiento',d:'Mismas condiciones que la inicial.'},
+];
+let ms=st('jplan_ms_v1')||{};
+function buildPlan(){
+  const day=864e5,total=Math.round((PLAN_END-PLAN_START)/day),done=Math.max(0,Math.min(total,Math.floor((now-PLAN_START)/day)));
+  $('planBar').style.width=Math.max(2,Math.round(done/total*100))+'%';
+  $('planWeek').textContent=`Semana ${Math.min(8,Math.floor(done/7)+1)} de 8`;
+  const left=total-done; $('planLeft').textContent=left>0?`${left} días para la meta`:'Hora de medir';
+  const w=[...logs].reverse().find(l=>l.weight); if(w) $('tgtWeight').textContent=w.weight+' lbs';
+  if(oura){if(oura.rhr)$('tgtRhr').textContent=oura.rhr+' bpm';if(oura.hrv)$('tgtHrv').textContent=oura.hrv+' ms';}
+  $('msList').innerHTML=MILESTONES.map(m=>`<div class="row" onclick="toggleMs('${m.k}')"><div class="chk ${ms[m.k]?'done':''}">${ms[m.k]?'✓':''}</div><div class="row-l ${ms[m.k]?'done-t':''}">${m.n}<div class="caption">${m.w} · ${m.d}</div></div></div>`).join('');
+}
+function toggleMs(k){ms[k]=!ms[k];sv('jplan_ms_v1',ms);buildPlan();}
+
+// ══ INIT ══
+refresh(); updateAlerts();
+if(cache[`night_${dk}`]){$('nightSection').style.display='block';$('nightMsg').innerHTML=fmt(cache[`night_${dk}`]);}
+fetchOura().then(()=>loadMorning());
+loadSheets();
+</script>
+</body>
+</html>
