@@ -2,6 +2,7 @@
 // Las contraseñas viven en Vercel: Settings → Environment Variables →
 //   SUBASTAS_PASSWORD (para /subastas) y SPENDING_PASSWORD (para /spending).
 // /spending/demo queda abierto: usa datos inventados y lo enlaza el portafolio.
+// Ojo: jorgesanchez.me corre en GitHub Pages; este candado solo corre en jorgesanchez-site.vercel.app (las páginas de jorgesanchez.me redirigen ahí).
 
 // También: energycheck.jorgesanchez.me → jorgesanchez.me/energycheck/ (y /host → pantalla del host).
 
