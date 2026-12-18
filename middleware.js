@@ -14,7 +14,7 @@ const LOCKS = [
   { base: '/subastas', env: 'SUBASTAS_PASSWORD', cookie: 'subastas_auth', salt: 'subastas-v1',
     title: 'Subastas RGV', heading: 'Subastas <span>RGV</span>' },
   { base: '/spending', env: 'SPENDING_PASSWORD', cookie: 'spending_auth', salt: 'spending-v1',
-    title: 'Spending Tracker', heading: 'Spending <span>Tracker</span>', open: ['/spending/demo'] },
+    title: 'Spending Tracker', heading: 'Spending <span>Tracker</span>', open: ['/spending/demo'], api: '/api/spending' },
 ];
 
 async function token(salt, password) {
@@ -97,6 +97,12 @@ export default async function middleware(request) {
     });
   }
 
-  if (cookieValue(request, lock.cookie) === valid) return; // contraseña correcta: deja pasar
+  if (cookieValue(request, lock.cookie) === valid) {
+    // /spending/api → función /api/spending (el puente al Apps Script), con la cookie de la contraseña.
+    if (path === `${lock.base}/api` && lock.api) {
+      return new Response(null, { headers: { 'x-middleware-rewrite': new URL(lock.api + url.search, request.url).toString() } });
+    }
+    return; // contraseña correcta: deja pasar
+  }
   return page(lock);
 }
