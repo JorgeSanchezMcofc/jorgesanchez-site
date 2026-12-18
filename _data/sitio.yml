@@ -1,0 +1,41 @@
+# Nombres para jorgesanchez.me/index. Las páginas salen solas del sitio;
+# aquí solo se les pone nombre y grupo. Una página nueva sin nombre aparece en "Sin nombre todavía".
+paginas:
+  "/": { n: "Página principal", g: "Inicio" }
+  "/portfolio/": { n: "Portafolio", g: "Inicio" }
+  "/freeservices/": { n: "Free Professional Services Directory", g: "McAllen Chamber" }
+  "/project-next-move.html": { n: "Project Next Move", g: "McAllen Chamber" }
+  "/1mc-awards/": { n: "1MC + FastTrac Summit Awards", g: "1MC West" }
+  "/1mcadmin/": { n: "1MC West Region Dashboards (real)", g: "1MC West" }
+  "/1mcadmin/demo/": { n: "1MC West Region Dashboards (demo)", g: "1MC West" }
+  "/1mcadmin/demo/community.html": { n: "1MC Dashboard de una comunidad (demo)", g: "1MC West" }
+  "/1mccarousel/": { n: "1MC Carousel Studio", g: "1MC West" }
+  "/1mcpresenter/": { n: "1MC Presentation Builder", g: "1MC West" }
+  "/eso/": { n: "ESO Mapping Project", g: "1MC West" }
+  "/energycheck/": { n: "Energy Check", g: "1MC West" }
+  "/coach/": { n: "My Coach (real)", g: "Personal" }
+  "/coach/demo/": { n: "My Coach (demo)", g: "Personal" }
+  "/spending/": { n: "Spending Tracker (real, con contraseña)", g: "Personal", lock: true }
+  "/spending/demo/": { n: "Spending Tracker (demo)", g: "Personal" }
+  "/subastas/": { n: "Subastas RGV (real, con contraseña)", g: "Personal", lock: true }
+  "/trends/": { n: "Trend Radar", g: "Personal" }
+  "/tesla/": { n: "Tesla Charge Lounge", g: "Personal" }
+  "/juegos/": { n: "Juegos de fila", g: "Personal" }
+  "/trading/": { n: "Smart Money Trading Dashboard", g: "Personal" }
+  "/portfolio/work/eso-directory/": { n: "1MC ESO Directory", g: "Piezas del portafolio" }
+  "/portfolio/work/presenter-guide/": { n: "1MC Presenter Sign-up Guide", g: "Piezas del portafolio" }
+  "/portfolio/work/social-kit/": { n: "1MC Social Content Kit", g: "Piezas del portafolio" }
+  "/portfolio/work/subastas-demo/": { n: "Subastas RGV (demo)", g: "Piezas del portafolio" }
+  "/1mc.html": { n: "Atajo a 1MC Best Practices", g: "Atajos" }
+  "/pulse.html": { n: "Atajo a Economic Pulse", g: "Atajos" }
+  "/portfolio/work/gew-mcallen-2026-kickoff.pdf": { n: "GEW McAllen 2026 Kick-Off (PDF)", g: "Piezas del portafolio" }
+  "/portfolio/work/presenter-guide/how-to-sign-up-to-present-1mc.pdf": { n: "How to sign up to present at 1MC (PDF)", g: "Piezas del portafolio" }
+  "/portfolio/work/presenter-guide/como-inscribirte-para-presentar-1mc.pdf": { n: "Cómo inscribirte para presentar en 1MC (PDF)", g: "Piezas del portafolio" }
+
+subdominios:
+  - { n: "McAllen Economic Pulse", u: "https://economicpulse.jorgesanchez.me" }
+  - { n: "Event Expense Tracker", u: "https://eventexpenses.jorgesanchez.me" }
+  - { n: "Event Expense Tracker (demo)", u: "https://eventexpenses.jorgesanchez.me/demo/" }
+  - { n: "Energy Check", u: "https://energycheck.jorgesanchez.me" }
+  - { n: "My Coach", u: "https://coach.jorgesanchez.me" }
+  - { n: "Versión en Vercel del sitio (aquí viven los candados)", u: "https://jorgesanchez-site.vercel.app" }

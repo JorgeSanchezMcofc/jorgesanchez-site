@@ -1,0 +1,101 @@
+---
+layout: null
+permalink: /index/
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Índice · jorgesanchez.me</title>
+<style>
+  :root{--bg:#141414;--card:#1d1d1d;--line:#2c2c2c;--text:#F5F4F0;--muted:#9a9890;--gold:#D4A843}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.45}
+  main{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:34px;margin:0 0 6px;letter-spacing:.3px}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:15px}
+  input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;margin-bottom:28px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin:30px 0 10px;display:flex;gap:10px;align-items:baseline}
+  h2 em{font-style:normal;color:var(--muted);font-size:12px}
+  ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  li{display:flex;justify-content:space-between;gap:16px;padding:11px 14px;border-top:1px solid var(--line);background:var(--card)}
+  li:first-child{border-top:0}
+  li a{color:var(--text);text-decoration:none;font-weight:600}
+  li a:hover{color:var(--gold)}
+  li code{color:var(--muted);font-size:13px;font-family:ui-monospace,Menlo,monospace;text-align:right;word-break:break-all}
+  .lock{font-size:12px;color:var(--gold);margin-left:6px;font-weight:400}
+  .empty{color:var(--muted)}
+  footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Índice de <span>jorgesanchez.me</span></h1>
+  <p class="sub" id="sub">Todas las páginas, subdominios y sitios de tus proyectos.</p>
+  <input id="q" type="search" placeholder="Buscar por nombre o link" autocomplete="off">
+  <div id="list"></div>
+  <footer>Las páginas de jorgesanchez.me salen solas cada vez que se publica el sitio. Los nombres viven en _data/sitio.yml; una página nueva sin nombre aparece en "Sin nombre todavía".</footer>
+</main>
+<script>
+const PAGES = [
+{%- for f in site.static_files -%}
+  {%- if f.extname == ".html" or f.extname == ".pdf" -%}
+    {%- if f.path contains "/assets/" -%}{%- continue -%}{%- endif -%}
+    {%- assign u = f.path | replace: "/index.html", "/" -%}
+    {%- assign d = site.data.sitio.paginas[u] -%}
+    {"u":{{ u | jsonify }},"n":{{ d.n | jsonify }},"g":{{ d.g | jsonify }},"lock":{% if d.lock %}true{% else %}false{% endif %}},
+  {%- endif -%}
+{%- endfor -%}
+{%- for p in site.html_pages -%}
+  {%- if p.url == page.url -%}{%- continue -%}{%- endif -%}
+  {%- assign d = site.data.sitio.paginas[p.url] -%}
+  {"u":{{ p.url | jsonify }},"n":{{ d.n | jsonify }},"g":{{ d.g | jsonify }},"lock":{% if d.lock %}true{% else %}false{% endif %}},
+{%- endfor -%}
+];
+const SUBS = {{ site.data.sitio.subdominios | jsonify }};
+const ORDER = ['Inicio', 'McAllen Chamber', '1MC West', 'Personal', 'Piezas del portafolio', 'Atajos', 'Subdominios', 'Otros sitios de tus proyectos', 'Sin nombre todavía'];
+const SITE = 'https://jorgesanchez.me';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+let rows = PAGES.map(p => ({ n: p.n || p.u, g: p.g || 'Sin nombre todavía', href: SITE + p.u, show: 'jorgesanchez.me' + p.u, lock: p.lock }));
+rows = rows.concat((SUBS || []).map(s => ({ n: s.n, g: 'Subdominios', href: s.u, show: s.u.replace(/^https:\/\//, ''), lock: false })));
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const shown = rows.filter(r => !q || (r.n + ' ' + r.show).toLowerCase().includes(q));
+  const groups = [...new Set([...ORDER, ...shown.map(r => r.g)])];
+  const html = groups.map(g => {
+    const r = shown.filter(x => x.g === g).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+    if (!r.length) return '';
+    return `<h2>${esc(g)} <em>${r.length}</em></h2><ul>${r.map(x =>
+      `<li><a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.n)}${x.lock ? '<span class="lock">🔒 contraseña</span>' : ''}</a><code>${esc(x.show)}</code></li>`).join('')}</ul>`;
+  }).join('');
+  document.getElementById('list').innerHTML = html || '<p class="empty">Nada coincide con esa búsqueda.</p>';
+  document.getElementById('sub').textContent = `${rows.length} links: páginas, subdominios y sitios de tus proyectos.`;
+}
+document.getElementById('q').addEventListener('input', render);
+render();
+
+// Sitios de tus proyectos fuera de jorgesanchez.me, sacados del portafolio
+fetch('/portfolio/projects.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  const have = new Set(rows.map(r => r.href.replace(/\/$/, '')));
+  const extra = [];
+  (d || []).forEach(p => [{ n: p.n, l: p.l }, ...(p.parts || [])].forEach(x => {
+    if (!x || !x.l || !/^https:\/\//.test(x.l)) return;
+    const host = new URL(x.l).hostname;
+    if (host === 'jorgesanchez.me' || host === 'claude.ai') return;
+    const key = x.l.replace(/\/$/, '');
+    if (have.has(key)) return;
+    have.add(key);
+    const sub = host.endsWith('.jorgesanchez.me');
+    extra.push({ n: x.n === p.n || x.n.length >= 15 ? x.n : `${p.n} · ${x.n}`, g: sub ? 'Subdominios' : 'Otros sitios de tus proyectos', href: x.l, show: x.l.replace(/^https:\/\//, ''), lock: false });
+  }));
+  rows = rows.concat(extra);
+  render();
+}).catch(() => {});
+</script>
+</body>
+</html>
