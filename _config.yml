@@ -1,9 +1,9 @@
 # GitHub Pages (jorgesanchez.me): no publicar el dashboard de subastas ni el bot.
 # El dashboard vive en Vercel con contraseña; jorgesanchez.me/subastas redirige ahí (ir-a-subastas.html).
-# Igual con /spending: la app real vive en Vercel con contraseña (ir-a-spending.html); /spending/demo sigue aquí.
+# Igual con /spending: la app real (coach/spending) vive en Vercel con contraseña (ir-a-spending.html); /spending/demo sigue aquí.
 exclude:
   - coach/subastas
-  - spending/index.html
+  - coach/spending
   - subastas-bot
   - debug-listas
   - middleware.js

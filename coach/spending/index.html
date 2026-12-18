@@ -262,7 +262,8 @@
 </main>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycby8hOgZLImVaVtpfNLDVxRtC9CSIkj6MpyGGV0UHDazDK5eAfFo7KoBD2tn7oxCpvXHTw/exec";
+// Los datos pasan por /spending/api (Vercel), que revisa la contraseña. La dirección real vive en SPENDING_API_URL.
+const API_URL = "/spending/api";
 const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
 const CARD_COLORS = ["#2a78d6","#1baf7a","#eda100","#4a3aa7","#e34948","#eb6834","#e87ba4","#008300"];
 const CAT_COLORS = {"Subscriptions":"#2a78d6","Retail":"#1baf7a","Transfers":"#eda100","Restaurants":"#4a3aa7","Entertainment":"#e34948","Other":"#898781","Gas":"#eb6834","Groceries":"#008300","Travel":"#e87ba4","Health":"#d55181"};
