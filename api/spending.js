@@ -1,5 +1,5 @@
 // Puente entre la app de gastos (/spending) y el Apps Script.
-// La dirección del Apps Script vive solo en Vercel (SPENDING_API_URL), no en el código público.
+// La dirección del Apps Script vive solo en Vercel (SPENDING_API_URL, desde 12-18), no en el código público.
 // Solo responde si el navegador trae la cookie de la contraseña de /spending.
 import { createHash } from 'crypto';
 
