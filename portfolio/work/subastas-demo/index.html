@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Demo · Subastas RGV · Jorge Sanchez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --deep:#141414; --mid:#1f1f1f; --card:#232323; --line:#333; --gold:#D4A843; --gold-l:#E8C870;
+  --gold-dim:#8B6A1A; --cobalt:#4A84E8; --green:#4CB782; --red:#E5675B; --amber:#E0A23B; --text:#F5F4F0; --muted:#9a9a9a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--deep);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.45;padding:28px 16px 60px}
+a{color:var(--gold-l);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,8vw,72px);letter-spacing:1px;line-height:.9}
+h1 span{color:var(--gold)}
+.sub{color:var(--muted);font-size:14px;margin-top:6px}
+.mono{font-family:'DM Mono',monospace}
+.upd{color:var(--muted);font-size:12px;text-align:right}
+h2{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.5px;margin:38px 0 12px;color:var(--gold-l)}
+h2 small{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);letter-spacing:0;margin-left:8px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--mid);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.kpi .v{font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1.05;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.gold .v{color:var(--gold)} .kpi.green .v{color:var(--green)}
+.avisos{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.aviso{background:#2a2414;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;font-size:13px}
+
+/* Guía */
+.guia{margin-top:18px;background:var(--mid);border:1px solid var(--line);border-radius:12px}
+.guia summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.guia summary::-webkit-details-marker{display:none}
+.guia summary::after{content:"Ver";color:var(--gold-l);font-size:13px}
+.guia[open] summary::after{content:"Ocultar"}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.paso .num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);line-height:1}
+.paso b{display:block;margin:4px 0}
+.paso p{font-size:13px;color:#cfcfcf}
+.guia .nota{padding:0 16px 16px;font-size:12.5px;color:var(--muted)}
+
+/* Veredicto */
+.ver{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:4px 10px}
+.ver::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.ver.vale{color:var(--green);background:rgba(76,183,130,.12)}
+.ver.revisar{color:var(--amber);background:rgba(224,162,59,.12)}
+.ver.pasar{color:var(--red);background:rgba(229,103,91,.12)}
+.porque{font-size:12.5px;color:var(--muted);margin-left:6px}
+
+/* Top 3 */
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s}
+.tcard:hover{border-color:var(--gold-dim)}
+.tcard .sat{height:170px;border-radius:0}
+.tcard .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tcard .cond{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold-l);line-height:1}
+.tcard .cond span{color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;margin-left:6px}
+.tcard .desc{font-weight:500}
+.tcard .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.tcard .big .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tcard .big .n{font-family:'DM Mono',monospace;font-size:18px}
+.tcard .big .n.g{color:var(--green)}
+
+/* Satélite */
+.sat{position:relative;background:#0e0e0e center/cover no-repeat;border-radius:10px;overflow:hidden}
+.sat::after{content:"";position:absolute;z-index:1;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.sat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sat.nofoto img{display:none}
+.sat.nofoto{background:repeating-linear-gradient(45deg,#1b1b1b,#1b1b1b 8px,#202020 8px,#202020 16px)}
+.sat.aprox::after{width:60px;height:60px;margin:-30px 0 0 -30px;border:2px dashed #fff;background:rgba(255,255,255,.08)}
+.aproxtxt{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:2px 7px;border-radius:5px;z-index:1}
+.sat.none{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:var(--muted);font-size:12px;text-align:center;padding:10px;background:repeating-linear-gradient(45deg,#1b1b1b,#1b1b1b 8px,#202020 8px,#202020 16px)}
+.sat.none::after{display:none}
+
+/* Mapa */
+#mapa{height:420px;border-radius:12px;border:1px solid var(--line);background:#0e0e0e}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#232323;color:var(--text)}
+.leaflet-popup-content{font-family:'DM Sans',sans-serif;font-size:13px;margin:10px 12px}
+.leaflet-popup-content b{color:var(--gold-l)}
+.leaflet-container a.leaflet-popup-close-button{color:#bbb}
+
+/* Filtros y lista */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--mid);border:1px solid var(--line);border-radius:12px;padding:12px;position:sticky;top:8px;z-index:500}
+select,input[type=search],input[type=number]{background:var(--deep);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+input[type=search]{flex:1;min-width:160px}
+input[type=number]{width:70px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;user-select:none;background:var(--deep)}
+.chip input{accent-color:var(--gold)}
+.count{color:var(--muted);font-size:13px;margin:12px 2px}
+.list{display:flex;flex-direction:column;gap:12px}
+.prop{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;align-items:start;scroll-margin-top:90px}
+.prop.off{opacity:.5}
+.prop.flash{border-color:var(--gold)}
+.prop .sat{height:150px}
+.prop .sat a{position:absolute;inset:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.fav{background:none;border:0;cursor:pointer;font-size:22px;line-height:1;color:#555;padding:2px 4px}
+.fav.on{color:var(--gold)}
+.ficha{display:grid;grid-template-columns:92px 1fr;gap:3px 12px;align-items:baseline}
+.ficha dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.ficha dd{font-size:14.5px}
+.ficha dd.cond{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.5px;color:var(--gold-l);line-height:1}
+.ficha dd.desc{font-weight:500}
+.ficha dd .z{color:var(--muted);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:12px;border-radius:6px;padding:3px 9px;background:#2d2d2d;border:1px solid var(--line);color:var(--text)}
+button.tag{cursor:pointer}
+button.tag::after{content:" ⓘ";opacity:.6}
+button.tag:hover{filter:brightness(1.25)}
+.tag.on{outline:1px solid currentColor}
+.tag.warn{border-color:#6b4a1d;color:#f0c27a}
+.tag.bad{border-color:#6b2a24;color:#f19c93}
+.tag.ok{border-color:#245a40;color:#8fe0b6}
+.exp{display:none;margin-top:10px;background:#1b1b1b;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;font-size:13.5px;color:#d8d8d8}
+.exp.show{display:block}
+.exp h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold-l);margin-bottom:6px}
+.exp p+p,.exp p+ol,.exp ol+p,.exp table+p,.exp p+table{margin-top:8px}
+.exp ol{padding-left:20px;margin-top:6px} .exp li{margin:3px 0}
+.exp table{border-collapse:collapse;margin-top:6px;font-family:'DM Mono',monospace;font-size:13px}
+.exp td{padding:2px 14px 2px 0} .exp td:last-child{text-align:right;padding-right:0}
+.exp tr.tot td{border-top:1px solid var(--line);padding-top:5px;color:var(--gold);font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px}
+.legal{display:none;font-size:12.5px;color:#bdbdbd;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.legal.show{display:block}
+.check{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.check b{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:400}
+.check label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--gold)}
+.prog{font-size:11.5px;color:var(--muted)}
+.nums{display:flex;flex-direction:column;gap:9px;text-align:right}
+.nums .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.nums .n{font-family:'DM Mono',monospace;font-weight:500;font-size:15.5px;color:var(--text)}
+.nums .s{font-size:11.5px;color:var(--muted)}
+.nums .bid .n{color:var(--gold);font-size:19px}
+.nums .red .n{color:var(--green)}
+.nums hr{border:0;border-top:1px solid var(--line)}
+
+.won{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.wcard .meta{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wcard .title{font-weight:500;margin:2px 0 6px;font-size:17px}
+.bar{height:8px;background:#333;border-radius:4px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.empty{background:var(--mid);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted);font-size:14px}
+footer{margin-top:40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:860px){
+  .pasos{grid-template-columns:1fr 1fr}
+  .prop{grid-template-columns:1fr}
+  .prop .sat{height:170px}
+  .nums{text-align:left;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
+  .nums hr{display:none}
+  .filters{position:static}
+  .ficha{grid-template-columns:84px 1fr}
+  #mapa{height:340px}
+}
+@media (max-width:520px){
+  .pasos{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div style="background:#C9973F;color:#111;text-align:center;font:600 13px/1.4 'DM Sans',sans-serif;padding:8px 12px;margin:-28px -16px 24px">Demo · propiedades, montos y dueños inventados, no son reales</div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Subastas <span>RGV</span></h1>
+      <div class="sub">Terrenos y casas que venden los condados de Hidalgo y Cameron por impuestos atrasados · el primer martes de cada mes</div>
+    </div>
+    <div class="upd mono"><span id="upd">Cargando…</span></div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <details class="guia" id="guia">
+    <summary>¿Cómo funciona una subasta por impuestos en Texas?</summary>
+    <div class="pasos">
+      <div class="paso"><div class="num">1</div><b>Sale la lista</b><p>Cada mes los despachos de cobranza publican qué propiedades se venden el primer martes. Este panel las junta solo cada semana.</p></div>
+      <div class="paso"><div class="num">2</div><b>Revisa</b><p>Ve el terreno (foto y mapa), el CAD, si hay herencia, impuestos pendientes e inundación. El veredicto te dice por dónde empezar.</p></div>
+      <div class="paso"><div class="num">3</div><b>Prepárate</b><p>Para pujar ocupas una constancia de la oficina de impuestos de que no debes impuestos en el condado, y registrarte en la subasta. Confirma requisitos y forma de pago con el despacho de la lista.</p></div>
+      <div class="paso"><div class="num">4</div><b>Puja</b><p>Se empieza en el mínimo. Pon tu tope antes ("Pagar hasta") y no te pases en el momento.</p></div>
+      <div class="paso"><div class="num">5</div><b>Espera la redención</b><p>El dueño puede recuperarla en 180 días (2 años si era su casa o terreno agrícola: el panel te lo marca). Si lo hace, te paga lo que pujaste +25% el primer año o +50% el segundo.</p></div>
+      <div class="paso"><div class="num">6</div><b>Hazla tuya</b><p>Pasada la redención, un quiet title y un survey te dejan el título limpio para usarla, construir o vender.</p></div>
+    </div>
+    <div class="nota">Guía general, no es asesoría legal. Los montos del panel son estimados: confírmalos antes de pujar.</div>
+  </details>
+
+  <div class="avisos" id="avisos"></div>
+
+  <h2>Las mejores de la próxima subasta <small id="topSub"></small></h2>
+  <div class="top" id="top"></div>
+
+  <h2>Mapa <small>pica un punto para ver la propiedad</small></h2>
+  <div id="mapa"></div>
+  <div class="leyenda">
+    <span><i style="background:var(--green)"></i>Vale la pena</span>
+    <span><i style="background:var(--amber)"></i>Revisar con calma</span>
+    <span><i style="background:var(--red)"></i>Pasar</span>
+    <span id="sinUbic"></span>
+  </div>
+
+  <h2>Mis propiedades</h2>
+  <div id="won"></div>
+
+  <h2>Todas las propiedades</h2>
+  <div class="filters">
+    <select id="fFecha" aria-label="Subasta"></select>
+    <select id="fCondado" aria-label="Condado"><option value="">Ambos condados</option><option>Hidalgo</option><option>Cameron</option></select>
+    <select id="fVer" aria-label="Veredicto"><option value="">Todos los veredictos</option><option value="vale">Vale la pena</option><option value="revisar">Revisar con calma</option><option value="pasar">Pasar</option></select>
+    <label class="chip">Acres ≥ <input type="number" id="fAcres" min="0" step="0.5" value="0"></label>
+    <label class="chip"><input type="checkbox" id="fBaldio"> Solo baldíos</label>
+    <label class="chip"><input type="checkbox" id="fFav"> ★ Favoritas</label>
+    <label class="chip"><input type="checkbox" id="fCancel" checked> Ocultar canceladas</label>
+    <input type="search" id="fQ" placeholder="Buscar ciudad, calle o colonia…">
+  </div>
+  <div class="count"><span id="count"></span> · Pica cualquier etiqueta para ver qué significa y qué hacer.</div>
+  <div class="list" id="list"></div>
+
+  <footer>
+    Datos de las listas públicas de los condados, FEMA y el Census. Imágenes satelitales: USGS y Esri. Calles: © OpenStreetMap.
+    Los números son estimados: confirma título, impuestos y exenciones antes de pujar.
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => n == null ? '—' : '$' + Math.round(n).toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fdate = iso => { if(!iso) return '—'; const [y,m,d] = iso.slice(0,10).split('-'); return `${d}/${m}/${y}`; };
+const daysTo = iso => Math.ceil((new Date(iso + 'T10:00:00-06:00') - new Date()) / 864e5);
+const pct = n => (n * 100).toLocaleString('en-US', {maximumFractionDigits: 1}) + '%';
+const titleCase = s => String(s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let DATA = {propiedades: [], ganadas: []};
+
+// Mismos números que subastas-bot/config.yaml (si los cambias allá, cámbialos aquí).
+const PARAM = {pct: 0.55, quiet: 3500, survey: 1000, tasa: {Hidalgo: 0.025, Cameron: 0.026}, premio: 0.25};
+const OFICINA_IMPUESTOS = {
+  Hidalgo: 'https://actweb.acttax.com/act_webdev/hidalgo/index.jsp',
+  Cameron: 'https://camerontax.go2gov.net/cameron/cart/search/showAccountSearch.do'
+};
+const COLOR = {vale: '#4CB782', revisar: '#E0A23B', pasar: '#E5675B'};
+const CHECKS = ['Vi el terreno (foto o en persona)', 'Revisé el CAD', 'Revisé el título / herencia', 'Revisé impuestos pendientes', 'Decidí mi tope'];
+
+const key = p => `${p.condado}|${p.cuenta}|${p.cause}`;
+const domId = p => 'p-' + key(p).replace(/[^A-Za-z0-9]/g, '');
+const cancelada = p => /cancel/i.test(p.estatus || '');
+const herencia = p => /Herencia/.test(p.riesgos || '');
+const anios = p => +((p.riesgos || '').match(/\+(\d+) año/) || [])[1] || 0;
+const costoTotal = p => (p.minimo || 0) + (p.impuestos_est || 0) + PARAM.quiet + PARAM.survey;
+const ganaSiRedimen = p => (p.minimo || 0) * PARAM.premio;
+let FAVS = new Set(store.get('demo_subastasFav', []));
+let CHK = store.get('demo_subastasCheck', {});
+
+// Cuenta como la busca el CAD. Cameron: 16 dígitos -> 85-7140-0200-0100-10. Hidalgo ya viene con guiones.
+function geoId(p){
+  const c = String(p.cuenta || '').split('&')[0].trim();
+  if (p.condado === 'Cameron' && /^\d{16}$/.test(c))
+    return `${c.slice(0,2)}-${c.slice(2,6)}-${c.slice(6,10)}-${c.slice(10,14)}-${c.slice(14)}`;
+  return c;
+}
+const cadUrl = p => p.cad_detalle || (p.condado === 'Cameron' ? 'https://cameron.prodigycad.com/property-search' : (p.cad || 'https://www.hidalgoad.org'));
+
+// Veredicto en palabras: lo primero que hay que leer.
+function veredicto(p){
+  if (cancelada(p)) return {k:'pasar', t:'Pasar', r:'cancelada'};
+  if (!p.valor) return {k:'revisar', t:'Revisar con calma', r:'la lista no trae valor'};
+  if (!p.conviene) return {k:'pasar', t:'Pasar', r:'el mínimo ya está arriba de tu tope'};
+  const r = [];
+  if (p.flood_riesgo) r.push('zona de inundación');
+  if (herencia(p)) r.push('herencia');
+  if (anios(p) >= 3) r.push(`${anios(p)} años de impuestos`);
+  if (p.homestead) r.push('homestead: 2 años de redención');
+  else if (p.agricola) r.push('uso agrícola: 2 años de redención');
+  if (!r.length && (p.score || 0) >= 30) return {k:'vale', t:'Vale la pena', r:'buen precio y sin focos rojos'};
+  if (!r.length) r.push('buen precio pero poco terreno');
+  return {k:'revisar', t:'Revisar con calma', r:r.join(', ')};
+}
+const verPill = (v, why=true) => `<span class="ver ${v.k}">${v.t}</span>${why?`<span class="porque">${esc(v.r)}</span>`:''}`;
+
+// Foto satelital centrada en la propiedad. Primero USGS (público), si falla Esri.
+const SAT = [
+  'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export',
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export'
+];
+function satUrl(p, w=400, h=260, i=0){
+  const ac = p.acres || 0.25;
+  let d = Math.min(0.006, Math.max(0.0007, Math.sqrt(ac * 4047) / 111000 * 1.4));
+  if (p.geo_aprox) d = Math.max(d, 0.004);  // solo sabemos la calle o la colonia: vista más abierta
+  const dx = d * (w / h) / Math.cos(p.lat * Math.PI / 180);
+  const bbox = [p.lng - dx, p.lat - d, p.lng + dx, p.lat + d].map(n => n.toFixed(6)).join(',');
+  return `${SAT[i]}?bbox=${bbox}&bboxSR=4326&imageSR=3857&size=${w},${h}&format=jpg&f=image`;
+}
+function satFallo(img){
+  const i = +(img.dataset.i || 0) + 1;
+  if (i < SAT.length) { img.dataset.i = i; img.src = img.dataset.src.replace(SAT[0], SAT[i]); }
+  else img.closest('.sat').classList.add('nofoto');
+}
+function satBox(p, cls='', w=400, h=260){
+  const s = [...String(p.cuenta)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0, 7), r = () => (s * (r.n = (r.n||1)+1) * 2654435761 >>> 0) / 4294967296;
+  const g = ['#2f3b2a','#3b3a26','#33402f','#403828'][s % 4], rows = [];
+  for (let k = 0; k < 9; k++) rows.push(`<rect x="${(r()*100)|0}%" y="${(r()*100)|0}%" width="${10+r()*25|0}%" height="${10+r()*25|0}%" fill="rgba(255,255,255,${(.03+r()*.07).toFixed(2)})"/>`);
+  return `<div class="sat ${cls}" style="background:${g}"><svg width="100%" height="100%" preserveAspectRatio="none" style="position:absolute;inset:0">${rows.join('')}<rect x="32%" y="26%" width="36%" height="48%" fill="none" stroke="#E0B95A" stroke-width="2" stroke-dasharray="6 4"/></svg><span class="aproxtxt" style="position:absolute;left:8px;bottom:6px;z-index:2;font-size:11px;color:#ddd">Foto satelital (demo)</span></div>`;
+}
+function satBoxReal(p, cls='', w=400, h=260){
+  if (p.lat == null) return `<div class="sat none ${cls}"><span>Sin ubicación exacta</span>${p.mapa?`<a href="${esc(p.mapa)}" target="_blank" rel="noopener">Buscar en Google Maps</a>`:''}</div>`;
+  const u = satUrl(p, w, h);
+  return `<div class="sat ${cls}${p.geo_aprox?' aprox':''}"><img src="${u}" data-src="${u}" alt="Foto satelital" loading="lazy" onerror="satFallo(this)">${p.geo_aprox?'<span class="aproxtxt">Ubicación aproximada</span>':''}<a href="https://www.google.com/maps/@${p.lat},${p.lng},250m/data=!3m1!1e3" target="_blank" rel="noopener" aria-label="Ver en Google Maps satelital"></a></div>`;
+}
+
+/* ---------- Explicaciones ---------- */
+function expPrecio(p){
+  const v = p.valor || 0, base = v * PARAM.pct, imp = p.impuestos_est || 0;
+  const tabla = `<table>
+    <tr><td>Valor del CAD</td><td>${money(v)}</td></tr>
+    <tr><td>× ${pct(PARAM.pct)} (lo máximo que quieres pagar)</td><td>${money(base)}</td></tr>
+    <tr><td>− Quiet title (abogado para limpiar título)</td><td>−${money(PARAM.quiet)}</td></tr>
+    <tr><td>− Survey (medición del terreno)</td><td>−${money(PARAM.survey)}</td></tr>
+    <tr><td>− Impuestos atrasados que heredas (estimado)</td><td>−${money(imp)}</td></tr>
+    <tr class="tot"><td>Pagar hasta (redondeado)</td><td>${money(p.puja_max)}</td></tr></table>`;
+  const veredictoTxt = p.conviene
+    ? `<p><b>Buen precio</b> porque el mínimo para pujar (${money(p.minimo)}) está abajo de tu tope (${money(p.puja_max)}). Te quedan ${money(p.puja_max - p.minimo)} de margen para subir en la subasta.</p>`
+    : `<p><b>Caro</b> porque el mínimo para pujar (${money(p.minimo)}) ya está arriba de tu tope (${money(p.puja_max)}). Con estos números no conviene, salvo que el valor real sea más alto que el del CAD.</p>`;
+  return `<h4>Cómo se calcula</h4>${veredictoTxt}${tabla}
+    <p>El valor del CAD casi siempre está abajo del precio de mercado, por eso el 55% es conservador. Si quieres ser más o menos agresivo, se cambia el porcentaje.</p>`;
+}
+function expCosto(p){
+  const t = costoTotal(p);
+  return `<h4>Lo que de verdad gastarías</h4>
+    <table>
+      <tr><td>Puja mínima</td><td>${money(p.minimo)}</td></tr>
+      <tr><td>+ Impuestos atrasados (estimado)</td><td>${money(p.impuestos_est || 0)}</td></tr>
+      <tr><td>+ Quiet title</td><td>${money(PARAM.quiet)}</td></tr>
+      <tr><td>+ Survey</td><td>${money(PARAM.survey)}</td></tr>
+      <tr class="tot"><td>Costo total si ganas con el mínimo</td><td>${money(t)}</td></tr>
+    </table>
+    <p>${p.valor ? (t < p.valor ? `Eso es <b>${pct(1 - t / p.valor)} abajo</b> del valor del CAD (${money(p.valor)}).` : `Eso ya es <b>más</b> que el valor del CAD (${money(p.valor)}).`) : ''} Si en la subasta pujan más, el costo sube peso por peso.</p>
+    <h4 style="margin-top:12px">Si el dueño la recupera</h4>
+    <p>Te regresan lo que pagaste más un ${pct(PARAM.premio)} si es en el primer año (50% en el segundo). Con el mínimo serían <b>${money(ganaSiRedimen(p))}</b> de ganancia. Así que o te quedas el terreno, o recuperas tu dinero con ganancia.</p>`;
+}
+function expHerencia(p){
+  return `<h4>Herencia: qué significa</h4>
+    <p>La demanda está contra un dueño que ya murió o contra "sus herederos". El condado sí puede vender así, pero hay más riesgo de que alguien reclame después o de que el título no quede limpio para revender o sacar seguro de título.</p>
+    <h4 style="margin-top:10px">Pasos antes de pujar</h4>
+    <ol>
+      <li>Busca el caso <b>${esc(p.cause)}</b> en el District Clerk del condado y revisa que hayan notificado a los herederos (citación por edicto o un abogado ad litem nombrado por el juez).</li>
+      <li>En el County Clerk busca si hay sucesión (probate) o un affidavit of heirship a nombre del dueño. Si hay, ahí ves quiénes son los herederos.</li>
+      <li>Revisa en el CAD quién aparece como dueño hoy y a qué dirección le llegan los avisos.</li>
+      <li>Cuenta con pagar un quiet title (ya lo resté del "Pagar hasta": ${money(PARAM.quiet)}) para poder vender o asegurar el título después.</li>
+      <li>Si la quieres pujar fuerte, pásale el número de caso a una title company o abogado antes de la subasta.</li>
+    </ol>`;
+}
+function expImpuestos(p){
+  const n = anios(p), t = PARAM.tasa[p.condado] || 0.025;
+  return `<h4>${n} año${n>1?'s':''} de impuestos por pagar</h4>
+    <p>La lista oficial dice que esta venta es "subject to" impuestos de ${n} año${n>1?'s':''} que no entraron en la demanda. Esos los pagas tú después de ganar, aparte de lo que pujes.</p>
+    <table>
+      <tr><td>Valor del CAD</td><td>${money(p.valor)}</td></tr>
+      <tr><td>× tasa aprox. ${pct(t)} × ${n} año${n>1?'s':''}</td><td></td></tr>
+      <tr class="tot"><td>Estimado a pagar</td><td>${money(p.impuestos_est)}</td></tr>
+    </table>
+    <p>Es un estimado. Para el monto exacto (con multas e intereses), busca la cuenta <b>${esc(geoId(p))}</b> en la <a href="${OFICINA_IMPUESTOS[p.condado]}" target="_blank" rel="noopener">oficina de impuestos de ${esc(p.condado)}</a>.</p>`;
+}
+function expFlood(p){
+  if (p.flood_riesgo) return `<h4>Zona de inundación ${esc(p.flood_zona)}</h4>
+    <p>Según el mapa de FEMA, este punto está en zona de alto riesgo (1% de probabilidad al año). Para construir con préstamo te van a pedir seguro de inundación, y puede que tengas que elevar la construcción.</p>
+    <p>No la descarta, pero baja lo que vale para construir. Revisa el mapa oficial: <a href="https://msc.fema.gov/portal/search" target="_blank" rel="noopener">FEMA Flood Map</a>.</p>`;
+  return `<h4>Fuera de zona de alto riesgo (${esc(p.flood_zona)})</h4>
+    <p>Según el mapa de FEMA, este punto no está en la zona de inundación de alto riesgo. Ojo: el punto es la dirección; en terrenos grandes una parte sí podría estarlo. Revísalo en <a href="https://msc.fema.gov/portal/search" target="_blank" rel="noopener">FEMA Flood Map</a>.</p>`;
+}
+function expExenciones(p){
+  if (!p.cad_ok) return `<h4>Exenciones sin revisar</h4>
+    <p>Todavía no tengo los datos del CAD de esta cuenta${p.condado==='Hidalgo'?' (el robot aún no lee la base de Hidalgo)':''}. Revísalo a mano en "Ver en el CAD":</p>
+    <ol><li><b>Exemptions</b>: si dice HS, era su casa (homestead).</li>
+    <li><b>Special Use / Ag</b> mayor a $0, o State Code D1: tiene valuación agrícola.</li></ol>
+    <p>Cualquiera de las dos le da al dueño <b>2 años</b> para recuperarla en vez de 180 días.</p>`;
+  const base = `<table>
+      <tr><td>Dueño en el CAD</td><td>${esc(p.dueno || '—')}</td></tr>
+      <tr><td>Exenciones</td><td>${esc(p.exenciones || 'ninguna')}</td></tr>
+      <tr><td>Uso agrícola</td><td>${p.agricola ? 'sí' : 'no'}</td></tr>
+      <tr><td>Construcción</td><td>${p.construccion ? money(p.construccion) + (p.anio_construccion ? ` (${esc(p.anio_construccion)})` : '') : '$0 (terreno solo)'}</td></tr>
+      ${p.zonificacion ? `<tr><td>Zonificación</td><td>${esc(p.zonificacion)}</td></tr>` : ''}
+    </table>`;
+  if (p.homestead) return `<h4>Homestead: 2 años de redención</h4>
+    <p>El dueño tiene exención de homestead (era su casa), así que tiene <b>2 años</b> para recuperarla en vez de 180 días. Tu dinero queda detenido más tiempo, pero si la recupera en el segundo año te paga +50%.</p>
+    <p>Además, es más común que la gente sí pague para no perder su casa: tómalo más como inversión con rendimiento que como terreno seguro.</p>${base}`;
+  if (p.agricola) return `<h4>Uso agrícola: 2 años de redención</h4>
+    <p>El terreno tiene valuación agrícola, así que el dueño tiene <b>2 años</b> para recuperarlo. Si después se deja de usar para agricultura, pueden cobrar "rollback taxes" (la diferencia de impuestos de años anteriores).</p>${base}`;
+  return `<h4>Sin homestead ni uso agrícola</h4>
+    <p>Según el CAD no tiene ninguna de las dos, así que la redención es de <b>180 días</b> (lo más corto).</p>${base}`;
+}
+function expBaldio(){
+  return `<h4>Baldío (estimado)</h4><p>La dirección no trae número de casa, así que probablemente no tiene construcción. Confírmalo en el CAD: si "Improvement" sale en $0, es terreno solo. La foto satelital también ayuda.</p>`;
+}
+function expVer(p){
+  const v = veredicto(p);
+  return `<h4>Por qué dice "${v.t}"</h4>
+    <ol>
+      <li><b>Vale la pena:</b> el mínimo está abajo de tu tope y no tiene herencia, inundación ni muchos años de impuestos.</li>
+      <li><b>Revisar con calma:</b> el precio está bien pero tiene algo que revisar (${esc(v.k==='revisar'?v.r:'herencia, inundación, impuestos o poco terreno')}).</li>
+      <li><b>Pasar:</b> el mínimo ya está arriba de tu tope, o la cancelaron.</li>
+    </ol>
+    <p>Score ${p.score} de 100: hasta 35 puntos por tamaño (máximo con 10 acres), 20 si parece baldío, hasta 25 según qué tan abajo del valor está el mínimo, y resta por herencia, impuestos o precio alto.</p>`;
+}
+const EXP = {exen: expExenciones, precio: expPrecio, costo: expCosto, herencia: expHerencia, impuestos: expImpuestos, flood: expFlood, baldio: expBaldio, ver: expVer};
+const tagBtn = (cls, label, kind) => `<button type="button" class="tag ${cls}" data-exp="${kind}">${esc(label)}</button>`;
+
+/* ---------- Secciones ---------- */
+function proximas(){
+  return DATA.propiedades.filter(p => p.fecha_subasta === DATA.proxima_subasta && !cancelada(p));
+}
+
+function kpis(){
+  const prox = DATA.proxima_subasta, cur = proximas();
+  const vale = cur.filter(p => veredicto(p).k === 'vale').length;
+  const land = cur.filter(p => (p.acres || 0) >= 1).length;
+  const d = prox ? daysTo(prox) : null;
+  $('kpis').innerHTML = `
+    <div class="kpi gold"><div class="l">Próxima subasta</div><div class="v">${prox ? new Date(prox+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}).replace('.','') : '—'}</div><div class="s">${d==null?'':d>0?`en ${d} días`:d===0?'hoy':'ya pasó'}</div></div>
+    <div class="kpi"><div class="l">Propiedades</div><div class="v">${cur.length}</div><div class="s">en la próxima subasta</div></div>
+    <div class="kpi green"><div class="l">Vale la pena</div><div class="v">${vale}</div><div class="s">buen precio, sin focos rojos</div></div>
+    <div class="kpi"><div class="l">Terrenos 1+ acre</div><div class="v">${land}</div><div class="s">los que buscas</div></div>
+    <div class="kpi"><div class="l">Favoritas</div><div class="v" id="kFav">${FAVS.size}</div><div class="s">las que marcaste ★</div></div>
+    <div class="kpi"><div class="l">Ganadas</div><div class="v">${DATA.ganadas.length}</div><div class="s">esperando redención</div></div>`;
+  $('avisos').innerHTML = (DATA.avisos || []).map(a => `<div class="aviso">${esc(a)}</div>`).join('');
+  $('upd').innerHTML = `Actualizado<br>${new Date(DATA.actualizado).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}`;
+}
+
+function topTres(){
+  // Las de mayor score que no sean "Pasar" (el score ya premia terreno grande, baldío y buen precio).
+  const rows = proximas().filter(p => veredicto(p).k !== 'pasar')
+    .sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
+  $('topSub').textContent = DATA.proxima_subasta ? `· ${fdate(DATA.proxima_subasta)}` : '';
+  $('top').innerHTML = rows.length ? rows.map(p => {
+    const v = veredicto(p);
+    return `<div class="tcard" data-go="${domId(p)}">
+      ${satBox(p, '', 640, 340)}
+      <div class="body">
+        <div>${verPill(v, false)}</div>
+        <div class="cond">${esc(p.condado)}<span>${esc(p.ciudad || 'Rural')}</span></div>
+        <div class="desc">${esc(p.titulo || 'Propiedad')}${p.zona?` · <span style="color:var(--muted)">${esc(p.zona)}</span>`:''}</div>
+        <div class="porque" style="margin:0">${esc(v.r)}</div>
+        <div class="big">
+          <div><div class="l">Costo total</div><div class="n">${money(costoTotal(p))}</div></div>
+          <div><div class="l">Si la recuperan</div><div class="n g">+${money(ganaSiRedimen(p))}</div></div>
+        </div>
+      </div>
+    </div>`;}).join('') : '<div class="empty">Todavía no hay propiedades para la próxima subasta.</div>';
+}
+
+let MAP, LAYER;
+function mapa(rows){
+  const W = 1000, H = 420, box = {n: 26.55, s: 25.85, w: -98.55, e: -97.3};
+  const X = lng => (lng - box.w) / (box.e - box.w) * W, Y = lat => (box.n - lat) / (box.n - box.s) * H;
+  const dots = rows.filter(p => p.lat != null).map(p => { const v = veredicto(p);
+    return `<circle cx="${X(p.lng).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="${8 + Math.min(6, (p.acres||0)/2)}" fill="${COLOR[v.k]}" stroke="#fff" stroke-width="2" style="cursor:pointer" data-go="${domId(p)}"><title>${esc(p.condado)} · ${esc(p.ciudad || 'Rural')} · ${esc(p.titulo||'')} · ${v.t}</title></circle>`; }).join('');
+  $('mapa').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block">
+    <rect width="${W}" height="${H}" fill="#0e0e0e"/>
+    ${Array.from({length: 11}, (_, k) => `<line x1="${k*100}" y1="0" x2="${k*100+30}" y2="${H}" stroke="rgba(255,255,255,.05)"/>`).join('')}
+    <line x1="${X(-97.86)}" y1="0" x2="${X(-97.86)}" y2="${H}" stroke="rgba(255,255,255,.18)" stroke-dasharray="4 6"/>
+    <path d="M -20 ${H-40} C 200 ${H-120}, 380 ${H-10}, 560 ${H-80} S 860 ${H-20}, 1020 ${H-110}" fill="none" stroke="#3E6E6A" stroke-width="22" stroke-linecap="round"/>
+    <text x="40" y="40" fill="rgba(255,255,255,.55)" font-size="18" font-family="DM Sans,sans-serif">HIDALGO</text>
+    <text x="${W-150}" y="40" fill="rgba(255,255,255,.55)" font-size="18" font-family="DM Sans,sans-serif">CAMERON</text>
+    <text x="${W/2-60}" y="${H-12}" fill="rgba(255,255,255,.4)" font-size="13" font-family="DM Sans,sans-serif">Río Bravo · mapa esquemático (demo)</text>
+    ${dots}</svg>`;
+  $('sinUbic').textContent = '';
+  $('mapa').onclick = e => { const c = e.target.closest('[data-go]'); if (c) irA(c.dataset.go); };
+}
+function mapaReal(rows){
+  if (!window.L) { $('mapa').innerHTML = '<div class="empty">No se pudo cargar el mapa.</div>'; return; }
+  if (!MAP) {
+    MAP = L.map('mapa', {scrollWheelZoom: false}).setView([26.2, -97.9], 9);
+    const capas = {
+      'Satélite': L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
+        {maxZoom: 16, maxNativeZoom: 16, attribution: 'USGS'}),
+      'Satélite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {maxZoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'}),
+      'Calles': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {maxZoom: 19, attribution: '© OpenStreetMap'})
+    };
+    // Si una capa no carga, cambia sola a la siguiente.
+    const orden = Object.values(capas); let actual = 0, fallas = 0;
+    orden.forEach((c, i) => c.on('tileerror', () => {
+      if (i !== actual || ++fallas < 4 || actual >= orden.length - 1) return;
+      MAP.removeLayer(c); actual++; fallas = 0; orden[actual].addTo(MAP);
+    }));
+    orden[0].addTo(MAP);
+    L.control.layers(capas, null, {position: 'topright'}).addTo(MAP);
+    LAYER = L.layerGroup().addTo(MAP);
+  }
+  LAYER.clearLayers();
+  const pts = [];
+  rows.filter(p => p.lat != null).forEach(p => {
+    const v = veredicto(p);
+    const m = L.circleMarker([p.lat, p.lng], {radius: 8 + Math.min(6, (p.acres || 0) / 2), color: '#fff', weight: 2,
+      fillColor: COLOR[v.k], fillOpacity: p.geo_aprox ? .5 : .95, dashArray: p.geo_aprox ? '3' : null});
+    m.bindPopup(`<b>${esc(p.condado)} · ${esc(p.ciudad || 'Rural')}</b><br>${esc(p.titulo || '')}<br>
+      ${verPill(v, false)}<br>${p.geo_aprox?'<i>Ubicación aproximada</i><br>':''}Costo total ${money(costoTotal(p))}<br><a href="#${domId(p)}" data-go="${domId(p)}">Ver tarjeta</a>`);
+    m.addTo(LAYER); pts.push([p.lat, p.lng]);
+  });
+  const sin = rows.length - pts.length;
+  $('sinUbic').textContent = sin ? `${sin} sin ubicación exacta (no salen en el mapa)` : '';
+  if (pts.length) MAP.fitBounds(pts, {padding: [30, 30], maxZoom: 14});
+}
+
+function won(){
+  const g = DATA.ganadas || [];
+  if(!g.length){
+    $('won').innerHTML = `<div class="empty">Aquí vas a ver las que ganes y cuántos días faltan para que sean tuyas.</div>`;
+    return;
+  }
+  $('won').innerHTML = `<div class="won">${g.map(w => {
+    const total = w.dias_redencion || 180, left = Math.max(0, w.dias_restantes);
+    const pc = Math.min(100, Math.round((1 - left/total) * 100));
+    return `<div class="wcard">
+      <div class="meta">${esc(w.condado)} · ${esc(w.cuenta)}</div>
+      <div class="title">${esc(w.descripcion || '')}</div>
+      <div class="bar"><i style="width:${pc}%"></i></div>
+      <div class="meta">${left>0?`Faltan ${left} días`:'Redención terminada'} · vence ${fdate(w.vence)}</div>
+      <div class="tags"><span class="tag">Pagaste ${money(w.precio)}</span><span class="tag ok">Si redimen: ${money(w.si_redimen_recibes)}</span></div>
+      ${w.notas?`<div class="sub">${esc(w.notas)}</div>`:''}
+    </div>`;}).join('')}</div>`;
+}
+
+function fechas(){
+  const fs = [...new Set(DATA.propiedades.map(p => p.fecha_subasta))].sort().reverse();
+  $('fFecha').innerHTML = fs.map(f => `<option value="${f}">Subasta ${fdate(f)}${f===DATA.proxima_subasta?' (próxima)':''}</option>`).join('') +
+    '<option value="">Todas las subastas</option>';
+  $('fFecha').value = fs.includes(DATA.proxima_subasta) ? DATA.proxima_subasta : (fs[0] || '');
+}
+
+function save(){ store.set('demo_subastasFiltros', {c:$('fCondado').value, a:$('fAcres').value, b:$('fBaldio').checked,
+  x:$('fCancel').checked, v:$('fVer').value, f:$('fFav').checked}); }
+function load(){ const f = store.get('demo_subastasFiltros', null); if(!f) return;
+  $('fCondado').value=f.c||''; $('fAcres').value=f.a||0; $('fBaldio').checked=!!f.b; $('fCancel').checked=f.x!==false;
+  $('fVer').value=f.v||''; $('fFav').checked=!!f.f; }
+
+function card(p, i){
+  const off = cancelada(p), v = veredicto(p), k = key(p), done = CHK[k] || [];
+  const calle = p.direccion ? titleCase(p.direccion.split(',')[0]) : '';
+  const t = costoTotal(p);
+  const tags = [
+    tagBtn(v.k==='vale'?'ok':v.k==='pasar'?'bad':'warn', 'Por qué este veredicto', 'ver'),
+    p.valor ? (p.conviene ? tagBtn('ok','Buen precio','precio') : tagBtn('bad','Caro','precio')) : '',
+    p.flood_zona ? (p.flood_riesgo ? tagBtn('bad',`Zona de inundación ${p.flood_zona}`,'flood') : tagBtn('ok','Fuera de zona de inundación','flood')) : '',
+    p.cad_ok ? (p.homestead ? tagBtn('bad','Homestead: 2 años de redención','exen')
+      : p.agricola ? tagBtn('warn','Uso agrícola: 2 años de redención','exen')
+      : tagBtn('ok','Sin homestead ni ag (180 días)','exen')) : tagBtn('','Exenciones sin revisar','exen'),
+    p.baldio === true ? tagBtn('ok', p.cad_ok ? 'Baldío (según el CAD)' : 'Baldío','baldio') : '',
+    herencia(p) ? tagBtn('bad','Herencia: revisar título','herencia') : '',
+    anios(p) ? tagBtn('warn',`+${anios(p)} año${anios(p)>1?'s':''} de impuestos por pagar`,'impuestos') : ''
+  ].join('');
+  return `<article class="prop${off?' off':''}" id="${domId(p)}" data-i="${i}">
+    ${satBox(p)}
+    <div>
+      <div class="head"><div>${verPill(v)}</div>
+        <button type="button" class="fav${FAVS.has(k)?' on':''}" data-fav title="Favorita" aria-label="Marcar como favorita">★</button></div>
+      <dl class="ficha">
+        <dt>Condado</dt><dd class="cond">${esc(p.condado)}</dd>
+        <dt>Ciudad</dt><dd>${esc(p.ciudad || 'Sin ciudad (rural)')}</dd>
+        <dt>Dirección</dt><dd>${esc(calle || 'Sin dirección en la lista')}</dd>
+        <dt>Descripción</dt><dd class="desc">${esc(p.titulo || 'Propiedad')}${p.zona?` <span class="z">· ${esc(p.zona)}</span>`:''}${p.tipo==='Reventa'?' <span class="z">· Reventa</span>':''}${off?' <span class="z">· Cancelada</span>':''}</dd>
+      </dl>
+      <div class="tags">${tags}</div>
+      <div class="exp"></div>
+      <div class="links">
+                <a href="#" data-exp="info">Más info y pendientes <span class="prog">(${done.length}/${CHECKS.length})</span></a>
+      </div>
+      <div class="legal">
+        <b>Cuenta en el CAD:</b> ${esc(geoId(p))} · <b>Caso:</b> ${esc(p.cause)}<br>
+        ${p.cad_ok ? `<b>Dueño:</b> ${esc(p.dueno)} · <b>Construcción:</b> ${p.construccion ? money(p.construccion) : '$0'}${p.exenciones ? ` · <b>Exenciones:</b> ${esc(p.exenciones)}` : ''}<br>` : ''}
+        ${esc(p.legal)}<br>
+        <a href="${OFICINA_IMPUESTOS[p.condado]}" target="_blank" rel="noopener">Oficina de impuestos</a>
+        <div class="check"><b>Mis pendientes</b>
+          ${CHECKS.map((c, j) => `<label><input type="checkbox" data-chk="${j}"${done.includes(j)?' checked':''}> ${c}</label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="nums">
+      <div><div class="l">Mínimo</div><div class="n">${money(p.minimo)}</div></div>
+      <div><div class="l">Valor</div><div class="n">${money(p.valor)}</div></div>
+      <div class="bid"><div class="l">Pagar hasta</div><div class="n">${money(p.puja_max)}</div></div>
+      <hr>
+      <div style="cursor:pointer" data-exp="costo"><div class="l">Costo total ⓘ</div><div class="n">${money(t)}</div>
+        <div class="s">${p.valor ? (t < p.valor ? `${pct(1 - t/p.valor)} abajo del valor` : 'más que el valor') : ''}</div></div>
+      <div class="red" style="cursor:pointer" data-exp="costo"><div class="l">Si la recuperan</div><div class="n">+${money(ganaSiRedimen(p))}</div><div class="s">ganas 25%</div></div>
+    </div>
+  </article>`;
+}
+
+function list(){
+  const f = {fecha:$('fFecha').value, c:$('fCondado').value, a:+$('fAcres').value||0, b:$('fBaldio').checked,
+             x:$('fCancel').checked, v:$('fVer').value, fav:$('fFav').checked, q:$('fQ').value.trim().toLowerCase()};
+  const orden = {vale: 0, revisar: 1, pasar: 2};
+  const rows = DATA.propiedades.filter(p =>
+    (!f.fecha || p.fecha_subasta === f.fecha) && (!f.c || p.condado === f.c) &&
+    (!f.a || (p.acres || 0) >= f.a) && (!f.b || p.baldio === true) &&
+    (!f.x || !cancelada(p)) && (!f.v || veredicto(p).k === f.v) && (!f.fav || FAVS.has(key(p))) &&
+    (!f.q || [p.direccion,p.ciudad,p.legal,p.cuenta,p.cause,p.zona].join(' ').toLowerCase().includes(f.q))
+  ).sort((a,b) => orden[veredicto(a).k] - orden[veredicto(b).k] || (b.score||0) - (a.score||0));
+  $('count').textContent = `${rows.length} propiedad${rows.length===1?'':'es'}`;
+  window.ROWS = rows;
+  $('list').innerHTML = rows.length ? rows.map(card).join('') : '<div class="empty">Nada con estos filtros.</div>';
+  mapa(rows);
+}
+
+function irA(id){
+  let el = $(id);
+  if (!el) { // está filtrada: quita filtros y vuelve a intentar
+    $('fFecha').value=''; $('fCondado').value=''; $('fVer').value=''; $('fAcres').value=0;
+    $('fBaldio').checked=false; $('fFav').checked=false; $('fCancel').checked=false; $('fQ').value=''; list(); el = $(id);
+  }
+  if (!el) return;
+  el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+}
+
+/* ---------- Eventos ---------- */
+['fFecha','fCondado','fVer','fAcres','fBaldio','fFav','fCancel','fQ'].forEach(id =>
+  $(id).addEventListener('input', () => { save(); list(); }));
+
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { e.preventDefault(); irA(go.dataset.go); }
+});
+
+$('list').addEventListener('click', e => {
+  const art = e.target.closest('article'); if (!art) return;
+  const p = window.ROWS[+art.dataset.i], k = key(p);
+  if (e.target.closest('[data-fav]')) {
+    FAVS.has(k) ? FAVS.delete(k) : FAVS.add(k);
+    store.set('demo_subastasFav', [...FAVS]);
+    e.target.closest('[data-fav]').classList.toggle('on', FAVS.has(k));
+    $('kFav').textContent = FAVS.size; return;
+  }
+  const cad = e.target.closest('a.cad');
+  if (cad) { if (p.cad_detalle) return;  // va directo a la propiedad
+    try { navigator.clipboard.writeText(cad.dataset.geo); } catch(_){}
+    cad.textContent = 'Cuenta copiada: pégala en el buscador'; return; }
+  const b = e.target.closest('[data-exp]'); if (!b) return;
+  e.preventDefault();
+  if (b.dataset.exp === 'info') { art.querySelector('.legal').classList.toggle('show'); return; }
+  const box = art.querySelector('.exp'), was = b.classList.contains('on');
+  art.querySelectorAll('.on[data-exp]').forEach(t => t.classList.remove('on'));
+  if (was) { box.classList.remove('show'); return; }
+  b.classList.add('on'); box.innerHTML = EXP[b.dataset.exp](p); box.classList.add('show');
+});
+
+$('list').addEventListener('change', e => {
+  const c = e.target.closest('[data-chk]'); if (!c) return;
+  const art = c.closest('article'), k = key(window.ROWS[+art.dataset.i]);
+  const done = [...art.querySelectorAll('[data-chk]:checked')].map(x => +x.dataset.chk);
+  CHK[k] = done; store.set('demo_subastasCheck', CHK);
+  art.querySelector('.prog').textContent = `(${done.length}/${CHECKS.length})`;
+});
+
+// La guía se abre sola la primera vez.
+if (!store.get('demo_subastasGuiaVista', false)) { $('guia').open = true; store.set('demo_subastasGuiaVista', true); }
+
+const DEMO = {"actualizado": "2026-12-14T09:00:00-06:00", "proxima_subasta": "2027-01-05", "avisos": ["Demo: todas las propiedades, montos y dueños de este panel son inventados."], "propiedades": [{"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-001", "cuenta": "DEMO-1001", "direccion": "4832 Chachalaca Dr, Mission, TX", "ciudad": "Mission", "zona": "Subdivisión de ejemplo", "titulo": "Bodega pequeña", "legal": "Lote 22, bloque 5, subdivisión de ejemplo (0.25 acres). Datos inventados para el demo.", "acres": 0.25, "baldio": false, "minimo": 18020.0, "valor": 61900.0, "puja_max": 29550.0, "conviene": true, "impuestos_est": 0.0, "score": 32, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.26495691116996, "lng": -98.29075084572777, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": true, "agricola": false, "exenciones": "HS", "construccion": 37100.0, "anio_construccion": "1994", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-002", "cuenta": "DEMO-1002", "direccion": "Granjeno St, Los Fresnos, TX", "ciudad": "Los Fresnos", "zona": "Colonia de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 24, bloque 12, subdivisión de ejemplo (0.4 acres). Datos inventados para el demo.", "acres": 0.4, "baldio": true, "minimo": 4930.0, "valor": 19300.0, "puja_max": 6100.0, "conviene": true, "impuestos_est": 0.0, "score": 53, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.081376839013814, "lng": -97.5250745218072, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Reventa", "cause": "DEMO-2027-003", "cuenta": "DEMO-1003", "direccion": "9732 Ebony Rd, Weslaco, TX", "ciudad": "Weslaco", "zona": "Subdivisión de ejemplo", "titulo": "Bodega pequeña", "legal": "Lote 36, bloque 12, subdivisión de ejemplo (0.18 acres). Datos inventados para el demo.", "acres": 0.18, "baldio": false, "minimo": 7590.0, "valor": 57900.0, "puja_max": 25900.0, "conviene": true, "impuestos_est": 1448.0, "score": 30, "riesgos": "+1 año de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.15187801559884, "lng": -97.99108901599361, "geo_aprox": false, "flood_zona": "AE", "flood_riesgo": true, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": true, "agricola": false, "exenciones": "HS", "construccion": 34700.0, "anio_construccion": "1986", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-004", "cuenta": "DEMO-1004", "direccion": "Palo Verde St, Harlingen, TX", "ciudad": "Harlingen", "zona": "", "titulo": "Lote rural", "legal": "Lote 2, bloque 1, subdivisión de ejemplo (7.5 acres). Datos inventados para el demo.", "acres": 7.5, "baldio": true, "minimo": 65150.0, "valor": 189600.0, "puja_max": 99800.0, "conviene": true, "impuestos_est": 0.0, "score": 75, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.203467760660995, "lng": -97.69842122469639, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": true, "exenciones": "AG", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-005", "cuenta": "DEMO-1005", "direccion": "4357 Chachalaca Dr, Rural, TX", "ciudad": null, "zona": "Subdivisión de ejemplo", "titulo": "Casa con terreno", "legal": "Lote 14, bloque 6, subdivisión de ejemplo (3.2 acres). Datos inventados para el demo.", "acres": 3.2, "baldio": false, "minimo": 45820.0, "valor": 143300.0, "puja_max": 70750.0, "conviene": true, "impuestos_est": 3582.0, "score": 36, "riesgos": "+1 año de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.416153319352027, "lng": -98.1484034149788, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": true, "agricola": false, "exenciones": "HS", "construccion": 86000.0, "anio_construccion": "1978", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-006", "cuenta": "DEMO-1006", "direccion": "Granjeno St, Brownsville, TX", "ciudad": "Brownsville", "zona": "Colonia de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 16, bloque 10, subdivisión de ejemplo (0.4 acres). Datos inventados para el demo.", "acres": 0.4, "baldio": true, "minimo": 5880.0, "valor": 18900.0, "puja_max": 5900.0, "conviene": true, "impuestos_est": 0.0, "score": 52, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 25.964364169577816, "lng": -97.48746472340773, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-007", "cuenta": "DEMO-1007", "direccion": "5967 Citrus Grove Rd, Edinburg, TX", "ciudad": "Edinburg", "zona": "Colonia de ejemplo", "titulo": "Casa móvil con lote", "legal": "Lote 19, bloque 5, subdivisión de ejemplo (3.2 acres). Datos inventados para el demo.", "acres": 3.2, "baldio": false, "minimo": 32340.0, "valor": 139900.0, "puja_max": 72450.0, "conviene": true, "impuestos_est": 0.0, "score": 29, "riesgos": "Herencia", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.260245971458097, "lng": -98.19293550856213, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": true, "agricola": false, "exenciones": "HS", "construccion": 83900.0, "anio_construccion": "2003", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-008", "cuenta": "DEMO-1008", "direccion": "Citrus Grove Rd, Harlingen, TX", "ciudad": "Harlingen", "zona": "Subdivisión de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 26, bloque 2, subdivisión de ejemplo (0.18 acres). Datos inventados para el demo.", "acres": 0.18, "baldio": true, "minimo": 2090.0, "valor": 13700.0, "puja_max": 2700.0, "conviene": true, "impuestos_est": 356.0, "score": 50, "riesgos": "+1 año de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.194677503528048, "lng": -97.70993350185327, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-009", "cuenta": "DEMO-1009", "direccion": "6938 Granjeno St, Mission, TX", "ciudad": "Mission", "zona": "", "titulo": "Bodega pequeña", "legal": "Lote 4, bloque 3, subdivisión de ejemplo (2.5 acres). Datos inventados para el demo.", "acres": 2.5, "baldio": false, "minimo": 20650.0, "valor": 114000.0, "puja_max": 58200.0, "conviene": true, "impuestos_est": 0.0, "score": 43, "riesgos": "", "estatus": "Cancelada", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.214061499036436, "lng": -98.30459801837509, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 68400.0, "anio_construccion": "1994", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-010", "cuenta": "DEMO-1010", "direccion": "Ebony Rd, San Benito, TX", "ciudad": "San Benito", "zona": "Subdivisión de ejemplo", "titulo": "Lote rural", "legal": "Lote 34, bloque 3, subdivisión de ejemplo (1.1 acres). Datos inventados para el demo.", "acres": 1.1, "baldio": true, "minimo": 8410.0, "valor": 26100.0, "puja_max": 7800.0, "conviene": false, "impuestos_est": 2036.0, "score": 0, "riesgos": "+3 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.118798859152278, "lng": -97.57770230757016, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-011", "cuenta": "DEMO-1011", "direccion": "4942 Nopal Ln, Edinburg, TX", "ciudad": "Edinburg", "zona": "", "titulo": "Casa con terreno", "legal": "Lote 37, bloque 11, subdivisión de ejemplo (3.2 acres). Datos inventados para el demo.", "acres": 3.2, "baldio": false, "minimo": 47000.0, "valor": 142000.0, "puja_max": 62950.0, "conviene": true, "impuestos_est": 10650.0, "score": 26, "riesgos": "+3 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.251711643373042, "lng": -98.19976517881155, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 85200.0, "anio_construccion": "1994", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-012", "cuenta": "DEMO-1012", "direccion": "7154 Palo Verde St, Los Fresnos, TX", "ciudad": "Los Fresnos", "zona": "Subdivisión de ejemplo", "titulo": "Casa móvil con lote", "legal": "Lote 18, bloque 7, subdivisión de ejemplo (0.18 acres). Datos inventados para el demo.", "acres": 0.18, "baldio": false, "minimo": 40010.0, "valor": 96700.0, "puja_max": 43650.0, "conviene": true, "impuestos_est": 5028.0, "score": 18, "riesgos": "+2 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.049463341187874, "lng": -97.52040568517315, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": true, "agricola": false, "exenciones": "HS", "construccion": 58000.0, "anio_construccion": "1978", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-013", "cuenta": "DEMO-1013", "direccion": "Palo Verde St, Edinburg, TX", "ciudad": "Edinburg", "zona": "", "titulo": "Terreno baldío", "legal": "Lote 31, bloque 6, subdivisión de ejemplo (0.4 acres). Datos inventados para el demo.", "acres": 0.4, "baldio": true, "minimo": 7100.0, "valor": 19100.0, "puja_max": 5050.0, "conviene": false, "impuestos_est": 955.0, "score": 1, "riesgos": "+2 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.26995858797502, "lng": -98.14280660036313, "geo_aprox": false, "flood_zona": "AE", "flood_riesgo": true, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-014", "cuenta": "DEMO-1014", "direccion": "Sabal Palm Rd, Rural, TX", "ciudad": null, "zona": "Colonia de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 22, bloque 12, subdivisión de ejemplo (1.1 acres). Datos inventados para el demo.", "acres": 1.1, "baldio": true, "minimo": 17230.0, "valor": 38000.0, "puja_max": 16400.0, "conviene": false, "impuestos_est": 0.0, "score": 0, "riesgos": "Herencia", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.278109807149438, "lng": -97.58553100828637, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Reventa", "cause": "DEMO-2027-015", "cuenta": "DEMO-1015", "direccion": "Ebony Rd, Rural, TX", "ciudad": null, "zona": "", "titulo": "Lote residencial", "legal": "Lote 29, bloque 2, subdivisión de ejemplo (1.8 acres). Datos inventados para el demo.", "acres": 1.8, "baldio": true, "minimo": 10740.0, "valor": 48200.0, "puja_max": 22000.0, "conviene": true, "impuestos_est": 0.0, "score": 59, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.420130855207177, "lng": -98.26866247312782, "geo_aprox": false, "flood_zona": "AE", "flood_riesgo": true, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-016", "cuenta": "DEMO-1016", "direccion": "Granjeno St, Rural, TX", "ciudad": null, "zona": "Colonia de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 20, bloque 7, subdivisión de ejemplo (0.25 acres). Datos inventados para el demo.", "acres": 0.25, "baldio": true, "minimo": 2580.0, "valor": 14600.0, "puja_max": 2750.0, "conviene": true, "impuestos_est": 759.0, "score": 45, "riesgos": "+2 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.2538330596301, "lng": -97.51058889708045, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2027-01-05", "tipo": "Reventa", "cause": "DEMO-2027-017", "cuenta": "DEMO-1017", "direccion": "Citrus Grove Rd, Mercedes, TX", "ciudad": "Mercedes", "zona": "Colonia de ejemplo", "titulo": "Parcela agrícola", "legal": "Lote 39, bloque 1, subdivisión de ejemplo (2.5 acres). Datos inventados para el demo.", "acres": 2.5, "baldio": true, "minimo": 7520.0, "valor": 72400.0, "puja_max": 35300.0, "conviene": true, "impuestos_est": 0.0, "score": 63, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.15004885469938, "lng": -97.91761427718096, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2027-01-05", "tipo": "Subasta", "cause": "DEMO-2027-018", "cuenta": "DEMO-1018", "direccion": "Sabal Palm Rd, Rural, TX", "ciudad": null, "zona": "", "titulo": "Terreno de uso mixto", "legal": "Lote 39, bloque 1, subdivisión de ejemplo (10.2 acres). Datos inventados para el demo.", "acres": 10.2, "baldio": true, "minimo": 62340.0, "valor": 167900.0, "puja_max": 87850.0, "conviene": true, "impuestos_est": 0.0, "score": 83, "riesgos": "", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.349936333081207, "lng": -97.85926551395106, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-019", "cuenta": "DEMO-1019", "direccion": "Sabal Palm Rd, Rural, TX", "ciudad": null, "zona": "Subdivisión de ejemplo", "titulo": "Lote rural", "legal": "Lote 32, bloque 3, subdivisión de ejemplo (1.8 acres). Datos inventados para el demo.", "acres": 1.8, "baldio": true, "minimo": 26810.0, "valor": 54100.0, "puja_max": 23900.0, "conviene": false, "impuestos_est": 1352.0, "score": 11, "riesgos": "+1 año de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.454717200169537, "lng": -98.307999179085, "geo_aprox": false, "flood_zona": "AE", "flood_riesgo": true, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-020", "cuenta": "DEMO-1020", "direccion": "3251 Citrus Grove Rd, Harlingen, TX", "ciudad": "Harlingen", "zona": "Colonia de ejemplo", "titulo": "Casa móvil con lote", "legal": "Lote 26, bloque 8, subdivisión de ejemplo (3.2 acres). Datos inventados para el demo.", "acres": 3.2, "baldio": false, "minimo": 67610.0, "valor": 149300.0, "puja_max": 65950.0, "conviene": false, "impuestos_est": 11645.0, "score": 0, "riesgos": "+3 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.17780566998976, "lng": -97.71981643560542, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 89600.0, "anio_construccion": "1978", "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-021", "cuenta": "DEMO-1021", "direccion": "Chachalaca Dr, Edinburg, TX", "ciudad": "Edinburg", "zona": "Colonia de ejemplo", "titulo": "Lote residencial", "legal": "Lote 32, bloque 7, subdivisión de ejemplo (10.2 acres). Datos inventados para el demo.", "acres": 10.2, "baldio": true, "minimo": 79670.0, "valor": 277300.0, "puja_max": 127200.0, "conviene": true, "impuestos_est": 20798.0, "score": 71, "riesgos": "+3 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.318803927754864, "lng": -98.15067915736311, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-022", "cuenta": "DEMO-1022", "direccion": "Nopal Ln, Rural, TX", "ciudad": null, "zona": "", "titulo": "Terreno de uso mixto", "legal": "Lote 33, bloque 3, subdivisión de ejemplo (7.5 acres). Datos inventados para el demo.", "acres": 7.5, "baldio": true, "minimo": 67620.0, "valor": 185400.0, "puja_max": 87850.0, "conviene": true, "impuestos_est": 9641.0, "score": 50, "riesgos": "Herencia; +2 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.265136422783463, "lng": -97.76473277729727, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-023", "cuenta": "DEMO-1023", "direccion": "Mesquite Ln, Donna, TX", "ciudad": "Donna", "zona": "Colonia de ejemplo", "titulo": "Terreno de uso mixto", "legal": "Lote 24, bloque 7, subdivisión de ejemplo (3.2 acres). Datos inventados para el demo.", "acres": 3.2, "baldio": true, "minimo": 8260.0, "valor": 68600.0, "puja_max": 33250.0, "conviene": true, "impuestos_est": 0.0, "score": 51, "riesgos": "Herencia", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.151765553354963, "lng": -98.03417814484632, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-024", "cuenta": "DEMO-1024", "direccion": "Sabal Palm Rd, La Feria, TX", "ciudad": "La Feria", "zona": "Subdivisión de ejemplo", "titulo": "Lote residencial", "legal": "Lote 9, bloque 7, subdivisión de ejemplo (2.5 acres). Datos inventados para el demo.", "acres": 2.5, "baldio": true, "minimo": 34600.0, "valor": 82600.0, "puja_max": 36650.0, "conviene": true, "impuestos_est": 4295.0, "score": 46, "riesgos": "+2 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.12749486273771, "lng": -97.8453187100832, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Hidalgo", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-025", "cuenta": "DEMO-1025", "direccion": "Citrus Grove Rd, Pharr, TX", "ciudad": "Pharr", "zona": "Colonia de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 8, bloque 1, subdivisión de ejemplo (0.6 acres). Datos inventados para el demo.", "acres": 0.6, "baldio": true, "minimo": 5640.0, "valor": 23800.0, "puja_max": 8600.0, "conviene": true, "impuestos_est": 0.0, "score": 39, "riesgos": "Herencia", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.145484204700033, "lng": -98.15408045815059, "geo_aprox": false, "flood_zona": "AE", "flood_riesgo": true, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}, {"condado": "Cameron", "fecha_subasta": "2026-12-01", "tipo": "Subasta", "cause": "DEMO-2026-026", "cuenta": "DEMO-1026", "direccion": "Sabal Palm Rd, La Feria, TX", "ciudad": "La Feria", "zona": "Colonia de ejemplo", "titulo": "Terreno baldío", "legal": "Lote 23, bloque 8, subdivisión de ejemplo (2.5 acres). Datos inventados para el demo.", "acres": 2.5, "baldio": true, "minimo": 11850.0, "valor": 59700.0, "puja_max": 25250.0, "conviene": true, "impuestos_est": 3104.0, "score": 52, "riesgos": "+2 años de impuestos", "estatus": "Activa", "mapa": "", "cad": "", "pdf": "", "visto": "", "lat": 26.19922012206161, "lng": -97.82377253449552, "geo_aprox": false, "flood_zona": "X", "flood_riesgo": false, "geo_v": 1, "cad_ok": true, "dueno": "Dueño de ejemplo", "homestead": false, "agricola": false, "exenciones": "", "construccion": 0, "anio_construccion": null, "zonificacion": null, "situs": null, "cad_detalle": null}], "ganadas": [{"condado": "Hidalgo", "cuenta": "DEMO-0007", "descripcion": "Terreno baldío de ejemplo, 2.5 acres", "dias_redencion": 180, "dias_restantes": 64, "vence": "2027-02-20", "precio": 8400, "si_redimen_recibes": 10500, "notas": "Ejemplo: así se ve una propiedad ganada esperando la redención."}]};
+DATA = DEMO; load(); kpis(); topTres(); won(); fechas(); list();
+</script>
+</body>
+</html>
