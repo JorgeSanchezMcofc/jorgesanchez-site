@@ -61,7 +61,7 @@
       "f.review": "Review request",
       "err.name": "Add a name.", "err.contact": "Add a phone number or an email so we can reply.",
       "done.h3": "Request ready",
-      "done.p": "This preview is not connected to an inbox yet, so nothing was sent. Copy the request or keep editing.",
+      "done.p": "Send it to info@stainlessrentals.com from your email app, or call (913) 210-1685.", "done.send": "Send by email", "done.call": "Call",
       "done.label": "Request text", "done.copy": "Copy request", "done.copied": "Copied", "done.copyFail": "Select the text above and copy it.", "done.edit": "Keep editing",
       "sum.title": "Quote request for Stainless Steel Specialists",
       "sum.equipment": "Equipment", "sum.none": "No equipment selected. See notes.",
@@ -119,7 +119,7 @@
       "f.review": "Revisar solicitud",
       "err.name": "Escribe un nombre.", "err.contact": "Agrega un teléfono o un correo para poder responderte.",
       "done.h3": "Solicitud lista",
-      "done.p": "Esta vista previa aún no está conectada a un correo, así que no se envió nada. Copia la solicitud o sigue editando.",
+      "done.p": "Envíala a info@stainlessrentals.com desde tu correo, o llama al (913) 210-1685.", "done.send": "Enviar por correo", "done.call": "Llamar",
       "done.label": "Texto de la solicitud", "done.copy": "Copiar solicitud", "done.copied": "Copiada", "done.copyFail": "Selecciona el texto de arriba y cópialo.", "done.edit": "Seguir editando",
       "sum.title": "Solicitud de cotización para Stainless Steel Specialists",
       "sum.equipment": "Equipo", "sum.none": "Sin equipo seleccionado. Ver notas.",
@@ -316,7 +316,9 @@
   }
 
   function showSummary(moveFocus) {
-    $("#done-text").value = summaryText();
+    const txt = summaryText();
+    $("#done-text").value = txt;
+    $("#done-send").href = "mailto:info@stainlessrentals.com?subject=" + encodeURIComponent("Quote request" + (state.form.company ? " - " + state.form.company : "")) + "&body=" + encodeURIComponent(txt);
     $("#req").hidden = true;
     $("#done").hidden = false;
     $("#done-hint").textContent = "";

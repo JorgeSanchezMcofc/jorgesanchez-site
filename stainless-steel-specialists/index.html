@@ -347,11 +347,13 @@ h3,p,ul,ol,dl,dd,figure{margin:0} ul,ol{padding:0;list-style:none} a{color:inher
         </form>
         <div class="done" id="done" hidden>
           <h3 id="done-h" tabindex="-1" data-i18n="done.h3">Request ready</h3>
-          <p data-i18n="done.p">This preview is not connected to an inbox yet, so nothing was sent. Copy the request or keep editing.</p>
+          <p data-i18n="done.p">Send it to info@stainlessrentals.com from your email app, or call (913) 210-1685.</p>
           <label for="done-text" data-i18n="done.label">Request text</label>
           <textarea id="done-text" readonly></textarea>
           <div class="done-act">
-            <button type="button" class="btn" id="done-copy" data-i18n="done.copy">Copy request</button>
+            <a class="btn" id="done-send" href="mailto:info@stainlessrentals.com" data-i18n="done.send">Send by email</a>
+            <a class="btn ghost" href="tel:+19132101685" data-i18n="done.call">Call</a>
+            <button type="button" class="btn ghost" id="done-copy" data-i18n="done.copy">Copy request</button>
             <button type="button" class="btn ghost" id="done-edit" data-i18n="done.edit">Keep editing</button>
           </div>
           <p class="done-hint" id="done-hint" role="status"></p>
@@ -390,8 +392,8 @@ body.has-bar{padding-bottom:68px}
         <p class="foot-tag" data-i18n="foot.tag">Oilfield equipment rentals</p>
       </div>
       <dl>
-        <dt data-i18n="foot.phone">Phone</dt><dd data-i18n="foot.pending">Pending</dd>
-        <dt data-i18n="foot.email">Email</dt><dd data-i18n="foot.pending">Pending</dd>
+        <dt data-i18n="foot.phone">Phone</dt><dd><a href="tel:+19132101685">(913) 210-1685</a></dd>
+        <dt data-i18n="foot.email">Email</dt><dd><a href="mailto:info@stainlessrentals.com">info@stainlessrentals.com</a></dd>
         <dt data-i18n="foot.area">Service area</dt><dd data-i18n="foot.areaValue">Texas, Oklahoma, Arkansas and Mexico</dd>
       </dl>
     </div>
