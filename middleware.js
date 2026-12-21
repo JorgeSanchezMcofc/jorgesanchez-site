@@ -4,10 +4,12 @@
 // /spending/demo queda abierto: usa datos inventados y lo enlaza el portafolio.
 // Ojo: jorgesanchez.me corre en GitHub Pages (redeploy 12-18); este candado solo corre en jorgesanchez-site.vercel.app (las páginas de jorgesanchez.me redirigen ahí).
 
+// stainlessrentals.com (y www) → muestra jorgesanchez.me/stainless-steel-specialists con su propio dominio.
+
 // También: energycheck.jorgesanchez.me → jorgesanchez.me/energycheck/ (y /host → pantalla del host).
 
 export const config = {
-  matcher: ['/', '/host', '/subastas', '/subastas/:path*', '/spending', '/spending/:path*'],
+  matcher: ['/', '/:path*'],
 };
 
 const LOCKS = [
@@ -57,6 +59,18 @@ function page(lock, error = '') {
 
 export default async function middleware(request) {
   const host = (request.headers.get('host') || new URL(request.url).hostname).toLowerCase();
+  if (host === 'www.stainlessrentals.com') {
+    const u = new URL(request.url);
+    return new Response(null, { status: 308, headers: { location: 'https://stainlessrentals.com' + u.pathname + u.search } });
+  }
+  if (host === 'stainlessrentals.com') {
+    const u = new URL(request.url);
+    let p = u.pathname;
+    if (p.startsWith('/stainless-steel-specialists')) p = p.slice('/stainless-steel-specialists'.length) || '/';
+    if (p === '/') p = '/index.html';
+    const dest = new URL('/stainless-steel-specialists' + p + u.search, request.url);
+    return new Response(null, { headers: { 'x-middleware-rewrite': dest.toString() } });
+  }
   if (host.startsWith('energycheck.')) {
     const u = new URL(request.url);
     const dest = u.pathname.startsWith('/host')
