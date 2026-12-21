@@ -13,10 +13,10 @@
 
   const TEXT = {
     en: {
-      "ribbon": "Preview. Phone, email and service area are pending.",
+      "ribbon": "Preview. Phone and email are pending.",
       "nav.rates": "Equipment", "nav.how": "How it works", "nav.faq": "Questions", "nav.quote": "Request a quote",
       "hero.h1": "Rent the whole location on one ticket.",
-      "hero.sub": "Steel and stainless tanks, power, light, mats and iron for drilling, completion and production crews. Starting rates are posted for everything we can price up front.",
+      "hero.sub": "Steel and stainless tanks, power, light, mats and iron for oilfield crews in Texas, Oklahoma, Arkansas and Mexico. Starting rates are posted for everything we can price up front.",
       "hero.cta1": "Build a quote", "hero.cta2": "See rates",
       "hero.alt": "Stainless steel frac tanks lined up on a well pad at dusk",
       "stamp.per": "a day",
@@ -56,7 +56,7 @@
       "quote.sep1": "1 item is priced separately.", "quote.sepN": "{n} items are priced separately.",
       "line.hourly": "{amt} per hour, billed separately", "line.quoted": "Quoted per job", "line.each": "{amt} for {d} days", "line.each1": "{amt} for 1 day",
       "f.name": "Name", "f.company": "Company", "f.phone": "Phone", "f.email": "Email",
-      "f.site": "Lease or location", "f.sitePh": "County, lease name or GPS pin",
+      "f.site": "Lease or location", "f.sitePh": "County or municipality, lease name or GPS pin",
       "f.start": "Start date", "f.notes": "Notes", "f.notesPh": "Access, hours, anything we should know",
       "f.review": "Review request",
       "err.name": "Add a name.", "err.contact": "Add a phone number or an email so we can reply.",
@@ -67,14 +67,14 @@
       "sum.equipment": "Equipment", "sum.none": "No equipment selected. See notes.",
       "sum.length": "Rental length", "sum.days": "{d} days", "sum.day1": "1 day",
       "sum.est": "Estimated rental", "sum.estTail": "before delivery, fuel, cleaning and tax",
-      "foot.tag": "Oilfield equipment rentals", "foot.phone": "Phone", "foot.email": "Email", "foot.area": "Service area", "foot.pending": "Pending",
+      "foot.tag": "Oilfield equipment rentals", "foot.phone": "Phone", "foot.email": "Email", "foot.area": "Service area", "foot.areaValue": "Texas, Oklahoma, Arkansas and Mexico", "foot.pending": "Pending",
       "foot.note": "Starting rates as of December 2026, before delivery, fuel, cleaning and tax. Photos show typical equipment."
     },
     es: {
-      "ribbon": "Vista previa. Faltan teléfono, correo y zona de servicio.",
+      "ribbon": "Vista previa. Faltan teléfono y correo.",
       "nav.rates": "Equipo", "nav.how": "Cómo funciona", "nav.faq": "Preguntas", "nav.quote": "Pedir cotización",
       "hero.h1": "Renta toda la locación en un solo ticket.",
-      "hero.sub": "Tanques de acero y de acero inoxidable, energía, iluminación, rig mats y tubería de alta presión para perforación, terminación y producción. Publicamos tarifas base de todo lo que se puede cotizar por adelantado.",
+      "hero.sub": "Tanques de acero y de acero inoxidable, energía, iluminación, rig mats y tubería de alta presión para cuadrillas petroleras en Texas, Oklahoma, Arkansas y México. Publicamos tarifas base de todo lo que se puede cotizar por adelantado.",
       "hero.cta1": "Armar cotización", "hero.cta2": "Ver tarifas",
       "hero.alt": "Frac tanks de acero inoxidable alineados en una locación al anochecer",
       "stamp.per": "al día",
@@ -114,7 +114,7 @@
       "quote.sep1": "1 equipo se cotiza aparte.", "quote.sepN": "{n} equipos se cotizan aparte.",
       "line.hourly": "{amt} por hora, se cobra aparte", "line.quoted": "Se cotiza por trabajo", "line.each": "{amt} por {d} días", "line.each1": "{amt} por 1 día",
       "f.name": "Nombre", "f.company": "Empresa", "f.phone": "Teléfono", "f.email": "Correo",
-      "f.site": "Lease o locación", "f.sitePh": "Condado, nombre del lease o ubicación GPS",
+      "f.site": "Lease o locación", "f.sitePh": "Condado o municipio, nombre del lease o ubicación GPS",
       "f.start": "Fecha de inicio", "f.notes": "Notas", "f.notesPh": "Acceso, horarios, lo que debamos saber",
       "f.review": "Revisar solicitud",
       "err.name": "Escribe un nombre.", "err.contact": "Agrega un teléfono o un correo para poder responderte.",
@@ -125,7 +125,7 @@
       "sum.equipment": "Equipo", "sum.none": "Sin equipo seleccionado. Ver notas.",
       "sum.length": "Días de renta", "sum.days": "{d} días", "sum.day1": "1 día",
       "sum.est": "Renta estimada", "sum.estTail": "sin entrega, combustible, limpieza ni impuestos",
-      "foot.tag": "Renta de equipo petrolero", "foot.phone": "Teléfono", "foot.email": "Correo", "foot.area": "Zona de servicio", "foot.pending": "Pendiente",
+      "foot.tag": "Renta de equipo petrolero", "foot.phone": "Teléfono", "foot.email": "Correo", "foot.area": "Zona de servicio", "foot.areaValue": "Texas, Oklahoma, Arkansas y México", "foot.pending": "Pendiente",
       "foot.note": "Tarifas base a diciembre de 2026, sin entrega, combustible, limpieza ni impuestos. Las fotos muestran equipo representativo."
     }
   };
