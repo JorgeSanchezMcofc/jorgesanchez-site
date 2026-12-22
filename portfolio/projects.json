@@ -3,7 +3,7 @@
   "n": "McAllen Economic Pulse",
   "o": "McAllen Chamber",
   "c": "App / Dashboard",
-  "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen, plus a benchmark that compares 425 local industries with county, state and national Census data.",
+  "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen.",
   "l": "https://economicpulse.jorgesanchez.me",
   "ch": "flowchart LR\n  A[\"FRED\"] --> D[\"Apps Script\"]\n  B[\"BTS\"] --> D\n  C[\"Texas Open Data<br/>+ TRERC\"] --> D\n  D --> E{\"New data<br/>published?\"}\n  E -- No --> F[\"Keep last value\"]\n  E -- Yes --> G[\"Append to<br/>history sheet\"]\n  G --> H[\"9 indicators<br/>with history\"]\n  F --> H\n  H --> I[\"Dashboard + analysis<br/>Chamber and City\"]",
   "s": "mcallen-economic-pulse",
@@ -13,11 +13,6 @@
     "n": "Economic Pulse dashboard",
     "d": "Nine economic indicators with history, updated as new data is published.",
     "l": "https://economicpulse.jorgesanchez.me"
-   },
-   {
-    "n": "McAllen Business Benchmark",
-    "d": "Compares 425 industries in McAllen with Hidalgo County, Texas and the US using public Census data. A free alternative to paid market tools.",
-    "l": "https://claude.ai/artifact/FV998J7NRwkZLXapDvchTt"
    }
   ]
  },
@@ -305,6 +300,16 @@
   "ch": "flowchart LR\n  A[\"Exploding Topics<br/>Hacker News<br/>Product Hunt<br/>Google Trends\"] --> B[\"Weekly task<br/>every Monday\"]\n  B --> C[\"Score growth<br/>x demand\"]\n  C --> D[\"Group into<br/>6 to 8 picks\"]\n  D --> E{\"Already in<br/>the Valley?\"}\n  E --> F[\"Publish site<br/>EN and ES\"]\n  F --> G[\"Email summary\"]",
   "s": "trend-radar",
   "f": 3
+ },
+ {
+  "n": "McAllen Business Benchmark",
+  "o": "McAllen Chamber",
+  "c": "App / Dashboard",
+  "d": "Bilingual tool where a business owner picks an industry and location and sees how they compare, whether the market is growing, who their customers are and who they compete with. Built on public data for 425 Hidalgo County industries.",
+  "l": "https://jorgesanchez.me/mcallenbenchmark",
+  "ch": "flowchart TD\n  A[\"Owner picks industry<br/>and location\"] --> B[\"425 Hidalgo County industries<br/>Census, BLS, BEA, IRS\"]\n  B --> C{\"Local data<br/>published?\"}\n  C -- Yes --> D[\"Use county numbers\"]\n  C -- No --> E[\"Use Texas or US<br/>and label it\"]\n  D --> F[\"How you compare<br/>sales, pay, size, years open\"]\n  E --> F\n  F --> G[\"Is the market growing?<br/>jobs, firms, local economy\"]\n  G --> H[\"Who your customers are<br/>spending and demographics by ZIP\"]\n  H --> I[\"Competitor map<br/>permits + service directory\"]\n  I --> J[\"Best ZIPs to reach customers\"]",
+  "s": "mcallen-business-benchmark",
+  "f": 4
  },
  {
   "n": "Tesla Charge Lounge",

@@ -79,7 +79,19 @@ button{font:inherit;color:inherit}
 .feat p{margin:0;color:var(--muted)}
 .feat .go{margin-top:auto;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .feat .cover{aspect-ratio:auto;height:100%}
-@media(max-width:820px){.feat{grid-template-columns:1fr}.feat .cover{height:210px;order:-1}.feat .body{padding:22px 22px 24px}}
+.feat .fshot{display:flex;align-items:center;justify-content:center;padding:32px;background:radial-gradient(90% 80% at 100% 0%,rgba(212,168,67,.16),transparent 60%),#101010;border-left:1px solid var(--line)}
+.feat .frame{width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0e0e0e;box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.feat:hover .frame{transform:translateY(-4px)}
+.feat:hover .fshot .cover img{transform:none}
+.feat .bar{height:28px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#1d1d1d;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.feat .bar i{width:8px;height:8px;border-radius:50%;background:#3a3a3a;flex:none}
+.feat .bar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feat .fshot .cover{aspect-ratio:16/10;height:auto}
+.feat .acts-f{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.feat .acts-f .go{margin-top:0;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.feat .acts-f .go.live{display:inline-flex;align-items:center;gap:6px;color:var(--ink);border:1px solid var(--gold);border-radius:6px;padding:9px 14px}
+.feat .acts-f .go.live:hover{background:var(--gold);color:#141414}
+@media(max-width:820px){.feat{grid-template-columns:1fr}.feat .cover{height:210px;order:-1}.feat .fshot{order:-1;padding:16px;border-left:0;border-bottom:1px solid var(--line)}.feat .fshot .cover{height:auto}.feat .body{padding:22px 22px 24px}}
 
 .tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:100px;border:1px solid var(--line);color:var(--muted)}
@@ -289,9 +301,11 @@ function filtered() {
 }
 function drawFeat() {
   const f = DATA.filter(p => p.f).sort((a, b) => a.f - b.f);
-  $('#feat').innerHTML = f.map((p, i) => `<button type="button" class="feat" data-open="${esc(p.s)}">
+  const host = u => { try { return new URL(u).host + new URL(u).pathname.replace(/\/$/, ''); } catch (e) { return ''; } };
+  $('#feat').innerHTML = f.map((p, i) => `<article class="feat" data-open="${esc(p.s)}">
     <div class="body"><span class="num">0${i + 1} / 0${f.length}</span>${tagsHTML(p)}<h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
-    <span class="go">${p.ch ? 'See how it works' : 'See details'} →</span></div>${coverHTML(p)}</button>`).join('');
+    <div class="acts-f">${safe(p.l) ? `<a class="go live" href="${esc(p.l)}" target="_blank" rel="noopener">${esc(p.lt || 'Open live')} ↗</a>` : ''}<button type="button" class="go" data-open="${esc(p.s)}">${p.ch ? 'See how it works' : 'See details'} →</button></div></div>
+    <div class="fshot"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>${esc(safe(p.l) ? host(p.l) : p.n)}</span></div>${coverHTML(p)}</div></div></article>`).join('');
 }
 const cardHTML = p => `<article class="card${p.flow ? ' flow' : ''}">
     ${coverHTML(p)}<div class="body">${tagsHTML(p)}<h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>${inclHTML(p)}
@@ -362,7 +376,7 @@ function close() {
 }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') close(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('open')) close(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
+document.addEventListener('click', e => { if (e.target.closest('a')) return; const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { cur = b.dataset.f; drawGrid(); } });
 $('#q').addEventListener('input', e => { q = e.target.value; drawGrid(); });
 
