@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calabacita con Carne de Puerco y Elote</title>
-<meta name="description" content="Calabacita con Carne de Puerco y Elote. Con la foto del original y su transcripción.">
+<title>Calabacita con Carne de Puerco y Elote de Doña Gloria</title>
+<meta name="description" content="Calabacita con Carne de Puerco y Elote, receta de Doña Gloria (1945). Con la foto del original y su transcripción.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Calabacita con Carne de Puerco y Elote">
-<meta property="og:description" content="Calabacita con Carne de Puerco y Elote. Con la foto del original y su transcripción.">
+<meta property="og:title" content="Calabacita con Carne de Puerco y Elote de Doña Gloria">
+<meta property="og:description" content="Calabacita con Carne de Puerco y Elote, receta de Doña Gloria (1945). Con la foto del original y su transcripción.">
 <meta property="og:url" content="https://jorgesanchez.me/recetas/calabacita-con-carne-de-puerco-y-elote/">
 <meta name="twitter:card" content="summary">
 <!-- Página generada desde receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
@@ -77,6 +77,9 @@ h3 {
 
 .platillo { margin-top: 1.75rem; }
 .platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.secretos { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.secretos li::marker { color: var(--margen); }
 
 .pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
 .pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
@@ -173,39 +176,64 @@ footer p:last-child { font-style: normal; }
 <main>
   <p class="miga"><a href="../">Recetas de la familia</a></p>
   <h1>Calabacita con Carne de Puerco y Elote</h1>
+  <dl class="datos">
+    <div><dt>Autora</dt><dd>Doña Gloria <small>abuela de Jorge Antonio Sanchez</small></dd></div>
+    <div><dt>Año</dt><dd>1945</dd></div>
+    <div><dt>Rinde</dt><dd>15 personas</dd></div>
+    <div><dt>Contada por</dt><dd>Jorge Antonio Sanchez</dd></div>
+  </dl>
 
   <section>
     <h2>Ingredientes</h2>
+    <div class="porciones" id="porciones" data-base="15" data-uno="persona" data-varios="personas" hidden>
+      <label for="cuantos">Para</label>
+      <button type="button" id="menos" aria-label="Una menos">−</button>
+      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="15">
+      <button type="button" id="mas" aria-label="Una más">+</button>
+      <span id="unidad">personas</span>
+    </div>
+    <p class="aviso" id="aviso" aria-live="polite" hidden></p>
     <div class="grupos">
       <div>
         <h3>Para la carne</h3>
         <ul>
-          <li>Carne de puerco</li>
-          <li>Ajo</li>
-          <li>Cebolla</li>
-          <li>Sal</li>
-          <li>Manteca de puerco</li>
+          <li><b data-t="g" data-n="3000">3 kg</b> de costilla de puerco <small data-t="us" data-n="3000">(6.6 lb)</small><small class="n">En trozos de 1 pulgada.</small></li>
+          <li><b data-t="cuenta" data-n="0.5" data-uno="cabeza" data-varios="cabezas" data-paso="0.25">½ cabeza</b> de ajo</li>
+          <li><b data-t="cuenta" data-n="0.5" data-uno="cebolla" data-varios="cebollas" data-paso="0.25">½ cebolla</b></li>
+          <li><b data-t="cda" data-n="1">1 cucharada sopera</b> de sal</li>
+          <li>Agua, la justa para cubrir la carne</li>
+          <li><b data-t="cuenta" data-n="1" data-uno="cuchara" data-varios="cucharas" data-paso="0.5">1 cuchara</b> de manteca de puerco<small class="n">Cuchara grande, la de guisar. No la sopera.</small></li>
         </ul>
       </div>
       <div>
         <h3>Para dorar</h3>
         <ul>
-          <li>Elote, desgranado</li>
-          <li>Mantequilla</li>
-          <li><b data-t="cuenta" data-n="1" data-uno="chile" data-varios="chiles" data-paso="1">1 chile</b> poblano, en rajas</li>
-          <li>Calabacita</li>
-          <li>Sal de ajo</li>
+          <li><b data-t="cuenta" data-n="4" data-uno="elote" data-varios="elotes" data-paso="0.5">4 elotes</b><small class="n">Grandes, frescos y desgranados en casa. De lata no, porque cambia el sabor.</small></li>
+          <li><b data-t="cda" data-n="2">2 cucharadas soperas</b> de mantequilla</li>
+          <li><b data-t="cuenta" data-n="5" data-uno="calabacita" data-varios="calabacitas" data-paso="0.5">5 calabacitas</b><small class="n">Tiernas. Sin punta ni cola, partidas a lo largo y en medias lunas de 2 centímetros.</small></li>
+          <li>Chile poblano, asado, pelado y en julianas<small class="n">La nota dice uno. De palabra quedó entre un cuarto y medio. Falta confirmar.</small></li>
+          <li>Sal, un poquito</li>
+          <li>Sal de ajo, un toque</li>
         </ul>
       </div>
       <div>
         <h3>Para la salsa</h3>
         <ul>
-          <li>Tomate rojo</li>
-          <li>Comino</li>
-          <li>Pimienta</li>
+          <li><b data-t="cuenta" data-n="4" data-uno="tomate" data-varios="tomates" data-paso="1">4 tomates</b><small class="n">Rojos, grandes y sin el corazón.</small></li>
+          <li><b data-t="cuenta" data-n="0.5" data-uno="cebolla" data-varios="cebollas" data-paso="0.25">½ cebolla</b><small class="n">La otra mitad, cruda y en trozos.</small></li>
+          <li><b data-t="cuenta" data-n="4" data-uno="diente" data-varios="dientes" data-paso="1">4 dientes</b> de ajo<small class="n">Crudos.</small></li>
+          <li><b data-t="cuenta" data-n="10" data-uno="pimienta" data-varios="pimientas" data-paso="1">10 pimientas</b><small class="n">Recién molidas en el molcajete.</small></li>
+          <li><b data-t="cda" data-n="1">1 cucharada sopera</b> de comino<small class="n">Recién molido en el molcajete.</small></li>
           <li>Sal</li>
-          <li>Ajo</li>
-          <li>Cebolla</li>
+          <li>El caldo que se reservó de la carne</li>
+          <li>Agua caliente, como una taza, solo si queda seco</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para servir</h3>
+        <ul>
+          <li>Tostadas<small class="n">Tortillas deshidratadas en el microondas: 2 minutos por un lado y 1.5 por el otro.</small></li>
+          <li>Guacamole</li>
         </ul>
       </div>
     </div>
@@ -214,21 +242,38 @@ footer p:last-child { font-style: normal; }
   <section>
     <h2>Preparación</h2>
     <ol class="pasos">
-      <li><b>Cocer la carne.</b> Con ajo, cebolla y sal, hasta dorar con manteca de puerco.</li>
-      <li><b>Dorar las verduras.</b> El elote se desgrana y se dora con mantequilla, junto con el poblano en rajas y la calabacita, con sal de ajo.</li>
-      <li><b>Hacer la salsa.</b> Lleva tomate rojo, comino, pimienta, sal, ajo y cebolla.</li>
-      <li><b>Juntar.</b> Cuando la carne ya esté dorada se le pone el elote, el poblano y la calabacita, y se agrega la salsa.</li>
-      <li><b>Hervir.</b> Después de hervir se baja al mínimo y se deja hirviendo 20 minutos. Se rectifica el sabor con sal de ajo.</li>
+      <li><b>Cocer la carne.</b> La costilla se cuece con el ajo, la cebolla y la sal, con el agua justa para cubrirla, unos 40 minutos.</li>
+      <li><b>Reservar el caldo.</b> Ya cocida la carne, se le saca el agua que sobre y se guarda. Ese caldo es el que lleva la salsa.</li>
+      <li><b>Dorar la carne.</b> Con la manteca de puerco y sal.</li>
+      <li><b>Dorar el elote.</b> En la mantequilla, con un poquito de sal, de 15 a 20 minutos. Se reserva.</li>
+      <li><b>Dorar la calabacita.</b> En la mantequilla que quedó, con un poquito de sal y un toque de sal de ajo. Se dora muy poquito, unos 5 minutos.</li>
+      <li><b>Preparar el poblano.</b> Se asa, se le quita la piel y se corta en julianas.</li>
+      <li><b>Hacer la salsa.</b> Las pimientas y el comino se muelen en el molcajete. Los tomates y la cebolla van crudos a la licuadora, con el ajo, las especias y el caldo que se reservó. No se cuela.</li>
+      <li><b>Juntar.</b> A la carne ya dorada se le integra el elote y se dora unos 2 minutos. Luego se le pone la salsa.</li>
+      <li><b>Hervir.</b> Cuando hierve se baja al mínimo y se tapa. A los 10 minutos se le pone la calabacita y se deja otros 10 minutos, siempre tapado.</li>
+      <li><b>Rectificar.</b> Se rectifica el sabor con sal de ajo. Queda caldudo, tanto como se quiera. Si queda seco se le pone el agua caliente.</li>
+      <li><b>Servir.</b> A la tostada se le pone guacamole y el guiso se come con cuchara.</li>
     </ol>
+  </section>
+
+  <section>
+    <h2>Secretos</h2>
+    <ul class="secretos">
+      <li>El caldo donde se coció la carne se guarda para la salsa. No se cambia por agua normal.</li>
+      <li>Si hace falta líquido, el agua se le pone caliente, nunca fría.</li>
+      <li>El elote tiene que ser fresco. De lata no sabe igual.</li>
+      <li>Las especias se muelen al momento en el molcajete. En polvo no saben igual.</li>
+      <li>Al poblano se le quita la piel para que no queden pielecitas enrolladas en el guiso.</li>
+    </ul>
   </section>
 
   <aside class="pendiente">
     <h3>Falta por anotar</h3>
     <ul>
-      <li>De quién es la receta y de qué año.</li>
-      <li>Para cuántas personas rinde.</li>
-      <li>Las cantidades de cada ingrediente.</li>
-      <li>Si la salsa va licuada, y si el tomate va crudo o cocido.</li>
+      <li>Cuánto chile poblano lleva. La nota dice uno y de palabra quedó entre un cuarto y medio.</li>
+      <li>En qué momento entra el poblano al guiso: con el elote o con la calabacita.</li>
+      <li>Si al tomate de la salsa se le quita la piel. De palabra quedó que va crudo y también que se le quita la piel.</li>
+      <li>Cuánta sal lleva la salsa.</li>
     </ul>
   </aside>
 
@@ -255,11 +300,112 @@ footer p:last-child { font-style: normal; }
 
   <footer>
     <p>Transcrita en diciembre de 2026 a partir de una nota guardada en el celular. La ortografía está corregida y las palabras son las de la nota.</p>
-    <p>El título de la nota dice &quot;Pco&quot;, que aquí se leyó como puerco.</p>
-    <p>La nota no trae cantidades ni lista de ingredientes. La lista de arriba sale de lo que mencionan los pasos.</p>
+    <p>La nota no trae cantidades ni lista de ingredientes. Las cantidades, los tiempos, el orden y los secretos los contó Jorge Antonio Sanchez de palabra en diciembre de 2026.</p>
+    <p>El título de la nota dice &quot;Pco&quot;. Es puerco.</p>
+    <p>La nota pone el elote, el poblano y la calabacita juntos antes de la salsa. De palabra quedó que la calabacita entra a los 10 minutos del hervor.</p>
     <p><a href="receta.txt">La receta en texto plano</a></p>
   </footer>
 
 </main>
+<script>
+(function () {
+  // Ajusta las cantidades al número de personas. Cada cantidad trae su valor original en data-n.
+  var caja = document.getElementById('porciones');
+  if (!caja) return;
+  var BASE = parseInt(caja.getAttribute('data-base'), 10);
+  var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
+  var campo = document.getElementById('cuantos');
+  var unidad = document.getElementById('unidad');
+  var aviso = document.getElementById('aviso');
+  var piezas = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  piezas.forEach(function (el) { el.setAttribute('data-original', el.textContent); });
+
+  var GLIFO = { 25: '\u00BC', 50: '\u00BD', 75: '\u00BE' };
+
+  // Redondea a pasos de un cuarto, medio o uno, y lo escribe con fracciones: 1.5 queda como 1 y medio.
+  function mixto(valor, paso) {
+    var r = Math.max(paso, Math.round(valor / paso) * paso);
+    var entero = Math.floor(r + 1e-9);
+    var resto = Math.round((r - entero) * 100);
+    return { valor: r, texto: (entero || !resto ? String(entero) : '') + (GLIFO[resto] || '') };
+  }
+  function masa(g) {
+    if (g >= 970) {
+      var kg = g / 1000, cuarto = Math.round(kg * 4) / 4;
+      if (Math.abs(kg - cuarto) < 0.03) return mixto(cuarto, 0.25).texto + ' kg';
+      return (Math.round(kg * 10) / 10) + ' kg';
+    }
+    var exactos = { 250: '\u00BC kg', 500: '\u00BD kg', 750: '\u00BE kg' };
+    for (var k in exactos) { if (Math.abs(g - k) / k < 0.02) return exactos[k]; }
+    var paso = g >= 100 ? 10 : 5;
+    return Math.max(paso, Math.round(g / paso) * paso) + ' g';
+  }
+  function libras(g) {
+    var lb = g / 453.592;
+    if (lb >= 1) return '(' + (Math.round(lb * 10) / 10) + ' lb)';
+    var oz = g / 28.3495;
+    return '(' + (oz < 3 ? mixto(oz, 0.5).texto : Math.round(oz)) + ' oz)';
+  }
+  function tazas(t) {
+    if (t < 0.24) return cucharadas(t * 16);
+    var m = mixto(t, 0.25);
+    return m.texto + (m.valor > 1 ? ' tazas' : ' taza');
+  }
+  function cucharadas(c) {
+    if (c >= 16) return tazas(c / 16);
+    if (c >= 0.875) {
+      var m = mixto(c, 0.5);
+      return m.texto + (m.valor > 1 ? ' cucharadas soperas' : ' cucharada sopera');
+    }
+    var t = mixto(c * 3, 0.25);
+    return t.texto + (t.valor > 1 ? ' cucharaditas' : ' cucharadita');
+  }
+  function escribir(el, factor) {
+    var n = parseFloat(el.getAttribute('data-n')) * factor;
+    switch (el.getAttribute('data-t')) {
+      case 'g': return masa(n);
+      case 'us': return libras(n);
+      case 'taza': return tazas(n);
+      case 'cda': return cucharadas(n);
+      default:
+        var m = mixto(n, parseFloat(el.getAttribute('data-paso')) || 1);
+        return m.texto + ' ' + (m.valor > 1 ? el.getAttribute('data-varios') : el.getAttribute('data-uno'));
+    }
+  }
+  function poner(n) {
+    piezas.forEach(function (el) {
+      el.textContent = n === BASE ? el.getAttribute('data-original') : escribir(el, n / BASE);
+    });
+    unidad.textContent = n === 1 ? UNO : VARIOS;
+    if (n === BASE) {
+      aviso.textContent = 'La receta original es para ' + BASE + ' ' + VARIOS + '. Cambia el n\u00FAmero y las cantidades se ajustan solas.';
+    } else {
+      aviso.textContent = 'Cantidades calculadas para ' + n + ' ' + (n === 1 ? UNO : VARIOS) +
+        ' y redondeadas a medidas f\u00E1ciles de usar. La receta original es para ' + BASE + '. ';
+      var volver = document.createElement('button');
+      volver.type = 'button';
+      volver.textContent = 'Volver a ' + BASE;
+      volver.addEventListener('click', function () { campo.value = BASE; poner(BASE); });
+      aviso.appendChild(volver);
+    }
+  }
+  function leer() {
+    var n = Math.round(parseFloat(campo.value));
+    return n >= 1 ? Math.min(n, 500) : null;
+  }
+  campo.addEventListener('input', function () { var n = leer(); if (n) poner(n); });
+  campo.addEventListener('change', function () { var n = leer() || BASE; campo.value = n; poner(n); });
+  document.getElementById('menos').addEventListener('click', function () {
+    var n = Math.max(1, (leer() || BASE) - 1); campo.value = n; poner(n);
+  });
+  document.getElementById('mas').addEventListener('click', function () {
+    var n = Math.min(500, (leer() || BASE) + 1); campo.value = n; poner(n);
+  });
+  campo.value = BASE;
+  caja.hidden = false;
+  aviso.hidden = false;
+  poner(BASE);
+})();
+</script>
 </body>
 </html>
