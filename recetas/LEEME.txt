@@ -6,7 +6,10 @@ Cómo está armado
 Cada receta vive en su propia carpeta:
 
   receta.txt       la receta. Es el original de todo lo demás.
-  cuaderno-N.jpg   fotos del cuaderno o de la hoja original
+  cuaderno-N.jpg   fotos del cuaderno, la hoja o la nota original
+  platillo.jpg     foto del platillo terminado (si hay)
+  platillo-chica.jpg   la misma foto, cuadrada y chica (640 px). Sale en el
+                   índice y cuando se comparte el link.
   index.html       la página. Se genera sola a partir de receta.txt.
 
 El programa recetas/_construir.py lee todos los receta.txt y escribe la
@@ -20,7 +23,8 @@ Para agregar una receta
   2. Copiar adentro un receta.txt de otra receta y cambiarle el texto.
      Poner ahí mismo las fotos del original.
   3. Correr:  python3 recetas/_construir.py
-  4. Subir los cambios al sitio.
+  4. Agregar el nombre de la página nueva en _data/sitio.yml.
+  5. Subir los cambios al sitio.
 
 Para corregir una receta se cambia su receta.txt y se vuelve a correr el
 programa. Los index.html no se editan a mano.
@@ -28,11 +32,14 @@ programa. Los index.html no se editan a mano.
 Cómo se escribe un receta.txt
 
   # Nombre de la receta
-  Autora, Parentesco, Año, Rinde, Letra del cuaderno, Tipo, Foto
-  ## Ingredientes     grupos con ### y un renglón por ingrediente con "- "
-  ## Preparación      pasos numerados
-  ## El cuaderno      la transcripción del original
-  ## Notas            de dónde salió cada dato
+  Autora, Parentesco, Año, Rinde, Letra del cuaderno, Tipo, Platillo, Foto
+  ## Ingredientes        grupos con ### y un renglón por ingrediente con "- "
+  ## Preparación         pasos numerados
+  ## Falta por anotar    lo que el original no dice y hay que preguntar
+  ## El cuaderno original (o "La nota original")   la transcripción
+  ## Notas               de dónde salió cada dato
+
+Lo que no se sabe se deja sin poner. No se inventa.
 
 Los ingredientes que empiezan con número se ajustan al número de personas.
 "Tipo" y "Autora" son los dos modos de ordenar el índice.

@@ -25,6 +25,7 @@ paginas:
   "/navidad/": { n: "North Pole Arcade (juegos navideños, fiesta en vivo)", g: "Personal" }
   "/recetas/": { n: "Recetas de la familia", g: "Personal" }
   "/recetas/relleno-navideno/": { n: "Receta: Relleno Navideño (Doña Gloria, 1945)", g: "Personal" }
+  "/recetas/calabacita-con-carne-de-puerco-y-elote/": { n: "Receta: Calabacita con Carne de Puerco y Elote", g: "Personal" }
   "/trading/": { n: "Smart Money Trading Dashboard", g: "Personal" }
   "/portfolio/work/eso-directory/": { n: "1MC ESO Directory", g: "Piezas del portafolio" }
   "/portfolio/work/presenter-guide/": { n: "1MC Presenter Sign-up Guide", g: "Piezas del portafolio" }

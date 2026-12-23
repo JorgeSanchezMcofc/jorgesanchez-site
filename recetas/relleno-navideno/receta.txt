@@ -6,6 +6,7 @@ Año: 1945
 Rinde: 25 personas
 Letra del cuaderno: Edith Codina
 Tipo: Navidad
+Platillo: platillo.jpg | El relleno terminado. Diciembre de 2026. | Olla con el relleno navideño ya hecho: carne picada en salsa de tomate con ciruela pasa, aceitunas y morrón.
 Foto: cuaderno-1.jpg | Página 1. Ingredientes, especias y el cocimiento. | Primera página del cuaderno, escrita a mano: Relleno Navideño, lista de ingredientes, especias y los primeros pasos.
 Foto: cuaderno-2.jpg | Página 2. El sartén, la salsa y el vino. | Segunda página del cuaderno, escrita a mano: el sartén, la salsa en la licuadora y la nota del vino blanco.
 
@@ -65,7 +66,7 @@ Son dos ollas, una para cada carne. Estas cantidades son por olla.
 7. **Juntar todo.** Se agrega la salsa al sartén y se deja cocer. Puede quedar casi seco. Se deja en el sartén hasta que se enfríe.
 
 
-## El cuaderno
+## El cuaderno original
 
 **Relleno Navideño**
 

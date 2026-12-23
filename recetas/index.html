@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recetas de la familia</title>
 <meta name="description" content="Las recetas de la familia: la foto del original, su transcripción y una versión lista para cocinar.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Recetas de la familia">
+<meta property="og:description" content="Las recetas de la familia: la foto del original, su transcripción y una versión lista para cocinar.">
+<meta property="og:url" content="https://jorgesanchez.me/recetas/">
+<meta property="og:image" content="https://jorgesanchez.me/recetas/relleno-navideno/platillo-chica.jpg">
+<meta name="twitter:card" content="summary">
 <!-- Página generada desde cada receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
 <style>
 :root {
@@ -82,10 +88,19 @@ main { padding-top: 3rem; }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista li { border-bottom: 1px solid var(--renglon); }
 .lista a {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-  gap: .15rem 1.5rem; padding: .9rem 0; color: var(--tinta); text-decoration: none;
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; align-items: center;
+  padding: .9rem 0; color: var(--tinta); text-decoration: none;
 }
-.lista .nombre { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.lista .mini {
+  display: block; width: 4.5rem; height: 4.5rem; object-fit: cover;
+  border: 1px solid var(--linea); border-radius: 2px; background: var(--hoja);
+}
+.lista span.mini { display: grid; place-items: center; font-size: 1.9rem; font-style: italic; color: var(--tinta-suave); }
+.lista .texto {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: .15rem 1.5rem; min-width: 0;
+}
+.lista .nombre { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
 .lista a:hover .nombre { color: var(--margen); }
 .lista .dato { font-style: italic; color: var(--tinta-suave); font-size: 1rem; }
 .vacio { font-style: italic; color: var(--tinta-suave); margin: 2rem 0; }
@@ -103,11 +118,14 @@ main { padding-top: 3rem; }
       <button type="button" data-por="persona" aria-pressed="false">Persona</button>
     </div>
   </div>
-  <p class="cuenta" id="cuenta">1 receta</p>
+  <p class="cuenta" id="cuenta">2 recetas</p>
 
   <div id="lista">
+    <section><h2>Guisados</h2><ul class="lista">
+      <li data-nombre="Calabacita con Carne de Puerco y Elote" data-tipo="Guisados" data-persona="Por anotar" data-buscar="Calabacita con Carne de Puerco y Elote  Guisados  Carne de puerco Ajo Cebolla Sal Manteca de puerco Elote, desgranado Mantequilla chile poblano, en rajas Calabacita Sal de ajo Tomate rojo Comino Pimienta Sal Ajo Cebolla"><a href="calabacita-con-carne-de-puerco-y-elote/"><span class="mini" aria-hidden="true">C</span><span class="texto"><span class="nombre">Calabacita con Carne de Puerco y Elote</span><span class="dato"></span></span></a></li>
+    </ul></section>
     <section><h2>Navidad</h2><ul class="lista">
-      <li data-nombre="Relleno Navideño" data-tipo="Navidad" data-persona="Doña Gloria" data-buscar="Relleno Navideño Doña Gloria Navidad 1945 kg de puerco kg de pulpa negra de res kg de tocino kg de jamón de pierna cucharada sopera de sal cucharadas soperas de consomé de pollo cebolla cabeza de ajo Agua, no mucha kg de tomate taza de jugo de la carne taza de vino blanco dientes de ajo clavos pimientas rajita de canela latas de chile morrón rojo kg de nuez bolsa de ciruela pasa sin hueso g de aceitunas rellenas Bastante aceite, para el sartén"><a href="relleno-navideno/"><span class="nombre">Relleno Navideño</span><span class="dato">Doña Gloria · 1945 · rinde 25 personas</span></a></li>
+      <li data-nombre="Relleno Navideño" data-tipo="Navidad" data-persona="Doña Gloria" data-buscar="Relleno Navideño Doña Gloria Navidad 1945 kg de puerco kg de pulpa negra de res kg de tocino kg de jamón de pierna cucharada sopera de sal cucharadas soperas de consomé de pollo cebolla cabeza de ajo Agua, no mucha kg de tomate taza de jugo de la carne taza de vino blanco dientes de ajo clavos pimientas rajita de canela latas de chile morrón rojo kg de nuez bolsa de ciruela pasa sin hueso g de aceitunas rellenas Bastante aceite, para el sartén"><a href="relleno-navideno/"><img class="mini" src="relleno-navideno/platillo-chica.jpg" width="640" height="640" loading="lazy" alt=""><span class="texto"><span class="nombre">Relleno Navideño</span><span class="dato">Doña Gloria · 1945 · rinde 25 personas</span></span></a></li>
     </ul></section>
   </div>
 

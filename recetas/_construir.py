@@ -19,6 +19,7 @@ import unicodedata
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
+SITIO = 'https://jorgesanchez.me/recetas'
 
 # ───────────────────────── Cantidades ─────────────────────────
 
@@ -134,8 +135,8 @@ def leer_ingrediente(linea, donde):
 def leer_receta(carpeta):
     archivo = carpeta / 'receta.txt'
     lineas = archivo.read_text(encoding='utf-8').splitlines()
-    r = {'carpeta': carpeta.name, 'datos': {}, 'fotos': [], 'grupos': [], 'pasos': [],
-         'cuaderno': [], 'notas': [], 'buscar': []}
+    r = {'carpeta': carpeta.name, 'datos': {}, 'fotos': [], 'platillo': None, 'grupos': [], 'pasos': [],
+         'faltan': [], 'cuaderno': [], 'titulo_original': 'El original', 'notas': [], 'buscar': []}
     seccion = None
     grupo = None
     bloque = []
@@ -153,16 +154,24 @@ def leer_receta(carpeta):
             continue
         if linea.startswith('## '):
             cerrar_bloque()
-            seccion = linea[3:].strip().lower()
+            nombre = linea[3:].strip()
+            seccion = nombre.lower()
+            if seccion.startswith(('el cuaderno', 'la nota', 'la hoja', 'la tarjeta', 'el original')):
+                r['titulo_original'] = nombre
+                seccion = 'original'
             grupo = None
             continue
         if seccion is None:
             if ':' in linea:
                 clave, valor = [p.strip() for p in linea.split(':', 1)]
-                if clave.lower() == 'foto':
+                if clave.lower() in ('foto', 'platillo'):
                     partes = [p.strip() for p in valor.split('|')]
                     partes += [''] * (3 - len(partes))
-                    r['fotos'].append({'archivo': partes[0], 'pie': partes[1], 'alt': partes[2] or partes[1]})
+                    foto = {'archivo': partes[0], 'pie': partes[1], 'alt': partes[2] or partes[1]}
+                    if clave.lower() == 'foto':
+                        r['fotos'].append(foto)
+                    else:
+                        r['platillo'] = foto
                 else:
                     r['datos'][clave] = valor
             continue
@@ -185,7 +194,10 @@ def leer_receta(carpeta):
             m = re.match(r'^\d+\.\s+(.*)$', linea)
             if m:
                 r['pasos'].append(m.group(1))
-        elif seccion == 'el cuaderno':
+        elif seccion == 'falta por anotar':
+            if linea.startswith('- '):
+                r['faltan'].append(linea[2:].strip())
+        elif seccion == 'original':
             if linea.strip():
                 bloque.append(linea.strip())
             else:
@@ -204,8 +216,11 @@ def leer_receta(carpeta):
     r['uno'] = re.sub(r'(es|s)$', '', r['varios']) if r['varios'] != 'porciones' else 'porción'
     if r['varios'] == 'personas':
         r['uno'] = 'persona'
-    r['persona'] = r['datos'].get('Autora') or r['datos'].get('Autor') or 'Sin autor'
+    r['autor'] = r['datos'].get('Autora') or r['datos'].get('Autor') or ''
+    r['persona'] = r['autor'] or 'Por anotar'
     r['tipo'] = r['datos'].get('Tipo') or 'Otras'
+    chica = Path(r['platillo']['archivo']).stem + '-chica.jpg' if r['platillo'] else ''
+    r['miniatura'] = chica if chica and (carpeta / chica).exists() else ''
     return r
 
 
@@ -277,6 +292,13 @@ CSS_RECETA = """
   .datos { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr) minmax(0, .9fr) minmax(0, 1.4fr); }
 }
 
+.platillo { margin-top: 1.75rem; }
+.platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
+.pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+.pendiente li { margin: .25rem 0; }
+
 .porciones { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.2rem; }
 .porciones button {
   width: 2.75rem; height: 2.75rem; border: 1px solid var(--tinta); border-radius: 50%;
@@ -347,7 +369,7 @@ footer p:last-child { font-style: normal; }
   }
   body { font-size: 10.5pt; line-height: 1.45; }
   main { max-width: none; padding: 0; }
-  .miga, .porciones button, .aviso button { display: none; }
+  .miga, .platillo, .porciones button, .aviso button { display: none; }
   .porciones input { border: 0; width: 3rem; height: auto; background: none; }
   h1 { font-size: 26pt; margin-bottom: 12pt; }
   h2 { margin: 18pt 0 8pt; break-after: avoid; }
@@ -393,10 +415,19 @@ main { padding-top: 3rem; }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista li { border-bottom: 1px solid var(--renglon); }
 .lista a {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-  gap: .15rem 1.5rem; padding: .9rem 0; color: var(--tinta); text-decoration: none;
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; align-items: center;
+  padding: .9rem 0; color: var(--tinta); text-decoration: none;
 }
-.lista .nombre { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.lista .mini {
+  display: block; width: 4.5rem; height: 4.5rem; object-fit: cover;
+  border: 1px solid var(--linea); border-radius: 2px; background: var(--hoja);
+}
+.lista span.mini { display: grid; place-items: center; font-size: 1.9rem; font-style: italic; color: var(--tinta-suave); }
+.lista .texto {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: .15rem 1.5rem; min-width: 0;
+}
+.lista .nombre { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
 .lista a:hover .nombre { color: var(--margen); }
 .lista .dato { font-style: italic; color: var(--tinta-suave); font-size: 1rem; }
 .vacio { font-style: italic; color: var(--tinta-suave); margin: 2rem 0; }
@@ -564,7 +595,7 @@ CABEZA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@TITULO@@</title>
 <meta name="description" content="@@DESCRIPCION@@">
-<!-- Página generada desde @@FUENTE@@ con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
+@@COMPARTIR@@<!-- Página generada desde @@FUENTE@@ con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
 <style>@@CSS@@</style>
 </head>
 <body>
@@ -578,9 +609,21 @@ PIE = """
 """
 
 
-def pagina(titulo, descripcion, fuente, css, cuerpo, js=''):
+def compartir(titulo, descripcion, ruta, imagen=''):
+    """Lo que se ve cuando alguien manda el link por WhatsApp o lo pega en redes."""
+    m = ['<meta property="og:type" content="article">',
+         '<meta property="og:title" content="%s">' % esc(titulo),
+         '<meta property="og:description" content="%s">' % esc(descripcion),
+         '<meta property="og:url" content="%s/%s">' % (SITIO, ruta)]
+    if imagen:
+        m.append('<meta property="og:image" content="%s/%s">' % (SITIO, imagen))
+    m.append('<meta name="twitter:card" content="summary">')
+    return '\n'.join(m) + '\n'
+
+
+def pagina(titulo, descripcion, fuente, css, cuerpo, js='', extra=''):
     cabeza = (CABEZA.replace('@@TITULO@@', esc(titulo)).replace('@@DESCRIPCION@@', esc(descripcion))
-              .replace('@@FUENTE@@', fuente).replace('@@CSS@@', css))
+              .replace('@@COMPARTIR@@', extra).replace('@@FUENTE@@', fuente).replace('@@CSS@@', css))
     pie = PIE.replace('@@JS@@', '<script>%s</script>\n' % js if js else '')
     return cabeza + cuerpo + pie
 
@@ -604,6 +647,16 @@ def pagina_receta(r):
         for clave, valor in filas:
             p.append('    <div><dt>%s</dt><dd>%s</dd></div>\n' % (esc(clave), valor.strip()))
         p.append('  </dl>\n')
+
+    if r['platillo']:
+        f = r['platillo']
+        ancho, alto = medidas(AQUI / r['carpeta'] / f['archivo'])
+        tam = ' width="%d" height="%d"' % (ancho, alto) if ancho else ''
+        p.append(
+            '\n  <figure class="platillo">\n'
+            '    <a href="%s"><img src="%s"%s alt="%s"></a>\n'
+            '    <figcaption>%s</figcaption>\n'
+            '  </figure>\n' % (esc(f['archivo']), esc(f['archivo']), tam, esc(f['alt']), esc(f['pie'])))
 
     if r['grupos']:
         p.append('\n  <section>\n    <h2>Ingredientes</h2>\n')
@@ -638,8 +691,14 @@ def pagina_receta(r):
             p.append('      <li>%s</li>\n' % en_linea(paso))
         p.append('    </ol>\n  </section>\n')
 
+    if r['faltan']:
+        p.append('\n  <aside class="pendiente">\n    <h3>Falta por anotar</h3>\n    <ul>\n')
+        for falta in r['faltan']:
+            p.append('      <li>%s</li>\n' % en_linea(falta))
+        p.append('    </ul>\n  </aside>\n')
+
     if r['fotos'] or r['cuaderno']:
-        p.append('\n  <section class="original">\n    <h2>El cuaderno original</h2>\n')
+        p.append('\n  <section class="original">\n    <h2>%s</h2>\n' % esc(r['titulo_original']))
         if r['fotos']:
             p.append('    <div class="fotos">\n')
             for i, f in enumerate(r['fotos']):
@@ -664,13 +723,16 @@ def pagina_receta(r):
         p.append('    <p>%s</p>\n' % en_linea(nota))
     p.append('    <p><a href="receta.txt">La receta en texto plano</a></p>\n  </footer>\n')
 
-    quien = r['persona'] if r['persona'] != 'Sin autor' else ''
+    quien = r['autor']
     titulo = r['titulo'] + (' de ' + quien if quien else '')
-    descripcion = '%s%s%s. Con la foto del cuaderno original y su transcripción.' % (
+    descripcion = '%s%s%s. Con la foto del original y su transcripción.' % (
         r['titulo'],
         ', receta de ' + quien if quien else '',
         ' (' + d['Año'] + ')' if d.get('Año') else '')
-    return pagina(titulo, descripcion, 'receta.txt', CSS + CSS_RECETA, ''.join(p), JS_PORCIONES if r['base'] else '')
+    return pagina(titulo, descripcion, 'receta.txt', CSS + CSS_RECETA, ''.join(p),
+                  JS_PORCIONES if r['base'] else '',
+                  compartir(titulo, descripcion, r['carpeta'] + '/',
+                            r['carpeta'] + '/' + r['miniatura'] if r['miniatura'] else ''))
 
 
 def medidas(archivo):
@@ -717,20 +779,28 @@ def pagina_indice(recetas):
         for r in del_tipo:
             d = r['datos']
             dato = ' · '.join(x for x in (
-                r['persona'] if r['persona'] != 'Sin autor' else '',
+                r['autor'],
                 d.get('Año', ''),
                 'rinde ' + d['Rinde'] if d.get('Rinde') else '') if x)
-            buscar = ' '.join([r['titulo'], r['persona'], r['tipo'], d.get('Año', '')] + r['buscar'])
+            buscar = ' '.join([r['titulo'], r['autor'], r['tipo'], d.get('Año', '')] + r['buscar'])
+            if r['miniatura']:
+                mini = '<img class="mini" src="%s/%s" width="640" height="640" loading="lazy" alt="">' % (
+                    esc(r['carpeta']), esc(r['miniatura']))
+            else:
+                mini = '<span class="mini" aria-hidden="true">%s</span>' % esc(r['titulo'][:1])
             p.append(
                 '      <li data-nombre="%s" data-tipo="%s" data-persona="%s" data-buscar="%s">'
-                '<a href="%s/"><span class="nombre">%s</span><span class="dato">%s</span></a></li>\n'
+                '<a href="%s/">%s<span class="texto"><span class="nombre">%s</span>'
+                '<span class="dato">%s</span></span></a></li>\n'
                 % (esc(r['titulo']), esc(r['tipo']), esc(r['persona']), esc(buscar),
-                   esc(r['carpeta']), esc(r['titulo']), esc(dato)))
+                   esc(r['carpeta']), mini, esc(r['titulo']), esc(dato)))
         p.append('    </ul></section>\n')
     p.append('  </div>\n')
-    return pagina('Recetas de la familia',
-                  'Las recetas de la familia: la foto del original, su transcripción y una versión lista para cocinar.',
-                  'cada receta.txt', CSS + CSS_INDICE, ''.join(p), JS_INDICE)
+    descripcion = 'Las recetas de la familia: la foto del original, su transcripción y una versión lista para cocinar.'
+    con_foto = [r for r in recetas if r['miniatura']]
+    imagen = con_foto[0]['carpeta'] + '/' + con_foto[0]['miniatura'] if con_foto else ''
+    return pagina('Recetas de la familia', descripcion, 'cada receta.txt', CSS + CSS_INDICE, ''.join(p), JS_INDICE,
+                  compartir('Recetas de la familia', descripcion, '', imagen))
 
 
 def main():
