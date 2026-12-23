@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costeo y rentabilidad</title>
+<meta name="description" content="Herramienta bilingüe (español e inglés) para calcular el costo por unidad de un producto o servicio, compararlo con el mercado, sumar gastos fijos y ver si tu negocio deja ganancia. Bilingual cost and profit check for small businesses.">
+<meta property="og:title" content="Costeo y rentabilidad · Cost & profit check">
+<meta property="og:description" content="Calcula cuánto te cuesta hacer cada producto o servicio, a cuánto venderlo y si tu negocio deja ganancia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--p1:#121d47;--p2:#1a2758;--line:#2b3a78;--ink:#eef1ff;--mut:#c2c9ea;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800;margin-bottom:6px}
+h3{font-size:18px;font-weight:600;margin:18px 0 8px}
+p{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+header p{color:var(--mut);max-width:62ch;margin-top:10px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--p2);border-radius:10px;padding:10px 16px;min-height:44px}
+button:hover{border-color:var(--teal)}
+button.pri{background:var(--teal);color:#06202a;border-color:var(--teal);font-weight:600}
+button.ghost{background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select{background:#0a1230;border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:16px;width:100%}
+input[type=number]{text-align:right}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#06202a;font-weight:600}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.steps button{background:none;border-color:transparent;color:var(--mut);padding:8px 12px}
+.steps button[aria-current=step]{background:var(--p2);border-color:var(--teal);color:var(--ink)}
+.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;margin-right:6px}
+.steps button[aria-current=step] b{background:var(--teal);color:#06202a}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
+.grid.full{grid-template-columns:minmax(0,1fr)}
+.grid.full aside{display:none}
+main section{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,28px)}
+.hint{color:var(--mut);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.card{text-align:left;padding:14px;border-radius:14px;background:var(--p2);display:flex;flex-direction:column;gap:4px;min-height:104px}
+.card strong{font-family:"Red Hat Display";font-size:17px;line-height:1.15}
+.card span{color:var(--mut);font-size:13px;line-height:1.35}
+.card[aria-pressed=true]{border:2px solid var(--teal);background:#16306a}
+.card[hidden]{display:none}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);width:fit-content}
+.tag.ex{background:var(--yel);color:#1b1a05;font-weight:600}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.card.big{min-height:130px;padding:20px}.card.big strong{font-size:22px}
+.warnbox{border:2px solid var(--yel);background:#1d2550;border-radius:12px;padding:12px 14px;margin-bottom:14px}.answer{font-size:clamp(18px,2.2vw,22px);background:var(--p2);border-radius:12px;padding:14px;margin:10px 0}.answer b{color:var(--yel)}
+.err{display:block;color:#ff9a86;font-size:14px;margin-top:4px}.err[hidden]{display:none}.link{background:none;border:0;padding:0;min-height:0;color:var(--teal);text-decoration:underline}
+.stepof{display:none;color:var(--mut);align-self:center}
+#mbar{display:none}
+.advbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.advbar button[aria-pressed=true]{background:var(--yel);color:#1b1a05;border-color:var(--yel);font-weight:600}
+.advsec{border:1px dashed var(--yel);border-radius:12px;padding:4px 14px 14px;margin-top:16px}
+.comp{display:flex;flex-direction:column;gap:6px}
+textarea{font:inherit;color:inherit;background:#0a1230;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font-size:16px}
+.tb{border-collapse:collapse;width:100%;font-size:15px}.tb th,.tb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.tb th:first-child{text-align:left;color:var(--mut);font-weight:500}.tb thead th{color:var(--ink)}
+.rsum{display:none}
+.help{background:var(--p2);border-radius:12px;padding:4px 16px 16px;margin-top:18px}.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--teal);color:#06202a;font-weight:600;text-decoration:none}.btnlink:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.rows{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) 44px minmax(0,2.4fr) minmax(0,1.6fr);gap:8px;align-items:end;background:var(--p2);border-radius:12px;padding:10px}
+.row.bom{grid-template-columns:minmax(0,1.4fr) 44px minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.8fr)}
+.row .oc{grid-column:1/-1}.row .x{order:0}
+.trio{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:6px}
+select{padding-right:4px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.out{font-size:14px;line-height:1.35}
+.out b{font-size:17px;font-family:"Red Hat Display";margin-right:8px}.out small{font-size:13px;color:var(--mut);font-family:"Red Hat Text"}
+.out .s{color:var(--yel)}.out .e{color:var(--teal)}.out .w{color:var(--red)}
+.x{padding:0;width:44px;background:none}
+.money{position:relative}.money input{padding-left:22px}.money::before{content:"$";position:absolute;left:10px;bottom:11px;color:var(--mut)}
+.pct{position:relative}.pct input{padding-right:28px}.pct::after{content:"%";position:absolute;right:10px;bottom:11px;color:var(--mut)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.note{border-left:4px solid var(--yel);padding:8px 12px;background:#141d3f;border-radius:0 8px 8px 0;font-size:14px;color:var(--mut);margin:12px 0}
+aside{position:sticky;top:16px;background:linear-gradient(160deg,#16255f,#0f1a44);border:1px solid var(--line);border-radius:16px;padding:20px}
+.verdict{font-family:"Red Hat Display";font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:4px 0 6px}
+.verdict.good{color:var(--teal)}.verdict.warn{color:var(--yel)}.verdict.bad{color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.figs div{background:#0a1230;border-radius:10px;padding:10px}
+.figs small{display:block;color:var(--mut);font-size:13px}
+.figs b{font-family:"Red Hat Display";font-size:clamp(18px,2.2vw,24px)}
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;background:#0a1230;margin:8px 0}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,5.5em);gap:10px;align-items:center;font-size:14px}
+.bar .t{background:#0a1230;border-radius:6px;height:18px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal))}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.big div{background:var(--p2);border-radius:12px;padding:14px}
+.big small{color:var(--mut);display:block;font-size:14px}
+.big b{font-family:"Red Hat Display";font-size:clamp(22px,3vw,32px)}
+.pos{color:var(--teal)}.neg{color:var(--red)}
+.toast{font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center}
+footer{color:var(--mut);font-size:14px}
+footer a{color:var(--teal)}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:760px){.row,.row.bom{grid-template-columns:minmax(0,1fr) 44px}.row>*:not(.x):not(.nm){grid-column:1/-1}.row .nm{grid-column:1}.row .x{grid-column:2;grid-row:2}.rsum{display:flex;grid-column:1/-1;justify-content:space-between;gap:10px;background:none;border:0;padding:4px 2px;text-align:left;min-height:44px;align-items:center}.rsum b{font-family:"Red Hat Display"}.row:not(.open){padding:4px 10px}.row:not(.open)>:not(.rsum){display:none}.row.open .rsum{border-bottom:1px solid var(--line)}.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.steps button:not([aria-current]) span{display:none}.steps button[aria-current] span{display:none}.stepof{display:inline}}
+@media(max-width:980px){#mbar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:14px;flex-wrap:wrap;justify-content:space-around;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#16255f;border-top:1px solid var(--line);font-size:14px}#mbar b{font-family:"Red Hat Display"}#mbar .good{color:var(--teal)}#mbar .warn{color:var(--yel)}#mbar .bad{color:#ff9a86}body{padding-bottom:64px}}
+@media(prefers-reduced-motion:no-preference){.stack i,.bar .t i{transition:width .25s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1 data-t="title">Costeo y rentabilidad</h1>
+      <p data-t="sub">Calcula cuánto te cuesta hacer cada producto o servicio, a cuánto venderlo y si tu negocio deja ganancia después de tus gastos fijos.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
+  </div>
+  <div class="wrap"><nav class="steps" id="steps" aria-label="Pasos"></nav></div>
+</header>
+<div class="band" style="padding-top:0">
+  <div class="wrap grid" id="grid">
+    <main id="main"><section><p>Cargando…</p></section></main>
+    <aside id="aside" aria-live="polite"></aside>
+  </div>
+</div>
+<div id="mbar" hidden aria-live="polite"></div>
+<footer class="band"><div class="wrap"><p data-t="foot" style="margin:0 0 10px">Prototipo. Los precios sugeridos son estimaciones aproximadas, no precios en vivo. Cámbialos siempre por los de tu proveedor. Tus datos se guardan solo en este navegador.</p><button type="button" class="ghost" data-act="reset" data-t="reset">Nuevo cliente / Borrar datos</button><p style="margin:14px 0 0"><a href="/portfolio/">Jorge Sanchez</a></p></div></footer>
+
+<script>
+{
+const T={
+es:{title:"Costeo y rentabilidad",sub:"Calcula cuánto te cuesta hacer cada producto o servicio, a cuánto venderlo y si tu negocio deja ganancia después de tus gastos fijos.",foot:"Prototipo. Los precios sugeridos son estimaciones aproximadas (tiendas como H-E-B, Walmart o Home Depot y distribuidores de componentes), no precios en vivo. Cámbialos siempre por los de tu proveedor. Tus datos se guardan solo en este navegador.",
+s0:"Tu negocio",s1:"Costos",s2:"Gastos fijos",s3:"Precio",s4:"Resultado",steps:"Pasos",
+q0:"¿Qué haces?",q0h:"Empieza por aquí. Según lo que elijas cambian las preguntas, los ejemplos y el reporte.",find:"Busca tu industria",none:"No hay coincidencias. Prueba con otra palabra o elige Otra industria.",
+mbatch:"Receta o lote",mjob:"Servicio",mbom:"Lista de materiales",
+exs:"Ejemplos para empezar",exsH:"Carga uno y cámbialo con tus números, o empieza en blanco.",
+q1batch:"¿Qué producto o receta vas a costear?",q1job:"¿Qué servicio vas a costear?",q1bom:"¿Qué producto vas a costear?",
+item:"Nombre",yieldQ:"¿Cuántas unidades salen de este lote?",yu:"Unidad de venta",yuH:"Por ejemplo: pastel, docena, vela, corte, sesión, viaje, noche",
+Lbatch:"Ingredientes y materiales del lote",Ljob:"Materiales e insumos por trabajo",Lbom:"Lista de materiales por unidad",
+Nbatch:"Ingrediente o material",Njob:"Material o insumo",Nbom:"Componente o producto",
+buy:"Lo compras así",qty:"Cantidad",unit:"Unidad",price:"Precio",ubatch:"Usas en el lote",ujob:"Usas por trabajo",sup:"Proveedor",pcu:"Precio c/u",qpu:"Pzas por unidad",
+add:"Agregar",del:"Quitar",undo:"Deshacer",removed:"Quitaste",
+perU:"por unidad",covers:"1 compra alcanza para",sugg:"Sugerido, edítalo",rng:"rango aprox.",yours:"Tu precio",bad:"Unidades distintas: usa peso con peso, volumen con volumen, largo con largo o piezas con piezas",approx:"convertido con densidad aprox.",
+sugNote:"Al escribir un material común te sugiero un precio de referencia aproximado. Es un punto de partida, no un precio en vivo: cámbialo por lo que tú pagas.",
+bomNote:"Busca cada pieza con tu proveedor: distribuidores como Digi-Key o Mouser, fabricantes como Alibaba o JLCPCB, mayoristas, o tu propia cotización. Pon el precio por pieza a la cantidad que de verdad vas a comprar: a mayor volumen, menor precio.",
+other:"Otros costos variables",pkbatch:"Empaque y etiquetas por unidad",pkjob:"Transporte y otros por trabajo",pkbom:"Empaque y etiquetas por unidad",imp:"Envío, aduana e impuestos de importación",fee:"Comisión por venta (tarjeta o plataforma)",feeH:"Por ejemplo 3% de tarjeta, 6.5% de Etsy o 15% de Amazon o Airbnb",
+fuelH:"Gasolina por viaje",mi:"Millas por viaje (ida y vuelta)",mpg:"Millas por galón de tu vehículo",gas:"Precio del galón",fuelR:"Gasolina por viaje",
+labor:"Tu trabajo",lhbatch:"Horas por lote",lhjob:"Horas por trabajo",lhbom:"Horas de armado por unidad",lp:"Personas trabajando",rate:"Pago por hora de cada persona",laborN:"Contar tu sueldo hace que el resultado sea honesto: si no te pagas, el negocio parece más rentable de lo que es.",
+q2:"¿A cuánto lo vas a vender?",myPrice:"Tu precio de venta",guide:"Rango guía según tu costo",guideN:"Es un rango basado en multiplicadores comunes de tu industria, no es el precio del mercado. Compáralo con lo que cobran otros en Marketplace, Facebook, Instagram, Etsy, Google o negocios cercanos.",
+comps:"Precios que viste en el mercado (opcional)",compN:"Competidor",avg:"Promedio del mercado",vsAvg:"Tu precio vs. el promedio",
+q3:"Tus gastos fijos, rápido",q3h:"Son los gastos que pagas vendas o no. Contesta lo que sepas y deja en blanco lo que no aplique.",
+where:"¿Desde dónde operas?",home:"Desde casa",office:"Rento un local, taller u oficina",mobile:"Vehículo o unidad móvil",
+elec:"Luz al mes",water:"Agua y gas al mes",net:"Internet y teléfono al mes",share:"¿Qué parte de tu casa usas para el negocio?",sqU:"Pies² que usas",sqT:"Pies² de tu casa",sqH:"o calcúlalo con pies cuadrados:",
+rent:"Renta al mes",sqft:"Pies cuadrados del local",utils:"Luz, agua y gas al mes",perSq:"por pie² al mes",
+comm:"Cocina comisariato al mes",prop:"Propano y generador al mes",tpay:"Pago del vehículo al mes",maint:"Mantenimiento del vehículo al mes",
+indF:"Gastos propios de tu industria",common:"Otros gastos fijos",perm:"Permisos y licencias al año",ins:"Seguro al mes",mkt:"Publicidad al mes",soft:"Apps y software al mes",car:"Gasolina y transporte del negocio al mes",oth:"Otros al mes",once:"Equipo y pagos únicos (se reparte en 12 meses)",
+volQ:"¿Cuántas vendes o haces al mes?",fixedT:"Gastos fijos al mes",
+vEmpty:"Faltan datos",vGood:"Rentable",vWarn:"Rentable, pero muy justo",vBad:"Todavía no es rentable",vLoss:"No es rentable: cada venta pierde dinero",
+cpu:"Costo por unidad",prc:"Precio",gpu:"Lo que deja cada venta, antes de gastos fijos",margin:"margen",
+be:"Punto de equilibrio",beU:"al mes",need:"Para cubrir todo con",needP:"necesitas cobrar al menos",
+monthly:"Tu mes",sales:"Ventas",varC:"Costos variables",fixC:"Gastos fijos",profit:"Ganancia del mes",
+brk:"¿A dónde se va cada dólar de tu precio?",bMat:"Materiales",bPack:"Empaque y envío",bLab:"Trabajo",bFix:"Gastos fijos",bProf:"Ganancia final",bLoss:"Pérdida",
+top:"Lo que más te cuesta por unidad",
+next:"Siguiente",back:"Atrás",result:"Ver resultado",edit:"Editar datos",blank:"Empezar en blanco",sampleN:"Ejemplo con precios aproximados. Cámbialos por los tuyos.",
+tipH:"Qué mover primero",tipPrice:"Subir el precio a",tipVol:"Vender",tipCost:"Bajar el costo de",bFuel:"Gasolina",bFee:"Comisiones",
+cSvc:"Ofrezco un servicio",cSvcD:"Haces un trabajo para alguien: un corte, una limpieza, una reparación, una clase, un viaje",cProd:"Hago o vendo productos",cProdD:"Comida, artesanías, electrónicos, reventa o tienda en línea",
+pickInd:"¿Cuál se parece más a tu negocio?",seeAll:"Ver todas las industrias",change:"Cambiar",stepOf:"Paso {n} de 5",
+mCost:"tus costos",mYield:"unidades del lote",mVol:"ventas al mes",mPrice:"tu precio",yieldErr:"Escribe cuántas unidades salen (mayor que cero).",
+minP:"Cobra al menos",recP:"Te recomendamos",minN:"Llena tus costos, gastos fijos y ventas al mes para calcular tu precio mínimo.",belowMin:"Tu precio está por debajo del mínimo: así pierdes dinero cada mes.",
+coverQ:"¿Qué parte de tus gastos fijos cubre este producto o servicio?",coverH:"Si vendes varias cosas, reparte tus gastos fijos entre ellas. Deja 100% si es lo único que vendes.",coverL:"Parte de los gastos fijos",
+hBom:"Lista de materiales: todas las piezas que lleva cada unidad.",hVar:"Costos variables: los que suben con cada venta.",hBe:"Punto de equilibrio: cuántas necesitas vender al mes para no perder.",
+sampleTag:"Ejemplo",exampleOf:"Este resultado es del ejemplo, no de tu negocio.",perMo:"al mes",
+confirmQ:"Ya capturaste tus propios datos. Si cambias, se reemplazan.",yesSwitch:"Sí, cambiar",cancel:"Cancelar",switched:"Reemplazaste tus datos.",
+reset:"Nuevo cliente / Borrar datos",resetQ:"¿Borrar todos los datos guardados en este navegador?",yesReset:"Sí, borrar",
+aToggle:"Estoy con un asesor",aOffH:"Abre escenarios, horas, costos extra y notas, con los mismos datos.",aOnH:"Modo asesor activo: verás secciones extra marcadas en amarillo.",
+aMiss:"Costos que a veces se olvidan",aWasteL:"Merma (lo que se tira o se echa a perder)",aPtaxL:"Impuestos sobre nómina (sobre el trabajo)",aTxL:"Cuota fija por cobro con tarjeta",aSales:"Sales tax: en Texas muchos productos y algunos servicios lo cobran. Normalmente se le cobra aparte al cliente y no es ganancia. Revisa con el Contralor de Texas si aplica a tu negocio.",
+aWaste:"Merma",aVol:"Ventas al mes",aMargin:"Margen final",aPtax:"Impuestos de nómina",aCompName:"Nombre del competidor",aCompNote:"Notas (calidad, ubicación, qué incluye)",
+aScen:"Escenarios",aDp:"Si sube el precio",aDv:"Si vendes menos",aNow:"Hoy",aPriceUp:"Precio +{x}",aVolDown:"Ventas -{x}%",
+aCap:"Capacidad",aCapL:"Vender {n} {u} al mes son unas {h} horas de trabajo al mes, sumando a todas las personas.",aCapHi:"Es más que un trabajo de tiempo completo: revisa si te da el tiempo o si necesitas ayuda.",
+aNotes:"Notas del asesor",aNotesH:"Acuerdos y siguientes pasos. Se incluyen en el PDF y en el resumen.",
+helpH:"¿Quieres ayuda con tu plan?",helpP:"El equipo de la Cámara de Comercio de McAllen te puede acompañar con Project Next Move.",helpA:"Ir a Project Next Move",saveH:"Guardar el resultado",pdf:"Guardar PDF",copy:"Copiar resumen",copied:"Resumen copiado. Pégalo en un correo o documento.",copyFail:"No se pudo copiar en este navegador.",pdfWait:"Preparando el PDF…",pdfOk:"Listo. Revisa tus descargas.",pdfNo:"Aquí no se puede descargar un archivo. Usa Copiar resumen.",pdfFail:"No se pudo crear el PDF. Usa Copiar resumen."},
+en:{title:"Cost & profit check",sub:"Work out what each product or service costs you to make, what to sell it for, and whether your business makes money after fixed costs.",foot:"Prototype. Suggested prices are rough estimates (stores like H-E-B, Walmart or Home Depot and component distributors), not live prices. Always replace them with your supplier's. Your data is saved only in this browser.",
+s0:"Your business",s1:"Costs",s2:"Fixed costs",s3:"Price",s4:"Result",steps:"Steps",
+q0:"What do you do?",q0h:"Start here. The questions, examples and report change with your choice.",find:"Search your industry",none:"No matches. Try another word or pick Other industry.",
+mbatch:"Recipe or batch",mjob:"Service",mbom:"Bill of materials",
+exs:"Examples to start from",exsH:"Load one and change it to your numbers, or start blank.",
+q1batch:"Which product or recipe are you costing?",q1job:"Which service are you costing?",q1bom:"Which product are you costing?",
+item:"Name",yieldQ:"How many units does this batch make?",yu:"Selling unit",yuH:"For example: cake, dozen, candle, haircut, session, trip, night",
+Lbatch:"Batch ingredients and materials",Ljob:"Materials and supplies per job",Lbom:"Bill of materials per unit",
+Nbatch:"Ingredient or material",Njob:"Material or supply",Nbom:"Component or product",
+buy:"You buy it as",qty:"Qty",unit:"Unit",price:"Price",ubatch:"You use in the batch",ujob:"You use per job",sup:"Supplier",pcu:"Price each",qpu:"Pcs per unit",
+add:"Add",del:"Remove",undo:"Undo",removed:"Removed",
+perU:"per unit",covers:"1 purchase covers",sugg:"Suggested, edit it",rng:"approx. range",yours:"Your price",bad:"Different units: use weight with weight, volume with volume, length with length, or pieces with pieces",approx:"converted with approx. density",
+sugNote:"When you type a common material I suggest an approximate reference price. It's a starting point, not a live price: change it to what you pay.",
+bomNote:"Price each part with your supplier: distributors like Digi-Key or Mouser, makers like Alibaba or JLCPCB, wholesalers, or your own quote. Enter the price per piece at the quantity you'll really buy: more volume, lower price.",
+other:"Other variable costs",pkbatch:"Packaging and labels per unit",pkjob:"Travel and other per job",pkbom:"Packaging and labels per unit",imp:"Shipping, customs and import duties",fee:"Fee per sale (card or platform)",feeH:"For example 3% card, 6.5% Etsy, or 15% Amazon or Airbnb",
+fuelH:"Gas per trip",mi:"Miles per trip (round trip)",mpg:"Your vehicle's miles per gallon",gas:"Price per gallon",fuelR:"Gas per trip",
+labor:"Your work",lhbatch:"Hours per batch",lhjob:"Hours per job",lhbom:"Assembly hours per unit",lp:"People working",rate:"Hourly pay per person",laborN:"Counting your own pay keeps the result honest: if you don't pay yourself, the business looks more profitable than it is.",
+q2:"What will you sell it for?",myPrice:"Your selling price",guide:"Guide range from your cost",guideN:"This range uses common multipliers for your industry, it is not the market price. Compare it with what others charge on Marketplace, Facebook, Instagram, Etsy, Google or nearby businesses.",
+comps:"Prices you saw in the market (optional)",compN:"Competitor",avg:"Market average",vsAvg:"Your price vs. the average",
+q3:"Your fixed costs, quickly",q3h:"These are costs you pay whether you sell or not. Answer what you know and leave blank what doesn't apply.",
+where:"Where do you operate from?",home:"From home",office:"I rent a shop, garage or office",mobile:"Vehicle or mobile unit",
+elec:"Electricity per month",water:"Water and gas per month",net:"Internet and phone per month",share:"What share of your home do you use for the business?",sqU:"Sq ft you use",sqT:"Sq ft of your home",sqH:"or work it out with square feet:",
+rent:"Rent per month",sqft:"Square feet of the space",utils:"Electricity, water and gas per month",perSq:"per sq ft per month",
+comm:"Commissary kitchen per month",prop:"Propane and generator per month",tpay:"Vehicle payment per month",maint:"Vehicle maintenance per month",
+indF:"Costs specific to your industry",common:"Other fixed costs",perm:"Permits and licenses per year",ins:"Insurance per month",mkt:"Advertising per month",soft:"Apps and software per month",car:"Business gas and transport per month",oth:"Other per month",once:"Equipment and one-time costs (spread over 12 months)",
+volQ:"How many do you sell or do per month?",fixedT:"Fixed costs per month",
+vEmpty:"Missing data",vGood:"Profitable",vWarn:"Profitable, but tight",vBad:"Not profitable yet",vLoss:"Not profitable: every sale loses money",
+cpu:"Cost per unit",prc:"Price",gpu:"What each sale leaves, before fixed costs",margin:"margin",
+be:"Break-even",beU:"per month",need:"To cover everything with",needP:"you need to charge at least",
+monthly:"Your month",sales:"Sales",varC:"Variable costs",fixC:"Fixed costs",profit:"Profit for the month",
+brk:"Where each dollar of your price goes",bMat:"Materials",bPack:"Packaging & shipping",bLab:"Labor",bFix:"Fixed costs",bProf:"Final profit",bLoss:"Loss",
+top:"What costs you most per unit",
+next:"Next",back:"Back",result:"See result",edit:"Edit inputs",blank:"Start blank",sampleN:"Example with approximate prices. Replace them with yours.",
+tipH:"What to move first",tipPrice:"Raise the price to",tipVol:"Sell",tipCost:"Cut the cost of",bFuel:"Gas",bFee:"Fees",
+cSvc:"I offer a service",cSvcD:"You do work for someone: a haircut, a cleaning, a repair, a class, a trip",cProd:"I make or sell products",cProdD:"Food, crafts, electronics, resale or an online store",
+pickInd:"Which one is closest to your business?",seeAll:"See all industries",change:"Change",stepOf:"Step {n} of 5",
+mCost:"your costs",mYield:"units per batch",mVol:"sales per month",mPrice:"your price",yieldErr:"Enter how many units it makes (more than zero).",
+minP:"Charge at least",recP:"We recommend",minN:"Fill in your costs, fixed costs and monthly sales to work out your minimum price.",belowMin:"Your price is below the minimum: at this price you lose money every month.",
+coverQ:"What share of your fixed costs does this product or service cover?",coverH:"If you sell several things, split your fixed costs among them. Leave 100% if it's the only thing you sell.",coverL:"Share of fixed costs",
+hBom:"Bill of materials: all the parts that go into each unit.",hVar:"Variable costs: the ones that grow with each sale.",hBe:"Break-even: how many you need to sell per month to not lose money.",
+sampleTag:"Example",exampleOf:"This result is from the example, not your business.",perMo:"per month",
+confirmQ:"You've entered your own data. Switching will replace it.",yesSwitch:"Yes, switch",cancel:"Cancel",switched:"You replaced your data.",
+reset:"New client / Clear data",resetQ:"Clear all data saved in this browser?",yesReset:"Yes, clear",
+aToggle:"I'm with an advisor",aOffH:"Opens scenarios, hours, extra costs and notes, on the same data.",aOnH:"Advisor mode is on: extra sections are outlined in yellow.",
+aMiss:"Costs people often forget",aWasteL:"Waste (what gets thrown out or spoils)",aPtaxL:"Payroll taxes (on labor)",aTxL:"Flat fee per card payment",aSales:"Sales tax: in Texas many products and some services collect it. It's usually charged to the customer on top and isn't profit. Check with the Texas Comptroller whether it applies to your business.",
+aWaste:"Waste",aVol:"Sales per month",aMargin:"Final margin",aPtax:"Payroll taxes",aCompName:"Competitor name",aCompNote:"Notes (quality, location, what's included)",
+aScen:"Scenarios",aDp:"If the price goes up by",aDv:"If you sell less by",aNow:"Today",aPriceUp:"Price +{x}",aVolDown:"Sales -{x}%",
+aCap:"Capacity",aCapL:"Selling {n} {u} a month takes about {h} hours of work a month, counting everyone.",aCapHi:"That's more than one full-time job: check whether you have the time or need help.",
+aNotes:"Advisor notes",aNotesH:"Agreements and next steps. Included in the PDF and the summary.",
+helpH:"Want help with your plan?",helpP:"The McAllen Chamber of Commerce team can work with you through Project Next Move.",helpA:"Go to Project Next Move",saveH:"Save the result",pdf:"Save PDF",copy:"Copy summary",copied:"Summary copied. Paste it into an email or document.",copyFail:"Couldn't copy in this browser.",pdfWait:"Preparing the PDF…",pdfOk:"Done. Check your downloads.",pdfNo:"Files can't be downloaded here. Use Copy summary.",pdfFail:"Couldn't create the PDF. Use Copy summary."}};
+
+const U={g:{c:"w",f:1,es:"g",en:"g"},kg:{c:"w",f:1000,es:"kg",en:"kg"},lb:{c:"w",f:453.592,es:"lb",en:"lb"},oz:{c:"w",f:28.3495,es:"oz",en:"oz"},
+ml:{c:"v",f:1,es:"ml",en:"ml"},L:{c:"v",f:1000,es:"L",en:"L"},taza:{c:"v",f:236.6,es:"taza",en:"cup"},cda:{c:"v",f:14.79,es:"cda",en:"tbsp"},cdta:{c:"v",f:4.93,es:"cdta",en:"tsp"},floz:{c:"v",f:29.57,es:"oz líq",en:"fl oz"},qt:{c:"v",f:946.35,es:"cuarto (qt)",en:"quart"},gal:{c:"v",f:3785.4,es:"galón",en:"gallon"},cuft:{c:"v",f:28316.8,es:"pie³",en:"cu ft"},
+cm:{c:"l",f:1,es:"cm",en:"cm"},inch:{c:"l",f:2.54,es:"pulgada",en:"inch"},ft:{c:"l",f:30.48,es:"pie",en:"ft"},yd:{c:"l",f:91.44,es:"yarda",en:"yard"},m:{c:"l",f:100,es:"metro",en:"meter"},
+sqft:{c:"a",f:1,es:"pie²",en:"sq ft"},m2:{c:"a",f:10.764,es:"m²",en:"sq m"},
+pza:{c:"n",f:1,es:"pieza",en:"piece"},doc:{c:"n",f:12,es:"docena",en:"dozen"}};
+
+// Rough reference prices, always editable. [group, keywords, buy qty, unit, low, high, density g/ml]
+const CAT=[
+["food",["azucar glass","azucar glas","powdered sugar"],2,"lb",1.8,3,.5],["food",["queso crema","cream cheese"],8,"oz",1.5,3],["food",["polvo para hornear","polvo de hornear","baking powder"],8,"oz",1.5,3,.9],
+["food",["harina","flour"],5,"lb",2.5,4.5,.53],["food",["azucar","sugar"],4,"lb",2.8,4.2,.85],["food",["huevo","egg"],12,"pza",2,4.5],["food",["mantequilla","butter"],1,"lb",3.5,6,.96],
+["food",["leche","milk"],1,"gal",2.8,4.5],["food",["manzana","apple"],1,"pza",.6,1.2],["food",["canela","cinnamon"],2,"oz",1.5,4,.53],["food",["vainilla","vanilla"],2,"floz",2.5,8],
+["food",["sal","salt"],26,"oz",.8,1.5,1.2],["food",["aceite","oil"],48,"floz",3,5],["food",["maseca","masa"],4.4,"lb",3,5,.5],["food",["manteca","lard"],4,"lb",5,8,.9],["food",["hoja","husk"],6,"oz",3,6],
+["food",["puerco","cerdo","pork"],1,"lb",2,3.5],["food",["pollo","chicken"],1,"lb",1.5,3.5],["food",["res","beef","carne"],1,"lb",4,7],["food",["chile","pepper"],3,"oz",2,4],["food",["queso","cheese"],1,"lb",3.5,6],
+["food",["crema","cream"],16,"floz",2.5,4.5],["food",["tortilla"],30,"pza",2,4],["food",["cebolla","onion"],1,"lb",.8,1.5],["food",["tomate","jitomate","tomato"],1,"lb",1,2],["food",["chocolate"],12,"oz",2.5,4.5],
+["food",["fresa","strawberry","strawberries"],1,"lb",2.5,4.5],["food",["ajo","garlic"],3,"pza",.8,1.8],["food",["comino","cumin"],2,"oz",1.5,3.5,.45],["food",["cilantro"],1,"pza",.5,1],["food",["limon","lime"],1,"pza",.2,.5],
+["food",["aguacate","avocado"],1,"pza",.8,1.8],["food",["arroz","rice"],2,"lb",1.5,3,.85],["food",["frijol","bean"],2,"lb",1.8,3.5],["food",["cafe","coffee"],12,"oz",6,12],
+["craft",["cera de soya","soy wax","cera"],10,"lb",20,35,.9],["craft",["fragancia","fragrance"],16,"oz",18,35],["craft",["mecha","wick"],100,"pza",6,12],["craft",["frasco","jar"],12,"pza",12,24],
+["craft",["lejia","sosa caustica","lye"],2,"lb",8,14],["craft",["aceite de coco","coconut oil"],16,"floz",6,10],["craft",["tela","fabric"],1,"yd",6,12],["craft",["hilo","thread"],1,"pza",2,5],
+["craft",["cierre","zipper"],1,"pza",.8,2],["craft",["hilaza","estambre","yarn"],1,"pza",4,8],["craft",["resina","resin"],32,"floz",25,40],
+["print",["playera","t-shirt","camiseta"],12,"pza",30,60],["print",["papel de sublimacion","sublimation paper"],100,"pza",15,30],["print",["vinil","vinyl"],5,"ft",6,12],["print",["filamento","filament"],1,"kg",18,28],["print",["taza","mug"],12,"pza",25,45],["print",["impresion","print"],1,"pza",.2,.5],
+["ag",["tierra","soil"],1.5,"cuft",7,12],["ag",["maceta","pot"],50,"pza",18,35],["ag",["semilla","seed"],100,"pza",3,8],["ag",["fertilizante","fertilizer"],4,"lb",9,16],["ag",["alimento","feed"],50,"lb",16,25],["ag",["carton de huevo","egg carton"],25,"pza",8,15],
+["beauty",["acrilico","acrylic"],2,"oz",10,20],["beauty",["monomero","liquido","monomer"],8,"floz",15,30],["beauty",["tip","unas postizas","nail tip"],500,"pza",8,15],["beauty",["esmalte","polish","gel"],.5,"floz",5,10],
+["beauty",["tinte","hair dye"],2,"floz",6,12],["beauty",["revelador","developer"],32,"floz",8,15],["beauty",["cera depilatoria","wax"],14,"oz",10,20],["beauty",["toalla","towel"],12,"pza",15,30],["beauty",["shampoo","champu"],33.8,"floz",10,25],["beauty",["aceite de masaje","massage oil"],16,"floz",10,20],
+["clean",["limpiador","cleaner"],1,"gal",6,12],["clean",["microfibra","microfiber","trapo"],24,"pza",12,20],["clean",["bolsa de basura","trash bag"],40,"pza",8,14],["clean",["guante","glove"],50,"pza",7,12],["clean",["desinfectante","disinfectant"],32,"floz",4,7],["clean",["trapeador","mop"],1,"pza",10,25],["clean",["lavanderia","laundry","sabana","sheet"],1,"pza",1,3],
+["constr",["pintura","paint"],1,"gal",25,50],["constr",["rodillo","roller"],1,"pza",8,15],["constr",["brocha","brush"],1,"pza",5,12],["constr",["cinta","tape"],1,"pza",4,8],["constr",["masilla","spackle"],1,"qt",6,12],["constr",["plastico","drop cloth"],1,"pza",3,8],
+["constr",["tablaroca","drywall"],1,"pza",12,18],["constr",["2x4","madera","lumber"],1,"pza",3.5,6],["constr",["cemento","concreto","concrete"],80,"lb",5,8],["constr",["pvc","tubo","pipe"],10,"ft",5,12],["constr",["cable","wire"],50,"ft",25,60],["constr",["teja","shingle"],1,"pza",30,45],
+["auto",["aceite de motor","motor oil"],5,"qt",22,35],["auto",["filtro","filter"],1,"pza",6,15],["auto",["balata","brake pad"],1,"pza",30,70],["auto",["cera para auto","car wax"],16,"floz",10,25],["auto",["jabon para auto","car wash"],64,"floz",8,15],["auto",["anticongelante","coolant"],1,"gal",15,25],
+["event",["globo","balloon"],100,"pza",12,25],["event",["helio","helium"],1,"pza",50,80],["event",["mantel","tablecloth"],12,"pza",20,40],["event",["flor","flower"],1,"pza",1,3],["event",["liston","ribbon"],1,"pza",3,8],["event",["base","stand","arco","arch"],1,"pza",20,60],
+["hosp",["papel de bano","toilet paper"],12,"pza",8,14],["hosp",["jabon","soap"],12,"pza",8,15],["hosp",["capsula","pod"],24,"pza",12,18],
+["pet",["shampoo para perro","dog shampoo"],1,"gal",20,40],["pet",["premio","golosina","treat"],1,"lb",6,12],["pet",["bolsa para desechos","waste bag"],120,"pza",8,15],
+["pack",["caja","box"],25,"pza",15,35],["pack",["sobre","mailer"],50,"pza",10,25],["pack",["etiqueta","label"],100,"pza",10,20],["pack",["papel","paper"],500,"pza",6,12],["pack",["bolsa","bag"],100,"pza",8,20],
+["bom",["microcontrolador","microcontroller","mcu","chip"],1,"pza",.8,3],["bom",["led"],1,"pza",.1,.4],["bom",["membrana","teclado","keypad","boton","button"],1,"pza",.4,1.5],["bom",["pcb","tarjeta","placa","board"],1,"pza",.5,3],
+["bom",["carcasa","enclosure","housing","case"],1,"pza",.8,4],["bom",["resistencia","resistor","capacitor"],1,"pza",.01,.05],["bom",["pila","bateria","battery"],1,"pza",.2,.8],["bom",["tornillo","screw"],1,"pza",.02,.1],["bom",["sensor"],1,"pza",.5,4],["bom",["motor"],1,"pza",1,6]
+].map(a=>({g:a[0],k:a[1],q:a[2],u:a[3],lo:a[4],hi:a[5],d:a[6]||0}));
+
+const S=(es,en)=>({es,en});
+// Lines: batch/job [name,buyQty,buyUnit,buyPrice,useQty,useUnit,density]; bom [name,supplier,priceEach,qtyPerUnit]
+const IND=[
+{id:"food",m:"batch",n:S("Comida y bebidas","Food & drinks"),d:S("Repostería, tamales, food truck, restaurante, café","Bakery, tamales, food truck, restaurant, café"),g:[2,3],fee:3,locs:["home","office","mobile"],cats:["food","pack"],food:1,
+ tip:S("Una manzana puede alcanzar para tres pasteles: pon lo que compras y lo que usas, y la herramienta saca la fracción.","One apple might cover three cakes: enter what you buy and what you use, and the tool works out the fraction."),
+ pre:[{n:S("Pastel de manzana","Apple cake"),yu:S("pastel","cake"),y:3,L:[[S("Harina","Flour"),5,"lb",3.5,6,"taza",.53],[S("Azúcar","Sugar"),4,"lb",3.5,3,"taza",.85],[S("Huevos","Eggs"),12,"pza",3.25,9,"pza"],[S("Mantequilla","Butter"),1,"lb",4.75,1.5,"lb",.96],[S("Manzana","Apple"),1,"pza",.9,1,"pza"],[S("Leche","Milk"),1,"gal",3.6,1.5,"taza"],[S("Canela","Cinnamon"),2,"oz",2.75,1,"cda",.53],[S("Polvo para hornear","Baking powder"),8,"oz",2.25,2,"cda",.9],[S("Vainilla","Vanilla"),2,"floz",5,1,"cda"]],pk:1.25,lh:2.5,rate:15,price:28,um:40,comps:[24,30,35]},
+ {n:S("Tamales de puerco","Pork tamales"),yu:S("docena","dozen"),y:4,L:[[S("Maseca","Masa harina"),4.4,"lb",4,2,"lb",.5],[S("Manteca","Lard"),4,"lb",6.5,1,"lb",.9],[S("Carne de puerco","Pork shoulder"),1,"lb",2.75,3,"lb"],[S("Hojas de maíz","Corn husks"),6,"oz",4.5,3,"oz"],[S("Chile guajillo","Guajillo chile"),3,"oz",3,2,"oz"],[S("Ajo","Garlic"),3,"pza",1.3,1,"pza"],[S("Sal","Salt"),26,"oz",1.15,2,"cda",1.2],[S("Comino","Cumin"),2,"oz",2.5,1,"cdta",.45]],pk:.75,lh:4,rate:15,price:18,um:60,comps:[15,18,20]},
+ {n:S("Tacos de food truck","Food truck tacos"),yu:S("orden","order"),y:10,L:[[S("Tortillas","Tortillas"),30,"pza",3,30,"pza"],[S("Carne de res","Beef"),1,"lb",5.5,3,"lb"],[S("Cebolla","Onion"),1,"lb",1.2,.5,"lb"],[S("Cilantro","Cilantro"),1,"pza",.75,1,"pza"],[S("Tomate","Tomato"),1,"lb",1.5,1,"lb"],[S("Chile de árbol","Arbol chile"),3,"oz",3,1,"oz"],[S("Limón","Lime"),1,"pza",.3,5,"pza"]],pk:.35,lh:1,rate:15,price:12,um:600,comps:[10,12,14],loc:"mobile",fx:{comm:400,prop:150,tpay:800,maint:100,perm:600,ins:150,car:0}}]},
+{id:"beauty",m:"job",n:S("Belleza y estética","Beauty & salon"),d:S("Uñas, cabello, barbería, pestañas, maquillaje","Nails, hair, barber, lashes, makeup"),g:[1.4,2],fee:3,locs:["home","office","mobile"],cats:["beauty","clean"],xf:[["chair",S("Renta de silla o cabina al mes","Chair or booth rent per month")]],
+ tip:S("Cuenta el producto que gastas en cada cliente: un frasco de acrílico rinde para muchos sets.","Count the product used on each client: one jar of acrylic covers many sets."),
+ pre:[{n:S("Uñas acrílicas (set completo)","Acrylic nails (full set)"),yu:S("cliente","client"),L:[[S("Polvo acrílico","Acrylic powder"),2,"oz",15,.15,"oz"],[S("Líquido monómero","Liquid monomer"),8,"floz",20,.5,"floz"],[S("Tips","Nail tips"),500,"pza",12,10,"pza"],[S("Esmalte en gel","Gel polish"),.5,"floz",8,.05,"floz"],[S("Toalla","Towel"),12,"pza",20,1,"pza"]],pk:0,lh:1.5,rate:18,price:45,um:60,comps:[40,50,60],loc:"office",fx:{rent:0,utils:0,net:40,chair:600}}]},
+{id:"health",m:"job",n:S("Salud y bienestar","Health & wellness"),d:S("Masajes, entrenamiento, terapias, nutrición","Massage, training, therapy, nutrition"),g:[1.4,2],fee:3,locs:["home","office","mobile"],cats:["beauty","clean","hosp"],xf:[["lic",S("Licencias y certificaciones al mes","Licenses and certifications per month")]],
+ tip:S("Incluye el tiempo de preparar el espacio y limpiar entre clientes, no solo la sesión.","Include time to set up and clean between clients, not just the session."),
+ pre:[{n:S("Masaje de 60 minutos","60-minute massage"),yu:S("sesión","session"),L:[[S("Aceite de masaje","Massage oil"),16,"floz",15,1,"floz"],[S("Lavandería de sábanas","Sheet laundry"),1,"pza",2,1,"pza"],[S("Toalla","Towel"),12,"pza",20,.1,"pza"]],pk:0,lh:1.25,rate:25,price:80,um:50,comps:[70,85,100],fx:{lic:25,ins:40}}]},
+{id:"clean",m:"job",n:S("Limpieza","Cleaning"),d:S("Casas, oficinas, ventanas, alfombras","Homes, offices, windows, carpets"),g:[1.3,1.8],fee:3,locs:["home","office","mobile"],cats:["clean"],fuel:1,
+ tip:S("En servicios lo que más pesa es tu tiempo. Cuenta también el traslado.","In services your time weighs most. Count travel too."),
+ pre:[{n:S("Limpieza de casa","House cleaning"),yu:S("limpieza","cleaning"),L:[[S("Limpiador multiusos","All-purpose cleaner"),1,"gal",8,8,"floz"],[S("Trapos de microfibra","Microfiber cloths"),24,"pza",15,2,"pza"],[S("Bolsas de basura","Trash bags"),40,"pza",10,3,"pza"],[S("Guantes","Gloves"),50,"pza",9,2,"pza"]],pk:0,mi:16,mpg:24,gas:2.9,lh:3,rate:18,price:120,um:30,comps:[100,130,150],fx:{car:0}}]},
+{id:"constr",m:"job",n:S("Construcción y oficios","Construction & trades"),d:S("Pintura, plomería, electricidad, techos, remodelación","Painting, plumbing, electrical, roofing, remodeling"),g:[1.3,1.7],fee:3,locs:["home","office","mobile"],cats:["constr","clean"],fuel:1,xf:[["tools",S("Herramientas y equipo al mes","Tools and equipment per month")],["bond",S("Fianzas y licencias al mes","Bonds and licenses per month")]],
+ tip:S("Si trabajas con ayudantes, cambia Personas trabajando: el costo de mano de obra se multiplica.","If you work with helpers, change People working: labor cost multiplies."),
+ pre:[{n:S("Pintar un cuarto de 12x12","Paint a 12x12 room"),yu:S("trabajo","job"),L:[[S("Pintura","Paint"),1,"gal",35,2,"gal"],[S("Rodillo","Roller"),1,"pza",12,.25,"pza"],[S("Cinta de pintor","Painter's tape"),1,"pza",6,2,"pza"],[S("Masilla","Spackle"),1,"qt",8,.5,"qt"],[S("Plástico protector","Drop cloth"),1,"pza",5,1,"pza"]],pk:0,mi:30,mpg:18,gas:2.9,lh:6,lp:2,rate:20,price:550,um:10,comps:[450,600,700],loc:"mobile",fx:{tpay:450,maint:80,tools:100,bond:40,ins:120,car:0}}]},
+{id:"auto",m:"job",n:S("Automotriz","Auto services"),d:S("Taller mecánico, detallado, llantas, lavado","Repair shop, detailing, tires, car wash"),g:[1.4,2],fee:3,locs:["home","office","mobile"],cats:["auto","clean"],xf:[["tools",S("Herramientas y equipo al mes","Tools and equipment per month")]],
+ tip:S("Separa refacciones (que cobras aparte) de los insumos que usas en cada servicio.","Keep parts you bill separately apart from supplies used in each job."),
+ pre:[{n:S("Cambio de aceite","Oil change"),yu:S("servicio","service"),L:[[S("Aceite de motor","Motor oil"),5,"qt",28,5,"qt"],[S("Filtro de aceite","Oil filter"),1,"pza",8,1,"pza"],[S("Trapos de microfibra","Microfiber cloths"),24,"pza",15,1,"pza"]],pk:0,lh:.5,rate:20,price:65,um:80,comps:[55,70,80],loc:"office",fx:{rent:1500,utils:250,net:60,tools:150,ins:150}}]},
+{id:"edu",m:"job",n:S("Educación y tutorías","Education & tutoring"),d:S("Clases, tutorías, talleres, cursos en línea","Classes, tutoring, workshops, online courses"),g:[1.3,1.8],fee:3,locs:["home","office"],cats:["pack","print"],xf:[["plat",S("Plataforma de clases al mes","Class platform per month")]],
+ tip:S("Suma el tiempo de preparar la clase a las horas por trabajo.","Add prep time to the hours per job."),
+ pre:[{n:S("Tutoría de 1 hora","1-hour tutoring"),yu:S("clase","class"),L:[[S("Hojas impresas","Printed sheets"),500,"pza",8,10,"pza"]],pk:0,lh:1.25,rate:20,price:40,um:60,comps:[35,45,55],fx:{plat:15}}]},
+{id:"event",m:"job",n:S("Eventos","Events"),d:S("Decoración, banquetes, DJ, renta de mobiliario","Decor, catering, DJ, party rentals"),g:[1.5,2.2],fee:3,locs:["home","office","mobile"],cats:["event","food"],fuel:1,xf:[["stor",S("Bodega o almacén al mes","Storage per month")]],
+ tip:S("Las piezas que reusas (bases, arcos) se reparten: si una base dura 5 eventos, usas 0.2 por evento.","Reusable pieces get split: if a stand lasts 5 events, you use 0.2 per event."),
+ pre:[{n:S("Decoración con globos","Balloon decor"),yu:S("evento","event"),L:[[S("Globos","Balloons"),100,"pza",15,120,"pza"],[S("Tanque de helio","Helium tank"),1,"pza",60,.5,"pza"],[S("Listón","Ribbon"),1,"pza",5,1,"pza"],[S("Base o arco","Stand or arch"),1,"pza",40,.2,"pza"]],pk:0,mi:20,mpg:20,gas:2.9,lh:4,rate:20,price:350,um:8,comps:[300,400,450],fx:{stor:80,car:0}}]},
+{id:"creative",m:"job",n:S("Creativos y medios","Creative & media"),d:S("Fotografía, video, diseño, música, contenido","Photo, video, design, music, content"),g:[1.4,2],fee:3,locs:["home","office"],cats:["print","pack"],xf:[["gear",S("Pagos o renta de equipo al mes","Gear payments or rental per month")]],
+ tip:S("Las horas de edición cuentan igual que las de la sesión.","Editing hours count as much as shooting hours."),
+ pre:[{n:S("Sesión de fotos","Photo session"),yu:S("sesión","session"),L:[[S("Impresiones 4x6","4x6 prints"),1,"pza",.3,10,"pza"]],pk:10,lh:4,rate:30,price:250,um:10,comps:[200,275,350],fx:{gear:60,soft:55}}]},
+{id:"transport",m:"job",n:S("Transporte y logística","Transport & logistics"),d:S("Mensajería, entregas, mudanzas, fletes","Courier, delivery, moving, freight"),g:[1.3,1.6],fee:3,locs:["home","office","mobile"],cats:["pack"],fuel:1,xf:[["cins",S("Seguro comercial del vehículo al mes","Commercial vehicle insurance per month")]],
+ tip:S("La gasolina se calcula sola con millas, rendimiento y precio del galón.","Gas is worked out from miles, mileage and gas price."),
+ pre:[{n:S("Entrega local","Local delivery"),yu:S("viaje","trip"),L:[[S("Empaque protector","Protective wrap"),1,"pza",1,1,"pza"]],pk:0,mi:25,mpg:22,gas:2.9,lh:1,rate:18,price:45,um:120,comps:[40,50,60],loc:"mobile",fx:{tpay:450,maint:80,cins:200,car:0}}]},
+{id:"ag",m:"batch",n:S("Agricultura y viveros","Farming & nurseries"),d:S("Plantas, hortalizas, huevos, miel, ganado","Plants, produce, eggs, honey, livestock"),g:[1.8,2.6],fee:3,locs:["home","office"],cats:["ag","pack"],xf:[["irr",S("Agua de riego al mes","Irrigation water per month")],["land",S("Renta de terreno al mes","Land rent per month")]],
+ tip:S("Calcula por lote o temporada: cuánto rinde una bolsa de tierra o de alimento.","Work it out per batch or season: how far a bag of soil or feed goes."),
+ pre:[{n:S("Plantas en maceta","Potted plants"),yu:S("planta","plant"),y:50,L:[[S("Tierra para macetas","Potting soil"),1.5,"cuft",10,3,"cuft"],[S("Macetas","Pots"),50,"pza",25,50,"pza"],[S("Semillas","Seeds"),100,"pza",4,60,"pza"],[S("Fertilizante","Fertilizer"),4,"lb",12,.5,"lb"]],pk:.2,lh:3,rate:15,price:6,um:300,comps:[5,7,8],fx:{irr:40}}]},
+{id:"mfg",m:"bom",n:S("Manufactura y electrónica","Manufacturing & electronics"),d:S("Electrónicos, piezas, máquinas, prototipos","Electronics, parts, machines, prototypes"),g:[2,3],fee:3,imp:1,locs:["home","office"],cats:["bom","pack"],
+ tip:S("Para piezas especiales, cotiza con distribuidores o fabricantes y usa el precio a tu volumen real.","For special parts, quote with distributors or makers and use the price at your real volume."),
+ pre:[{n:S("Control remoto infrarrojo","Infrared remote control"),yu:S("unidad","unit"),B:[[S("Microcontrolador","Microcontroller"),"Digi-Key",1.2,1],[S("LED infrarrojo","Infrared LED"),"Mouser",.18,2],[S("Teclado de membrana","Membrane keypad"),"Alibaba",.9,1],[S("Tarjeta PCB","PCB"),"JLCPCB",.8,1],[S("Carcasa plástica","Plastic housing"),"Alibaba",1.4,1],[S("Resistencias y capacitores","Resistors & capacitors"),"Digi-Key",.03,8],[S("Portapilas","Battery holder"),"Mouser",.35,1],[S("Tornillos","Screws"),S("Cotización propia","Own quote"),.03,4]],imp:12,pk:.6,lh:.25,rate:15,price:19.99,um:200,comps:[15,22,25],fx:{share:10,once:2500}}]},
+{id:"craft",m:"batch",n:S("Ropa y artesanías","Apparel & crafts"),d:S("Costura, bordado, joyería, juguetes, tejidos","Sewing, embroidery, jewelry, toys, knitting"),g:[1.8,2.5],fee:6.5,locs:["home","office"],cats:["craft","pack","print"],xf:[["shop",S("Tienda en línea (Etsy, Shopify) al mes","Online shop (Etsy, Shopify) per month")]],
+ tip:S("Mide la tela en yardas o metros: la herramienta convierte entre ellas.","Measure fabric in yards or meters: the tool converts between them."),
+ pre:[{n:S("Bolsa de tela hecha a mano","Handmade tote bag"),yu:S("bolsa","bag"),y:4,L:[[S("Tela","Fabric"),1,"yd",8,3,"yd"],[S("Hilo","Thread"),1,"pza",3,.25,"pza"],[S("Cierre","Zipper"),1,"pza",1.2,4,"pza"],[S("Etiquetas","Labels"),100,"pza",15,4,"pza"]],pk:.8,lh:3,rate:15,price:35,um:40,comps:[30,38,45],fx:{shop:15}}]},
+{id:"candle",m:"batch",n:S("Velas, jabones y cosméticos","Candles, soaps & cosmetics"),d:S("Velas, jabón artesanal, cremas, bálsamos","Candles, handmade soap, lotions, balms"),g:[2,3],fee:3,locs:["home","office"],cats:["craft","pack"],xf:[["shop",S("Tienda en línea (Etsy, Shopify) al mes","Online shop (Etsy, Shopify) per month")]],
+ tip:S("Pesa la cera y la fragancia por lote; un frasco de 8 oz lleva unas 6 oz de cera.","Weigh wax and fragrance per batch; an 8 oz jar holds about 6 oz of wax."),
+ pre:[{n:S("Velas de soya de 8 oz","8 oz soy candles"),yu:S("vela","candle"),y:12,L:[[S("Cera de soya","Soy wax"),10,"lb",25,4.5,"lb"],[S("Fragancia","Fragrance oil"),16,"oz",25,7,"oz"],[S("Mechas","Wicks"),100,"pza",8,12,"pza"],[S("Frascos","Jars"),12,"pza",18,12,"pza"],[S("Etiquetas","Labels"),100,"pza",15,12,"pza"]],pk:.5,lh:2,rate:15,price:18,um:120,comps:[15,20,24]}]},
+{id:"print",m:"batch",n:S("Impresión y personalización","Printing & custom goods"),d:S("Playeras, tazas, vinil, sublimación, impresión 3D","T-shirts, mugs, vinyl, sublimation, 3D printing"),g:[1.8,2.5],fee:3,locs:["home","office"],cats:["print","pack"],xf:[["mach",S("Pago de máquina (prensa, impresora) al mes","Machine payment (press, printer) per month")]],
+ tip:S("Incluye la tinta o el papel de transferencia de cada pieza, no solo la playera.","Include the ink or transfer paper for each piece, not just the shirt."),
+ pre:[{n:S("Playeras sublimadas","Sublimated t-shirts"),yu:S("playera","shirt"),y:12,L:[[S("Playera en blanco","Blank t-shirt"),12,"pza",45,12,"pza"],[S("Papel de sublimación","Sublimation paper"),100,"pza",20,12,"pza"]],pk:.4,lh:2,rate:15,price:20,um:100,comps:[18,22,25],fx:{mach:60}}]},
+{id:"retail",m:"bom",n:S("Comercio y reventa","Retail & resale"),d:S("Tienda, boutique, mayoreo, reventa","Store, boutique, wholesale, resale"),g:[1.8,2.5],fee:3,locs:["home","office"],cats:["pack"],xf:[["inv",S("Bodega o almacén al mes","Storage per month")]],
+ tip:S("Tu costo es lo que pagas al mayorista más el envío hasta tu tienda.","Your cost is what you pay the wholesaler plus shipping to your store."),
+ pre:[{n:S("Bolsa de mano (reventa)","Handbag (resale)"),yu:S("pieza","piece"),B:[[S("Costo al mayoreo","Wholesale cost"),S("Mayorista","Wholesaler"),12,1],[S("Envío del proveedor","Supplier shipping"),S("Mayorista","Wholesaler"),1.2,1],[S("Etiqueta de precio","Price tag"),"Amazon",.05,1]],pk:.5,lh:.1,rate:15,price:32,um:120,comps:[28,35,40],loc:"office",fx:{rent:900,utils:150,net:60,ins:60}}]},
+{id:"ecom",m:"bom",n:S("Tienda en línea","E-commerce"),d:S("Amazon, Etsy, Shopify, TikTok Shop","Amazon, Etsy, Shopify, TikTok Shop"),g:[2,3],fee:15,imp:1,locs:["home","office"],cats:["pack"],xf:[["shop",S("Tienda en línea (Shopify) al mes","Online store (Shopify) per month")]],pkL:S("Empaque y envío al cliente por pedido","Packaging and shipping to customer per order"),
+ tip:S("Las comisiones de la plataforma y el envío suelen ser el costo más grande: ponlos completos.","Platform fees and shipping are often the biggest cost: enter them in full."),
+ pre:[{n:S("Botella de agua personalizada","Custom water bottle"),yu:S("pedido","order"),B:[[S("Botella en blanco","Blank bottle"),"Alibaba",4.5,1],[S("Impresión del logo","Logo print"),S("Cotización propia","Own quote"),1.2,1],[S("Caja","Box"),"Uline",.6,1]],imp:15,pk:5.5,lh:.1,rate:15,price:29.99,um:150,comps:[25,30,35],fx:{shop:39,mkt:150}}]},
+{id:"hosp",m:"job",n:S("Hospedaje y rentas","Lodging & rentals"),d:S("Airbnb, renta de cuartos, salones, equipo","Airbnb, room rental, venues, equipment rental"),g:[1.3,1.8],fee:3,locs:["home","office"],cats:["hosp","clean"],xf:[["mort",S("Hipoteca o renta de la propiedad al mes","Mortgage or rent of the property per month")],["ptax",S("Impuesto a la propiedad al mes","Property tax per month")]],
+ tip:S("Cada estancia lleva limpieza, lavandería y artículos para el huésped.","Each stay needs cleaning, laundry and guest supplies."),
+ pre:[{n:S("Estancia de 2 noches","2-night stay"),yu:S("estancia","stay"),L:[[S("Lavandería","Laundry"),1,"pza",15,1,"pza"],[S("Papel de baño","Toilet paper"),12,"pza",10,2,"pza"],[S("Jabón","Soap"),12,"pza",10,2,"pza"],[S("Cápsulas de café","Coffee pods"),24,"pza",15,4,"pza"]],pk:0,lh:2.5,rate:18,price:260,um:12,comps:[220,250,300],loc:"office",fx:{rent:0,utils:220,net:60,mort:1400,ptax:250,ins:120,perm:100,mkt:0,car:0}}]},
+{id:"prof",m:"job",n:S("Servicios profesionales","Professional services"),d:S("Consultoría, contabilidad, legal, bienes raíces, marketing","Consulting, accounting, legal, real estate, marketing"),g:[1.3,1.8],fee:3,locs:["home","office"],cats:["pack"],xf:[["prof",S("Membresías y licencias profesionales al mes","Professional memberships and licenses per month")]],
+ tip:S("Tu producto es tu hora: cuenta juntas, llamadas y revisiones, no solo el trabajo final.","Your product is your hour: count meetings, calls and revisions, not just the final work."),
+ pre:[{n:S("Proyecto de consultoría pequeño","Small consulting project"),yu:S("proyecto","project"),L:[],pk:0,lh:10,rate:40,price:750,um:4,comps:[600,800,1000],fx:{soft:50,prof:25}}]},
+{id:"pet",m:"job",n:S("Mascotas","Pets"),d:S("Estética canina, paseos, guardería, adiestramiento","Grooming, dog walking, daycare, training"),g:[1.4,2],fee:3,locs:["home","office","mobile"],cats:["pet","clean"],
+ tip:S("Un galón de shampoo rinde para muchos baños: pon lo que usas por mascota.","A gallon of shampoo covers many baths: enter what you use per pet."),
+ pre:[{n:S("Baño y corte de perro","Dog bath and trim"),yu:S("mascota","pet"),L:[[S("Shampoo para perro","Dog shampoo"),1,"gal",25,3,"floz"],[S("Toalla","Towel"),12,"pza",20,.1,"pza"],[S("Lavandería","Laundry"),1,"pza",1,1,"pza"]],pk:0,lh:1.5,rate:18,price:60,um:70,comps:[50,65,75]}]},
+{id:"tech",m:"job",n:S("Tecnología y software","Tech & software"),d:S("Apps, suscripciones, desarrollo web, soporte TI","Apps, subscriptions, web development, IT support"),g:[2.5,5],fee:3,locs:["home","office"],cats:[],xf:[["host",S("Servidores y hosting base al mes","Base servers and hosting per month")]],
+ tip:S("En suscripciones, la unidad es un cliente al mes: pon lo que te cuesta servirle.","For subscriptions the unit is one customer per month: enter what it costs to serve them."),
+ pre:[{n:S("Suscripción mensual de app","Monthly app subscription"),yu:S("cliente al mes","customer per month"),L:[[S("Servidor por cliente","Server per customer"),1,"pza",1.5,1,"pza"],[S("Correos y SMS","Emails and texts"),1000,"pza",10,200,"pza"]],pk:0,lh:.5,rate:25,price:49,um:80,comps:[39,59,79],fx:{host:100,soft:60}}]},
+{id:"other",m:"job",n:S("Otra industria","Other industry"),d:S("Cualquier otro producto o servicio","Any other product or service"),g:[1.5,2.5],fee:3,locs:["home","office","mobile"],cats:["pack","clean"],fuel:1,
+ tip:S("Empieza en blanco y agrega cada material que usas.","Start blank and add each material you use."),
+ pre:[{n:S("Mi servicio","My service"),yu:S("trabajo","job"),L:[],pk:0,lh:2,rate:18,price:100,um:20,comps:["","",""]}]}];
+IND.push({id:"otherp",m:"batch",n:S("Otro producto","Other product"),d:S("Cualquier otro producto que hagas o vendas","Any other product you make or sell"),g:[1.8,2.6],fee:3,locs:["home","office"],cats:["pack","craft"],
+ tip:S("Empieza en blanco y agrega cada material que usas.","Start blank and add each material you use."),
+ pre:[{n:S("Mi producto","My product"),yu:S("pieza","piece"),y:10,L:[],pk:0,lh:2,rate:15,price:25,um:50,comps:["","",""]}]});
+const PRODS=["food","ag","mfg","craft","candle","print","retail","ecom","otherp"];IND.forEach(x=>x.c=PRODS.includes(x.id)?"prod":"svc");
+const IX=Object.fromEntries(IND.map(x=>[x.id,x]));
+
+const blankFix=()=>({elec:"",water:"",net:"",share:"",sqU:"",sqT:"",rent:"",sqft:"",utils:"",comm:"",prop:"",tpay:"",maint:"",perm:"",ins:"",mkt:"",soft:"",car:"",oth:"",once:"",cover:100});
+const num=v=>{const n=parseFloat(String(v??"").replace(/[$,\s]/g,""));return isFinite(n)?n:0};
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toks=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+const wEq=(t,k)=>t===k||t===k+"s"||t===k+"es";
+function hasPhrase(T,K){for(let i=0;i+K.length<=T.length;i++)if(K.every((k,j)=>wEq(T[i+j],k)))return true;return false}
+
+let st;
+const ind=()=>IX[st.ind]||IX.food;
+// Whole words only, and only inside the chosen industry's own groups ("Otra industria" searches all).
+function match(name,I){const T=toks(name);if(!T.length)return null;const groups=I.id==="other"||I.id==="otherp"?[...new Set(CAT.map(c=>c.g))]:I.cats;
+  for(const g of groups){const f=CAT.find(c=>c.g===g&&c.k.some(k=>hasPhrase(T,toks(k))));if(f){if(I.m==="bom"&&f.q>1&&U[f.u].c==="n")return{...f,lo:+(f.lo/f.q).toFixed(3),hi:+(f.hi/f.q).toFixed(3),q:1};return f}}return null}
+function preset(id,pi,lang,step){
+  const I=IX[id],p=I.pre[pi||0],L=v=>v&&typeof v==="object"?v[lang]:v;
+  const s={v:3,lang,step:step??1,cat:I.c,ind:id,pi:pi||0,item:L(p.n),yu:L(p.yu),y:p.y||1,pk:p.pk??"",imp:p.imp??"",fee:I.fee,lh:p.lh??"",lp:p.lp||1,rate:p.rate??"",price:p.price??"",um:p.um??"",
+    mi:p.mi??"",mpg:p.mpg??"",gas:p.gas??"",comps:(p.comps||["","",""]).map(v=>({p:v})),loc:p.loc||"home",fx:Object.assign(blankFix(),{elec:140,water:60,net:60,share:15,perm:150,mkt:30,car:40},p.fx||{}),sample:1,lines:[]};
+  if(p.B)s.lines=p.B.map(b=>({n:L(b[0]),sup:L(b[1]),bq:1,bu:"pza",bp:b[2],uq:b[3],uu:"pza",d:0,s:""}));
+  else s.lines=(p.L||[]).map(l=>({n:L(l[0]),bq:l[1],bu:l[2],bp:l[3],uq:l[4],uu:l[5],d:l[6]||0,s:""}));
+  s.lines.forEach(l=>{const m=match(l.n,I);if(m){l.s=m.lo+"–"+m.hi;if(!l.d&&m.d)l.d=m.d}});
+  return s;
+}
+const blankState=(id,lang,cat)=>{const I=IX[id];return{v:3,lang,step:1,cat:cat||I.c,ind:id,pi:-1,item:"",yu:"",y:1,pk:"",imp:"",fee:I.fee,lh:"",lp:1,rate:"",price:"",um:"",mi:"",mpg:"",gas:"",comps:[{p:""},{p:""},{p:""}],loc:I.locs[0],fx:blankFix(),sample:0,lines:[newLineFor(I)]}};
+const newLineFor=I=>I.m==="bom"?{n:"",sup:"",bq:1,bu:"pza",bp:"",uq:1,uu:"pza",d:0,s:""}:{n:"",bq:"",bu:"pza",bp:"",uq:"",uu:"pza",d:0,s:""};
+const newLine=()=>newLineFor(ind());
+
+function lineCalc(l,y,m){
+  if(m==="bom"){const c=num(l.bp)*num(l.uq);return{cost:c,per:c,cover:null}}
+  const a=U[l.bu],b=U[l.uu];if(!a||!b)return{per:0};
+  let buy=num(l.bq)*a.f,use=num(l.uq)*b.f,cv=0;
+  if(a.c!==b.c){if(l.d&&"wv".includes(a.c)&&"wv".includes(b.c)){use=b.c==="v"?use*l.d:use/l.d;cv=1}else return num(l.bq)&&num(l.uq)?{err:1,per:0}:{per:0,cover:null}}
+  if(!buy||!(y>0))return{per:0,cover:null};
+  const cost=num(l.bp)*use/buy;
+  return{cost,per:cost/y,cover:use>0?buy/(use/y):null,cv};
+}
+function fixedAll(s){const f=s.fx,n=k=>num(f[k]),I=IX[s.ind]||IX.food;let base=0;
+  if(s.loc==="home")base=(n("elec")+n("water")+n("net"))*n("share")/100;
+  else if(s.loc==="office")base=n("rent")+n("utils")+n("net");
+  else base=n("tpay")+n("maint")+(I.food?n("comm")+n("prop"):0);
+  return base+n("perm")/12+n("ins")+n("mkt")+n("soft")+n("car")+n("oth")+n("once")/12+(I.xf||[]).reduce((a,x)=>a+n(x[0]),0)}
+const coverPct=s=>{const c=String(s.fx.cover??"").trim()===""?100:num(s.fx.cover);return Math.min(Math.max(c,0),100)};
+const fixed=s=>fixedAll(s)*coverPct(s)/100;
+function calc(s){
+  const I=IX[s.ind]||IX.food,m=I.m,yRaw=num(s.y),y=m==="batch"?yRaw:1,yOk=y>0;
+  const ls=s.lines.map(l=>({l,r:lineCalc(l,y,m)}));
+  const mat=ls.reduce((a,x)=>a+(x.r.per||0),0);
+  const imp=I.imp?mat*num(s.imp)/100:0,pk=num(s.pk),lab=yOk?num(s.lh)*num(s.rate)*Math.max(num(s.lp),1)/y:0;
+  const fuel=I.fuel&&num(s.mpg)?num(s.mi)/num(s.mpg)*num(s.gas):0;
+  const f=Math.min(num(s.fee),90)/100,P=num(s.price),feeAmt=P*f;
+  const A=!!s.adv,wasteAmt=A?mat*num(s.waste)/100:0,ptaxAmt=A?lab*num(s.ptax)/100:0,tx=A?num(s.txfee):0;
+  const v0=mat+wasteAmt+imp+pk+fuel+lab+ptaxAmt+tx,v=v0+feeAmt,N=num(s.um),F=fixed(s),c=P-v,profit=N*c-F,rev=P*N;
+  const hrs=yOk?num(s.lh)*Math.max(num(s.lp),1)/y*N:0;
+  const missing=[];if(m==="batch"&&!yOk)missing.push("mYield");if(!(v0>0))missing.push("mCost");if(!(N>0))missing.push("mVol");if(!(P>0))missing.push("mPrice");
+  const be=c>0?Math.ceil(F/c):Infinity,pm=rev>0?profit/rev:-1;
+  // Minimum price covers variable cost, this product's share of fixed costs and the fee.
+  const minP=v0>0&&N>0?(v0+F/N)/(1-f):Infinity;
+  const fc=mat+pk,g0=I.food?[Math.max(v0*1.2,fc/.35),Math.max(v0*1.5,fc/.25)]:[v0*I.g[0],v0*I.g[1]];
+  const gd=g0.map(x=>x/(1-f));
+  const lo=isFinite(minP)?Math.max(gd[0],minP):gd[0],hi=isFinite(minP)?Math.max(gd[1],minP*1.3):gd[1];
+  const recP=isFinite(minP)?Math.max(minP*1.15,(lo+hi)/2):(lo+hi)/2;
+  const kind=missing.length?"empty":c<=0?"loss":profit<=0?"bad":pm<.1?"warn":"good";
+  const cps=s.comps.map(x=>num(x.p)).filter(x=>x>0),avg=cps.length?cps.reduce((a,b)=>a+b,0)/cps.length:0;
+  return{ls,mat,wasteAmt,ptaxAmt,tx,hrs,imp,pk,fuel,lab,feeAmt,v0,v,P,N,F,c,profit,rev,be,req:minP,minP,recP,pm,kind,missing,yOk,guide:[lo,hi],avg,fpu:N>0?F/N:0};
+}
+globalThis.__costeo={preset,calc,IND,match,setState:s=>st=s};
+if(typeof document!=="undefined"){
+
+const t=k=>T[st.lang][k]??T.es[k]??k;
+const L=o=>o?o[st.lang]??o.es:"";
+const loc=()=>st.lang==="es"?"es-US":"en-US";
+const money=n=>isFinite(n)?(n<0?"-":"")+"$"+Math.abs(n).toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
+const int=n=>isFinite(n)?Math.round(n).toLocaleString(loc()):"—";
+// Plural of the selling unit: first word only ("cliente al mes" -> "clientes al mes").
+const pl=(w,n)=>{w=String(w||"").trim();if(!w)return"";if(Math.round(n)===1)return w;const p=w.split(" "),a=p[0],en=st.lang==="en";
+  p[0]=en?(/(s|x|ch|sh)$/i.test(a)?a+"es":/[^aeiou]y$/i.test(a)?a.slice(0,-1)+"ies":a+"s"):(/[aeiouáéó]$/i.test(a)?a+"s":/z$/i.test(a)?a.slice(0,-1)+"ces":/[sx]$/i.test(a)?a:a.replace(/ón$/,"on").replace(/ión$/,"ion")+"es");return p.join(" ")};
+const $=id=>document.getElementById(id);
+const main=$("main"),aside=$("aside"),mbar=$("mbar");
+const KEY="costeo.v3";let lastDel=null,undoSt=null,pend=null,openRow=-1;
+// On jorgesanchez.me the PDF is saved with a normal browser download.
+const dlReady=Promise.resolve({save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}});
+let pdfLib=null;
+function loadPdf(){return pdfLib||(pdfLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>ok(window.jspdf);s.onerror=no;document.head.appendChild(s)}))}
+const pdfSafe=s=>String(s).replace(/[–—]/g,"-").replace(/²/g,"2").replace(/³/g,"3").replace(/·/g,"-").replace(/[^\x09\x0a\x20-\x7e\xa0-\xff]/g,"");
+async function makePdf(){const m=$("savemsg");m.textContent=t("pdfWait");
+  try{const [dl,lib]=await Promise.all([dlReady,loadPdf()]);if(!dl){m.textContent=t("pdfNo");return}
+    const doc=new lib.jsPDF({unit:"pt",format:"letter"});let y=54;const W=504,X=54;
+    summaryLines().forEach((ln,i)=>{const big=i===0||i===3;doc.setFont("helvetica",big?"bold":"normal");doc.setFontSize(i===0?16:big?14:11);
+      const parts=doc.splitTextToSize(pdfSafe(ln)||" ",W);parts.forEach(p=>{if(y>740){doc.addPage();y=54}doc.text(p,X,y);y+=big?20:15})});
+    const name=(pdfSafe(st.item||"costeo").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"costeo").toLowerCase();
+    await dl.save({filename:name+"-costeo.pdf",data:doc.output("blob")});m.textContent=t("pdfOk")}
+  catch(x){m.textContent=t("pdfFail")}}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const ownData=()=>!st.sample&&(st.item||st.price||st.lines.some(l=>l.n||num(l.bp)));
+function unitOpts(sel){return Object.keys(U).map(k=>`<option value="${k}"${k===sel?" selected":""}>${esc(U[k][st.lang])}</option>`).join("")}
+const fld=(id,lab,val,cls="money",key)=>`<div><label for="${id}">${esc(lab)}</label><div class="${cls}"><input id="${id}" type="number" inputmode="decimal" min="0" step="any" data-k="${key||id}" value="${esc(val)}"></div></div>`;
+const ffx=(k,lab,cls)=>fld("f_"+k,lab,st.fx[k]??"",cls,"fx."+k);
+const exTag=()=>st.sample?`<span class="tag ex">${t("sampleTag")}</span> `:"";
+
+function stepsNav(){$("steps").setAttribute("aria-label",t("steps"));
+  $("steps").innerHTML=["s0","s1","s2","s3","s4"].map((k,i)=>`<button type="button" data-go="${i}"${st.step===i?' aria-current="step"':""}><b>${i+1}</b><span>${esc(t(k))}</span></button>`).join("")+`<span class="stepof">${t("stepOf").replace("{n}",st.step+1)}</span>`}
+
+function confirmBox(){if(!pend)return"";return`<div class="warnbox" role="alert"><p>${t(pend.type==="reset"?"resetQ":"confirmQ")}</p><div class="chips"><button type="button" class="pri" data-act="doswitch">${t(pend.type==="reset"?"yesReset":"yesSwitch")}</button><button type="button" data-act="cancel">${t("cancel")}</button></div></div>`}
+function undoBox(){return undoSt?`<div class="toast" style="margin:10px 0">${t("switched")} <button type="button" data-act="undoswitch">${t("undo")}</button></div>`:""}
+
+function vStep0(){
+  let h=`<h2>${t("q0")}</h2><p class="hint">${t("q0h")}</p><div class="choice">`+
+    [["svc","cSvc","cSvcD"],["prod","cProd","cProdD"]].map(([k,a,b])=>`<button type="button" class="card big" data-cat="${k}" aria-pressed="${st.cat===k}"><strong>${t(a)}</strong><span>${t(b)}</span></button>`).join("")+`</div>`;
+  if(st.cat){const list=IND.filter(x=>st.cat==="all"||x.c===st.cat);
+    h+=`<h3>${t("pickInd")}</h3><div style="max-width:420px"><label for="indq">${t("find")}</label><input id="indq" type="search" autocomplete="off"></div><div class="cards" id="cards">`+
+    list.map(x=>`<button type="button" class="card" data-ind="${x.id}" data-s="${esc(norm(x.n.es+" "+x.n.en+" "+x.d.es+" "+x.d.en))}" aria-pressed="${st.ind===x.id&&!pend}"><strong>${esc(L(x.n))}</strong><span>${esc(L(x.d))}</span></button>`).join("")+`</div><p class="hint" id="nomatch" hidden>${t("none")}</p>`;
+    if(st.cat!=="all")h+=`<p><button type="button" class="ghost" data-cat="all">${t("seeAll")}</button></p>`}
+  return h+`<div class="nav"><span></span>${st.cat&&(st.sample||ownData())&&(st.cat==="all"||ind().c===st.cat)?`<button type="button" class="pri" data-go="1">${t("next")}</button>`:""}</div>`}
+
+function vStep1(){const R=calc(st),I=ind(),m=I.m;
+  let h=`<p class="hint">${esc(L(I.n))} · <button type="button" class="link" data-go="0">${t("change")}</button></p><h2>${t("q1"+m)}</h2>`;
+  h+=`<div class="chips" aria-label="${esc(t("exs"))}"><span class="hint" style="align-self:center">${t("exs")}:</span>`+I.pre.map((p,i)=>`<button type="button" data-pre="${i}" aria-pressed="${!!st.sample&&st.pi===i}">${esc(L(p.n))}</button>`).join("")+`<button type="button" class="ghost" data-act="blank">${t("blank")}</button></div>`;
+  if(st.sample)h+=`<p class="note">${exTag()}${t("sampleN")}</p>`;
+  h+=`<div class="f2"><div><label for="item">${t("item")}</label><input id="item" data-k="item" value="${esc(st.item)}"></div>`;
+  if(m==="batch")h+=`<div><label for="y">${t("yieldQ")}</label><input id="y" type="number" inputmode="decimal" min="0" step="any" data-k="y" value="${esc(st.y)}"><span class="err" id="yerr"${R.yOk?" hidden":""}>${t("yieldErr")}</span></div>`;
+  h+=`<div><label for="yu">${t("yu")}</label><input id="yu" data-k="yu" value="${esc(st.yu)}" placeholder="${esc(t("yuH"))}"></div></div>`;
+  h+=`<h3>${t("L"+m)}</h3>${m==="bom"?`<p class="hint">${t("hBom")}</p>`:""}<div class="note">${esc(L(I.tip))} ${t(m==="bom"?"bomNote":"sugNote")}</div><div class="rows" id="rows">`;
+  h+=st.lines.map((l,i)=>m==="bom"?rowBom(l,i,R.ls[i].r):rowStd(l,i,R.ls[i].r)).join("");
+  h+=`</div><div class="nav" style="margin-top:10px"><button type="button" data-act="add">+ ${t("add")}</button><span class="toast" id="toast"></span></div>`;
+  h+=`<h3>${t("other")}</h3><p class="hint">${t("hVar")}</p><div class="f2">${fld("pk",I.pkL?L(I.pkL):t("pk"+m),st.pk)}${I.imp?fld("imp",t("imp"),st.imp,"pct"):""}${fld("fee",t("fee"),st.fee,"pct")}</div><p class="hint">${t("feeH")}</p>`;
+  if(I.fuel)h+=`<h3>${t("fuelH")}</h3><div class="f2">${fld("mi",t("mi"),st.mi,"")}${fld("mpg",t("mpg"),st.mpg,"")}${fld("gas",t("gas"),st.gas)}</div><p class="hint" id="fuelR">${t("fuelR")}: ${money(R.fuel)}</p>`;
+  h+=`<h3>${t("labor")}</h3><div class="f2">${fld("lh",t("lh"+m),st.lh,"")}${fld("lp",t("lp"),st.lp,"")}${fld("rate",t("rate"),st.rate)}</div><p class="hint">${t("laborN")}</p>`;
+  if(st.adv)h+=`<div class="advsec"><h3>${t("aMiss")}</h3><div class="f2">${fld("waste",t("aWasteL"),st.waste??"","pct")}${fld("ptax",t("aPtaxL"),st.ptax??"","pct")}${fld("txfee",t("aTxL"),st.txfee??"")}</div><p class="hint">${t("aSales")}</p></div>`;
+  return h+nav(true,true)}
+
+function outCell(l,r){
+  if(r.err)return`<div class="out"><span class="w">${t("bad")}</span></div>`;
+  let h=`<div class="out"><b>${money(r.per)} <small>${t("perU")}</small></b>`;
+  const bits=[];
+  if(r.cover&&isFinite(r.cover)){const c=r.cover>=10?Math.round(r.cover):Math.round(r.cover*10)/10;bits.push(`${t("covers")} ${c.toLocaleString(loc())} ${esc(pl(st.yu,c))}`)}
+  if(r.cv)bits.push(`<span class="hint">${t("approx")}</span>`);
+  if(l.s)bits.push(`<span class="s">${t("sugg")} · $${esc(l.s)}</span>`);else if(num(l.bp))bits.push(`<span class="e">${t("yours")}</span>`);
+  return h+bits.join(" · ")+`</div>`}
+function rowStd(l,i,r){const m=ind().m;
+  return`<div class="row${openRow===i?" open":""}" data-i="${i}">${rsum(l,r,i)}
+  <div class="nm"><label for="n${i}">${t("N"+m)}</label><input id="n${i}" data-f="n" value="${esc(l.n)}"></div>
+  <button type="button" class="x" data-del="${i}" aria-label="${t("del")} ${esc(l.n)}">✕</button>
+  <div><label>${t("buy")}</label><div class="trio"><input id="bq${i}" aria-label="${t("qty")}" type="number" inputmode="decimal" min="0" step="any" data-f="bq" value="${esc(l.bq)}"><select id="bu${i}" aria-label="${t("unit")}" data-f="bu">${unitOpts(l.bu)}</select><div class="money"><input id="bp${i}" aria-label="${t("price")}" type="number" inputmode="decimal" min="0" step="any" data-f="bp" value="${esc(l.bp)}"></div></div></div>
+  <div><label>${t("u"+m)}</label><div class="duo"><input id="uq${i}" aria-label="${t("qty")}" type="number" inputmode="decimal" min="0" step="any" data-f="uq" value="${esc(l.uq)}"><select id="uu${i}" aria-label="${t("unit")}" data-f="uu">${unitOpts(l.uu)}</select></div></div>
+  <div id="o${i}" class="oc">${outCell(l,r)}</div></div>`}
+const rsum=(l,r,i)=>`<button type="button" class="rsum" data-open="${i}" aria-expanded="${openRow===i}"><span>${esc(l.n||t("N"+ind().m))}</span><b>${r.err?"!":money(r.per)}</b></button>`;
+function rowBom(l,i,r){return`<div class="row bom${openRow===i?" open":""}" data-i="${i}">${rsum(l,r,i)}
+  <div class="nm"><label for="n${i}">${t("Nbom")}</label><input id="n${i}" data-f="n" value="${esc(l.n)}"></div>
+  <button type="button" class="x" data-del="${i}" aria-label="${t("del")} ${esc(l.n)}">✕</button>
+  <div><label for="sp${i}">${t("sup")}</label><input id="sp${i}" data-f="sup" value="${esc(l.sup||"")}" list="sups"></div>
+  <div><label for="bp${i}">${t("pcu")}</label><div class="money"><input id="bp${i}" type="number" inputmode="decimal" min="0" step="any" data-f="bp" value="${esc(l.bp)}"></div></div>
+  <div><label for="uq${i}">${t("qpu")}</label><input id="uq${i}" type="number" inputmode="decimal" min="0" step="any" data-f="uq" value="${esc(l.uq)}"></div>
+  <div id="o${i}" class="oc">${outCell(l,r)}</div></div>`}
+
+function vFixed(){const f=st.fx,I=ind();
+  if(!I.locs.includes(st.loc))st.loc=I.locs[0];
+  let h=`<h2>${t("q3")}</h2><p class="hint">${t("q3h")}</p><h3>${t("where")}</h3><div class="chips">`+I.locs.map(k=>`<button type="button" data-loc="${k}" aria-pressed="${st.loc===k}">${t(k)}</button>`).join("")+`</div><div class="f2">`;
+  if(st.loc==="home")h+=ffx("elec",t("elec"))+ffx("water",t("water"))+ffx("net",t("net"))+ffx("share",t("share"),"pct")+`</div><p class="hint">${t("sqH")}</p><div class="f2">`+ffx("sqU",t("sqU"),"")+ffx("sqT",t("sqT"),"");
+  else if(st.loc==="office"){const ps=num(f.sqft)?num(f.rent)/num(f.sqft):0;h+=ffx("rent",t("rent"))+ffx("sqft",t("sqft"),"")+ffx("utils",t("utils"))+ffx("net",t("net"))+`</div><p class="hint" id="persq">${ps?money(ps)+" "+t("perSq"):""}</p><div class="f2">`}
+  else h+=ffx("tpay",t("tpay"))+ffx("maint",t("maint"))+(I.food?ffx("comm",t("comm"))+ffx("prop",t("prop")):"");
+  h+=`</div>`;
+  if(I.xf)h+=`<h3>${t("indF")}</h3><div class="f2">`+I.xf.map(x=>ffx(x[0],L(x[1]))).join("")+`</div>`;
+  h+=`<h3>${t("common")}</h3><div class="f2">`+["perm","ins","mkt","soft","car","oth","once"].map(k=>ffx(k,t(k))).join("")+`</div>`;
+  h+=`<h3>${t("coverQ")}</h3><p class="hint">${t("coverH")}</p><div class="f2">${ffx("cover",t("coverL"),"pct")}</div>`;
+  h+=`<h3>${t("volQ")}</h3><div class="f2">${fld("um",t("volQ")+(st.yu?" ("+pl(st.yu,2)+")":""),st.um,"")}</div><div class="big"><div><small>${t("fixedT")}</small><b id="g_fix">${money(fixed(st))}</b></div></div>`;
+  return h+nav(true,true)}
+
+const vs=R=>R.avg&&R.P?((R.P/R.avg-1)*100>=0?"+":"")+Math.round((R.P/R.avg-1)*100)+"%":"—";
+const minLine=R=>isFinite(R.minP)?`${t("minP")} <b>${money(R.minP)}</b>. ${t("recP")} <b>${money(R.recP)}</b>.`:t("minN");
+function vPrice(){const R=calc(st);
+  let h=`<h2>${t("q2")}</h2><div class="answer" id="g_ans">${minLine(R)}</div>`;
+  h+=`<div class="f2">${fld("price",t("myPrice")+(st.yu?" ("+st.yu+")":""),st.price)}</div><p class="err" id="g_below"${R.P>0&&R.P<R.minP?"":" hidden"}>${t("belowMin")}</p>`;
+  h+=`<div class="big"><div><small>${t("cpu")}</small><b id="g_cpu">${money(R.v)}</b></div><div><small>${t("guide")}</small><b id="g_rng">${money(R.guide[0])} – ${money(R.guide[1])}</b></div></div><p class="hint">${t("guideN")}</p>`;
+  h+=`<h3>${t("comps")}</h3><div class="f2">`+st.comps.map((c,i)=>`<div class="comp"><label for="cp${i}">${t("compN")} ${i+1}</label>${st.adv?`<input id="cn${i}" data-cn="${i}" value="${esc(c.n||"")}" placeholder="${esc(t("aCompName"))}" aria-label="${esc(t("aCompName"))}">`:""}<div class="money"><input id="cp${i}" type="number" inputmode="decimal" min="0" step="any" data-c="${i}" value="${esc(c.p)}" aria-label="${esc(t("price"))}"></div>${st.adv?`<input id="co${i}" data-co="${i}" value="${esc(c.no||"")}" placeholder="${esc(t("aCompNote"))}" aria-label="${esc(t("aCompNote"))}">`:""}</div>`).join("")+`</div><div class="big"><div><small>${t("avg")}</small><b id="g_avg">${R.avg?money(R.avg):"—"}</b></div><div><small>${t("vsAvg")}</small><b id="g_vs">${vs(R)}</b></div></div>`;
+  return h+`<div class="nav"><button type="button" data-go="2">${t("back")}</button><button type="button" class="pri" data-go="4">${t("result")}</button></div>`}
+
+const verdict=R=>R.kind==="empty"?t("vEmpty")+": "+R.missing.map(t).join(", "):{good:t("vGood"),warn:t("vWarn"),bad:t("vBad"),loss:t("vLoss")}[R.kind];
+const vcls=R=>R.kind==="loss"?"bad":R.kind==="empty"?"warn":R.kind;
+function stackBar(R){const P=Math.max(R.P,R.v+R.fpu,1e-9),parts=[[R.mat+R.wasteAmt,"bMat","var(--blue)"],[R.imp+R.pk+R.fuel,"bPack","#8a7bd9"],[R.feeAmt+R.tx,"bFee","#c07ad6"],[R.lab+R.ptaxAmt,"bLab","var(--teal)"],[R.fpu,"bFix","#6b7299"]];
+  const pr=R.P-R.v-R.fpu;parts.push([Math.abs(pr),pr>=0?"bProf":"bLoss",pr>=0?"var(--yel)":"var(--red)"]);
+  return`<div class="stack" role="img" aria-label="${esc(t("brk"))}">`+parts.map(([v,,c])=>`<i style="width:${Math.max(0,v/P*100)}%;background:${c}"></i>`).join("")+`</div><div class="legend">`+parts.filter(p=>p[0]>0.005).map(([v,k,c])=>`<span style="--c:${c}">${t(k)} ${money(v)}</span>`).join("")+`</div>`}
+
+function asideHTML(){const R=calc(st);
+  return`<div class="hint">${exTag()}${esc(L(ind().n))} · ${esc(st.item||"")}</div>${st.sample?`<p class="hint" style="margin:4px 0 0">${t("exampleOf")}</p>`:""}<div class="verdict ${vcls(R)}">${verdict(R)}</div>
+  <div class="figs"><div><small>${t("cpu")}</small><b>${money(R.v)}</b></div><div><small>${t("prc")}</small><b>${money(R.P)}</b></div><div><small>${t("gpu")}</small><b class="${R.c>=0?"pos":"neg"}">${money(R.c)}</b></div></div>
+  <p class="hint" style="margin:0">${t("brk")}</p>${stackBar(R)}
+  <div class="figs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><small>${t("be")}</small><b>${isFinite(R.be)?int(R.be):"—"}</b> <small>${esc(pl(st.yu,R.be))} ${t("beU")}</small></div><div><small>${t("profit")}</small><b class="${R.profit>=0?"pos":"neg"}">${money(R.profit)}</b></div></div>
+  <p class="hint">${minLine(R)}</p>`}
+function mbarHTML(){const R=calc(st);return`<span>${t("cpu")} <b>${money(R.v)}</b></span><span>${t("prc")} <b>${money(R.P)}</b></span><span class="${vcls(R)}">${R.kind==="empty"?t("vEmpty"):money(R.profit)+" "+t("perMo")}</span>`}
+
+function vStep4(){const R=calc(st);
+  const all=[...R.ls.map(x=>[x.l.n,x.r.per||0]),[t("bLab"),R.lab],[t("bFuel"),R.fuel],[t("bFee"),R.feeAmt+R.tx],[t("bPack"),R.imp+R.pk],[t("aWaste"),R.wasteAmt],[t("aPtax"),R.ptaxAmt]].filter(x=>x[1]>0.0049).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=Math.max(...all.map(x=>x[1]),1e-9);
+  let h=`<p class="hint">${exTag()}${esc(L(ind().n))} · ${esc(st.item)}${st.yu?" · "+esc(st.yu):""}</p><h2 class="verdict ${vcls(R)}" style="margin-bottom:12px">${verdict(R)}</h2><div class="answer">${minLine(R)}</div>`;
+  h+=`<div class="big"><div><small>${t("cpu")}</small><b>${money(R.v)}</b></div><div><small>${t("prc")}</small><b>${money(R.P)}</b></div><div><small>${t("gpu")} · ${R.P?Math.round(R.c/R.P*100):0}% ${t("margin")}</small><b class="${R.c>=0?"pos":"neg"}">${money(R.c)}</b></div><div><small>${t("be")}</small><b>${isFinite(R.be)?int(R.be):"—"}</b> <small>${esc(pl(st.yu,R.be))} ${t("beU")}</small></div></div>`;
+  h+=`<p class="hint">${t("hBe")} ${t("hVar")}</p><h3>${t("brk")}</h3>${stackBar(R)}`;
+  h+=`<h3>${t("monthly")} · ${int(R.N)} ${esc(pl(st.yu,R.N))}</h3><div class="bars">`+[[t("sales"),R.rev,"pos"],[t("varC"),R.v*R.N,""],[t("fixC"),R.F,""],[t("profit"),R.profit,R.profit>=0?"pos":"neg"]].map(([k,v,c])=>`<div class="bar"><span>${k}</span><div class="t"><i style="width:${Math.min(100,Math.abs(v)/Math.max(R.rev,R.v*R.N+R.F,1e-9)*100)}%${c==="neg"?";background:var(--red)":""}"></i></div><span class="v ${c}">${money(v)}</span></div>`).join("")+`</div>`;
+  if(R.kind!=="good"&&R.kind!=="empty"){const tips=[];
+    if(isFinite(R.minP))tips.push(`${t("tipPrice")} <b>${money(R.recP)}</b> (${t("minP").toLowerCase()} ${money(R.minP)})`);
+    if(isFinite(R.be))tips.push(`${t("tipVol")} <b>${int(Math.ceil(R.be*1.15))}</b> ${esc(pl(st.yu,R.be*1.15))} ${t("beU")}`);
+    if(all[0])tips.push(`${t("tipCost")} <b>${esc(all[0][0])}</b> (${money(all[0][1])} ${t("perU")})`);
+    h+=`<h3>${t("tipH")}</h3><div class="note" style="color:var(--ink)">${tips.join("<br>")}</div>`}
+  h+=`<h3>${t("top")}</h3><div class="bars">`+all.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><div class="t"><i style="width:${v/mx*100}%"></i></div><span class="v">${money(v)}</span></div>`).join("")+`</div>`;
+  h+=`<p class="hint" style="margin-top:14px">${t("laborN")}</p>`;
+  if(st.adv)h+=advHTML(R);
+  h+=`<div class="help"><h3>${t("helpH")}</h3><p>${t("helpP")}</p><a class="btnlink" href="https://mcallenchamber.com/nextmove/" target="_blank" rel="noopener">${t("helpA")}</a> <span class="hint">mcallenchamber.com/nextmove</span></div>`;
+  h+=`<h3>${t("saveH")}</h3><div class="chips"><button type="button" class="pri" data-act="pdf" id="pdfbtn" hidden>${t("pdf")}</button><button type="button" data-act="copy">${t("copy")}</button><span class="toast" id="savemsg" aria-live="polite"></span></div>`;
+  return h+`<div class="nav"><button type="button" data-go="3">${t("back")}</button><button type="button" data-go="1">${t("edit")}</button></div>`}
+function scen(o){return calc(Object.assign({},st,o))}
+function advHTML(R){const dp=num(st.dp??3),dv=num(st.dv??20);
+  const cols=[[t("aNow"),R],[t("aPriceUp").replace("{x}",money(dp)),scen({price:R.P+dp})],[t("aVolDown").replace("{x}",dv),scen({um:R.N*(1-dv/100)})]];
+  const rows=[[t("prc"),r=>money(r.P)],[t("aVol"),r=>int(r.N)],[t("profit"),r=>`<span class="${r.profit>=0?"pos":"neg"}">${money(r.profit)}</span>`],[t("be"),r=>isFinite(r.be)?int(r.be):"—"],[t("aMargin"),r=>r.rev>0?Math.round(r.profit/r.rev*100)+"%":"—"]];
+  let h=`<div class="advsec"><h3>${t("aScen")}</h3><div class="f2">${fld("dp",t("aDp"),st.dp??3)}${fld("dv",t("aDv"),st.dv??20,"pct")}</div><div class="scroll"><table class="tb"><thead><tr><th></th>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>`+rows.map(([k,f])=>`<tr><th>${k}</th>${cols.map(c=>`<td>${f(c[1])}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
+  h+=`<h3>${t("aCap")}</h3><p>${t("aCapL").replace("{n}",int(R.N)).replace("{u}",esc(pl(st.yu,R.N))).replace("{h}",(Math.round(R.hrs*10)/10).toLocaleString(loc()))}${R.hrs>160?" "+t("aCapHi"):""}</p>`;
+  h+=`<h3>${t("aNotes")}</h3><textarea id="notes" data-k="notes" rows="5" placeholder="${esc(t("aNotesH"))}">${esc(st.notes||"")}</textarea></div>`;
+  return h}
+function summaryLines(){const R=calc(st),I=ind(),L2=[];const today=new Date().toLocaleDateString(loc(),{year:"numeric",month:"long",day:"numeric"});
+  L2.push(t("title")+" · "+today,(st.sample?t("sampleTag")+" · ":"")+L(I.n)+" · "+(st.item||"")+(st.yu?" ("+st.yu+")":""),"",verdict(R));
+  if(isFinite(R.minP))L2.push(t("minP")+" "+money(R.minP)+". "+t("recP")+" "+money(R.recP)+".");
+  L2.push("",t("cpu")+": "+money(R.v),t("prc")+": "+money(R.P),t("gpu")+": "+money(R.c),t("be")+": "+(isFinite(R.be)?int(R.be)+" "+pl(st.yu,R.be)+" "+t("beU"):"—"),t("fixC")+": "+money(R.F),t("profit")+": "+money(R.profit),"",t("top")+":");
+  R.ls.filter(x=>(x.r.per||0)>0).forEach(x=>L2.push("- "+(x.l.n||"?")+": "+money(x.r.per)));
+  [[t("bLab"),R.lab+R.ptaxAmt],[t("bPack"),R.imp+R.pk+R.fuel],[t("bFee"),R.feeAmt+R.tx],[t("aWaste"),R.wasteAmt]].forEach(([k,v])=>{if(v>0.0049)L2.push("- "+k+": "+money(v))});
+  if(st.adv){const dp=num(st.dp??3),dv=num(st.dv??20),a=scen({price:R.P+dp}),b=scen({um:R.N*(1-dv/100)});
+    L2.push("",t("aScen")+":","- "+t("aPriceUp").replace("{x}",money(dp))+": "+t("profit")+" "+money(a.profit),"- "+t("aVolDown").replace("{x}",dv)+": "+t("profit")+" "+money(b.profit),"",t("aCap")+": "+(Math.round(R.hrs*10)/10)+" h");
+    const cs=st.comps.filter(c=>num(c.p)>0||c.n);if(cs.length){L2.push("",t("comps")+":");cs.forEach(c=>L2.push("- "+(c.n||t("compN"))+": "+(num(c.p)?money(num(c.p)):"")+(c.no?" ("+c.no+")":"")))}
+    if(st.notes)L2.push("",t("aNotes")+":",st.notes)}
+  L2.push("",t("helpH")+" "+t("helpP")+" https://mcallenchamber.com/nextmove/","",t("foot"));return L2}
+
+function nav(b,n){return`<div class="nav">${b?`<button type="button" data-go="${st.step-1}">${t("back")}</button>`:"<span></span>"}${n?`<button type="button" class="pri" data-go="${st.step+1}">${t("next")}</button>`:""}</div>`}
+
+function render(){
+  document.documentElement.lang=st.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===st.lang));
+  document.title=t("title");
+  stepsNav();
+  main.innerHTML=`<section>${st.step>0?`<div class="advbar"><button type="button" data-act="adv" aria-pressed="${!!st.adv}">${t("aToggle")}</button><span class="hint">${t(st.adv?"aOnH":"aOffH")}</span></div>`:""}${confirmBox()}${undoBox()}${[vStep0,vStep1,vFixed,vPrice,vStep4][st.step]()}</section><datalist id="sups"><option value="Digi-Key"><option value="Mouser"><option value="Alibaba"><option value="JLCPCB"><option value="Amazon"><option value="Uline"><option value="H-E-B"><option value="Walmart"><option value="Home Depot"><option value="Sam's Club"><option value="Costco"></datalist>`;
+  $("grid").classList.toggle("full",st.step===4||st.step===0);
+  aside.innerHTML=asideHTML();mbar.innerHTML=mbarHTML();mbar.hidden=st.step===0||st.step===4;save();
+  if(st.step===4)dlReady.then(dl=>{const b=$("pdfbtn");if(b&&dl)b.hidden=false});
+}
+function refresh(){const R=calc(st);aside.innerHTML=asideHTML();mbar.innerHTML=mbarHTML();
+  if(st.step===1){R.ls.forEach((x,i)=>{const o=$("o"+i);if(o)o.innerHTML=outCell(x.l,x.r);const sb=document.querySelector(`[data-open="${i}"] b`);if(sb)sb.textContent=x.r.err?"!":money(x.r.per)});const fr=$("fuelR");if(fr)fr.textContent=t("fuelR")+": "+money(R.fuel);const ye=$("yerr");if(ye)ye.hidden=R.yOk}
+  if(st.step===3){$("g_cpu").textContent=money(R.v);$("g_rng").textContent=money(R.guide[0])+" – "+money(R.guide[1]);$("g_avg").textContent=R.avg?money(R.avg):"—";$("g_vs").textContent=vs(R);$("g_ans").innerHTML=minLine(R);$("g_below").hidden=!(R.P>0&&R.P<R.minP)}
+  if(st.step===4&&(window.__k==="dp"||window.__k==="dv")){const a=document.activeElement?.id;render();const e=a&&$(a);if(e){e.focus();const n=e.value.length;try{e.setSelectionRange(n,n)}catch(x){}}return}
+  if(st.step===2){$("g_fix").textContent=money(fixed(st));const p=$("persq");if(p){const ps=num(st.fx.sqft)?num(st.fx.rent)/num(st.fx.sqft):0;p.textContent=ps?money(ps)+" "+t("perSq"):""}}
+  save()}
+function top(focusId){scrollTo({top:0});const f=focusId&&$(focusId);if(f)f.focus({preventScroll:true})}
+function apply(a){undoSt=JSON.parse(JSON.stringify(st));pend=null;
+  if(a.type==="ind")st=preset(a.ind,0,st.lang,1);
+  else if(a.type==="pre")st=preset(st.ind,a.pi,st.lang,1);
+  else if(a.type==="blank")st=blankState(st.ind,st.lang,st.cat);
+  else if(a.type==="reset"){st=blankState("food",st.lang,"");st.step=0;st.cat="";st.sample=0;try{localStorage.removeItem(KEY)}catch(e){}}
+  render();top(a.type==="blank"?"item":null)}
+function ask(a){if(ownData()&&a.type!=="reset"||a.type==="reset"){pend=a;render();top()}else{apply(a);undoSt=null;render()}}
+
+main.addEventListener("input",e=>{const el=e.target,v=el.value;
+  if(el.id==="indq"){const q=norm(v).trim();let any=0;document.querySelectorAll("#cards .card").forEach(c=>{const ok=!q||c.dataset.s.includes(q);c.hidden=!ok;any+=ok});$("nomatch").hidden=!!any;return}
+  if(el.dataset.k){const k=el.dataset.k;if(k.startsWith("fx.")){const f=k.slice(3);st.fx[f]=v;
+      if((f==="sqU"||f==="sqT")&&num(st.fx.sqU)&&num(st.fx.sqT)){st.fx.share=Math.round(num(st.fx.sqU)/num(st.fx.sqT)*1000)/10;const s=$("f_share");if(s)s.value=st.fx.share}}
+    else st[k]=v;if(k!=="notes")st.sample=0;window.__k=k}
+  else if(el.dataset.c!=null){st.comps[+el.dataset.c].p=v}
+  else if(el.dataset.cn!=null){st.comps[+el.dataset.cn].n=v;save();return}
+  else if(el.dataset.co!=null){st.comps[+el.dataset.co].no=v;save();return}
+  else if(el.dataset.f){const i=+el.closest("[data-i]").dataset.i,l=st.lines[i];l[el.dataset.f]=v;if(el.dataset.f==="bp")l.s="";st.sample=0}
+  undoSt=null;refresh()});
+main.addEventListener("change",e=>{const el=e.target;
+  if(el.dataset.f==="n"){const i=+el.closest("[data-i]").dataset.i,l=st.lines[i];l.n=el.value;const I=ind(),m=match(l.n,I);
+    if(m&&(!num(l.bp)||l.s)){l.bp=Math.round((m.lo+m.hi)/2*100)/100;if(I.m!=="bom"){l.bq=m.q;l.bu=m.u;l.d=m.d||0;if(!num(l.uq))l.uu=m.u==="pza"?"pza":(m.d&&I.food?"taza":m.u)}l.s=m.lo+"–"+m.hi;
+      render();const n=$("uq"+i);if(n)n.focus()}else{if(!m&&l.s){l.s="";l.bp=""}l.d=m?.d||0;refresh();const o=$("o"+i);if(o)o.innerHTML=outCell(l,calc(st).ls[i].r)}}
+  else if(el.tagName==="SELECT")refresh()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.lang){if(st.lang!==d.lang){st.lang=d.lang;if(st.sample&&st.pi>=0){const s=preset(st.ind,st.pi,st.lang,st.step);s.loc=st.loc;s.cat=st.cat;st=s}render()}return}
+  if(d.go!=null){st.step=Math.max(0,Math.min(4,+d.go));pend=null;render();top();return}
+  if(d.cat){st.cat=d.cat;render();return}
+  if(d.ind){if(d.ind!==st.ind||st.step===0){if(d.ind===st.ind&&!st.sample&&ownData()){st.step=1;render();top();return}ask({type:"ind",ind:d.ind})}return}
+  if(d.pre!=null){ask({type:"pre",pi:+d.pre});return}
+  if(d.act==="blank"){ask({type:"blank"});return}
+  if(d.act==="reset"){ask({type:"reset"});return}
+  if(d.act==="doswitch"&&pend){apply(pend);return}
+  if(d.act==="cancel"){pend=null;render();return}
+  if(d.act==="undoswitch"&&undoSt){st=undoSt;undoSt=null;render();top();return}
+  if(d.loc){st.loc=d.loc;render();return}
+  if(d.act==="adv"){st.adv=!st.adv;render();return}
+  if(d.open!=null){openRow=openRow===+d.open?-1:+d.open;render();const n=$("n"+d.open);if(n&&openRow===+d.open)n.focus();return}
+  if(d.act==="copy"){const m=$("savemsg");try{navigator.clipboard.writeText(summaryLines().join("\n")).then(()=>{m.textContent=t("copied")},()=>{m.textContent=t("copyFail")})}catch(x){m.textContent=t("copyFail")}return}
+  if(d.act==="pdf"){makePdf();return}
+  if(d.del!=null){const i=+d.del;lastDel={i,l:st.lines.splice(i,1)[0]};render();const tt=$("toast");if(tt)tt.innerHTML=`${t("removed")} ${esc(lastDel.l.n)} <button type="button" data-act="undo">${t("undo")}</button>`;return}
+  if(d.act==="undo"&&lastDel){st.lines.splice(lastDel.i,0,lastDel.l);lastDel=null;render();return}
+  if(d.act==="add"){st.lines.push(newLine());openRow=st.lines.length-1;render();const n=$("n"+(st.lines.length-1));if(n)n.focus();return}
+});
+
+function start(){
+  let s=null;
+  try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  st=s&&s.v===3&&IX[s.ind]&&s.lines?s:Object.assign(blankState("food","es",""),{step:0,cat:""});
+  if(!st.fx)st.fx=blankFix();
+  render();
+}
+start();
+}
+}
+</script>
+</body>
+</html>

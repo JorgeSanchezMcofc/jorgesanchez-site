@@ -5,6 +5,7 @@ paginas:
   "/portfolio/": { n: "Portafolio", g: "Inicio" }
   "/freeservices/": { n: "Free Professional Services Directory", g: "McAllen Chamber" }
   "/project-next-move.html": { n: "Project Next Move", g: "McAllen Chamber" }
+  "/profit/": { n: "Costeo y rentabilidad", g: "McAllen Chamber" }
   "/1mc-awards/": { n: "1MC + FastTrac Summit Awards", g: "1MC West" }
   "/1mcadmin/": { n: "1MC West Region Dashboards (real)", g: "1MC West" }
   "/1mcadmin/demo/": { n: "1MC West Region Dashboards (demo)", g: "1MC West" }
