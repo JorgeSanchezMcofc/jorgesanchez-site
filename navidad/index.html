@@ -857,7 +857,7 @@ function drawDeer(x, y, u, ph, scarf, run) {
 function pine(x, y, h, c) { cx.fillStyle = '#4a3020'; cx.fillRect(x - h * .05, y - h * .16, h * .1, h * .16); for (let k = 0; k < 3; k++) { const w = h * (.36 - k * .08), yy = y - h * (.14 + k * .24); cx.fillStyle = c; cx.beginPath(); cx.moveTo(x - w, yy); cx.lineTo(x + w, yy); cx.lineTo(x, yy - h * .4); cx.closePath(); cx.fill(); cx.fillStyle = 'rgba(253,248,239,.9)'; cx.beginPath(); cx.moveTo(x - w * .34, yy - h * .265); cx.lineTo(x + w * .34, yy - h * .265); cx.lineTo(x, yy - h * .4); cx.closePath(); cx.fill(); } }
 const secs2 = ms => (ms / 1000).toFixed(2) + ' s';
 const Race = {
-  id: 'race', LEN: 100, name: ['Carrera de renos', 'Reindeer Race'], blurb: ['Izquierda, derecha, izquierda. 100 metros a puro dedo.', 'Left, right, left. A 100-meter thumb sprint.'],
+  id: 'race', wide: true, LEN: 100, name: ['Carrera de renos', 'Reindeer Race'], blurb: ['Izquierda, derecha, izquierda. 100 metros a puro dedo.', 'Left, right, left. A 100-meter thumb sprint.'],
   rule: ['Toca izquierda y derecha alternando, lo más rápido que puedas. Si repites el mismo lado, tu reno se tropieza.', 'Tap left and right in turns, as fast as you can. Hit the same side twice and your reindeer stumbles.'],
   bestStr: () => B.race == null ? '—' : secs2(B.race),
   pv() { return this.ms ? 1e6 - this.ms : this.st === 'play' ? Math.floor(this.d) : null; },
@@ -867,7 +867,7 @@ const Race = {
   keyDown(k) { if (this.st !== 'play') return; if (k === 'ArrowLeft') this.tap(0); else if (k === 'ArrowRight') this.tap(1); },
   tap(s) {
     if (this.stum > 0) return; this.pop[s] = 1;
-    if (s === this.side) { this.stum = .35; this.v *= .45; sfx.fail(); return; }
+    if (s === this.side) { this.stum = .3; this.side = -1; this.v *= .5; sfx.fail(); return; }
     this.side = s; this.v = Math.min(13.5, this.v + 1.2); tone(s ? 330 : 262, .05, 'triangle', .09);
   },
   frame(dt) {
@@ -913,7 +913,7 @@ function drawDrop(k, x, y, r, a, c) {
   cx.restore();
 }
 const Catch = {
-  id: 'catch', SECS: 40, name: ['Atrapa regalos', 'Catch the Gifts'], blurb: ['Cáchalos con el costal. Aguas con el carbón.', 'Fill the sack. Mind the coal.'],
+  id: 'catch', wide: true, SECS: 40, name: ['Atrapa regalos', 'Catch the Gifts'], blurb: ['Cáchalos con el costal. Aguas con el carbón.', 'Fill the sack. Mind the coal.'],
   rule: ['Mueve el costal con el dedo. Regalo 10, bastón 20, estrella 30. Cinco seguidos suben el multiplicador; el carbón te quita 20 y lo reinicia.', 'Slide the sack with your finger. Gift 10, cane 20, star 30. Five in a row raises the multiplier; coal costs 20 and resets it.'],
   bestStr: () => B.catch == null ? '—' : B.catch + ' pts', pv() { return this.score; }, last: true,
   reset() { this.st = 'idle'; this.R = mulberry(PT.on ? PT.seed : Math.floor(Math.random() * 1e9)); this.items = []; this.score = 0; this.combo = 0; this.el = 0; this.next = .3; this.x = W / 2; this.tx = W / 2; this.flash = 0; this.fl = []; },
@@ -967,7 +967,7 @@ function drawPinata(x, y, R, rot, hurt) {
   cx.restore();
 }
 const Pinata = {
-  id: 'pinata', SECS: 30, name: ['Dale a la piñata', 'Hit the Piñata'], blurb: ['Dale, dale, dale. Se mueve más con cada golpe.', 'Swing at it. It moves faster with every hit.'],
+  id: 'pinata', wide: true, SECS: 30, name: ['Dale a la piñata', 'Hit the Piñata'], blurb: ['Dale, dale, dale. Se mueve más con cada golpe.', 'Swing at it. It moves faster with every hit.'],
   rule: ['Toca la piñata cada vez que pase. Golpes seguidos valen más, al centro más todavía, y romperla da 150. Si fallas, pierdes la racha.', 'Tap the piñata as it swings by. Hits in a row score more, dead center even more, and breaking it gives 150. A miss ends your streak.'],
   bestStr: () => B.pinata == null ? '—' : B.pinata + ' pts', pv() { return this.score; },
   reset() { this.st = 'idle'; this.score = 0; this.combo = 0; this.n = 0; this.hp = 7; this.ph = 0; this.sp = 2; this.hurt = 0; this.dropY = 0; this.el = 0; this.sw = null; this.fl = []; this.candy = []; },
@@ -1120,9 +1120,10 @@ function route() {
 addEventListener('hashchange', route);
 $('#back').addEventListener('click', () => { location.hash = 'arcade'; });
 $('#snd').addEventListener('click', () => { muted = !muted; $('#snd').setAttribute('aria-pressed', String(!muted)); $('#snd').setAttribute('aria-label', muted ? tl('Sin sonido', 'Sound off') : tl('Con sonido', 'Sound on')); $('#sw').style.opacity = muted ? '0' : '1'; });
-cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (G && G.down && G.st !== 'over' && PT.live()) G.down(e.offsetX, e.offsetY); });
-cv.addEventListener('pointermove', e => { if (G && G.move) G.move(e.offsetX, e.offsetY); });
-const upH = e => { if (G && G.up) G.up(e.offsetX, e.offsetY); };
+const at = e => { const q = cv.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (G && G.down && G.st !== 'over' && PT.live()) G.down(...at(e)); });
+cv.addEventListener('pointermove', e => { if (G && G.move) G.move(...at(e)); });
+const upH = e => { if (G && G.up) G.up(...at(e)); };
 cv.addEventListener('pointerup', upH); cv.addEventListener('pointercancel', upH);
 document.addEventListener('keydown', e => {
   if (!G || game.hidden || !PT.live()) return;
@@ -1143,7 +1144,7 @@ const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)
 
 let lastT = performance.now();
 function loop(t) {
-  const dt = Math.min(.033, Math.max(0, (t - lastT) / 1000)); lastT = t; T += dt;
+  const dt = Math.min(G && G.wide ? .12 : .033, Math.max(0, (t - lastT) / 1000)); lastT = t; T += dt;
   if (G && W && !game.hidden) { if (PT.on) PT.tick(); if (G) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); G.frame(dt); } }
   else if (!hub.hidden || !$('#party').hidden) {
     sx.clearRect(0, 0, SW, SH); sx.fillStyle = 'rgba(253,248,239,.75)';
