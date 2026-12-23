@@ -1,9 +1,9 @@
 {
- "actualizado": "2026-12-16T21:55+00:00",
+ "actualizado": "2026-12-23T19:41+00:00",
  "proxima_subasta": "2027-01-05",
  "avisos": [
-  "Hidalgo: la última lista de reventas es del 01/12 (11 propiedades). Pregunta al despacho si siguen disponibles.",
-  "Hidalgo: la última lista de reventas es del 07/07 (6 propiedades). Pregunta al despacho si siguen disponibles.",
+  "Hidalgo: error con Perdue (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))",
+  "Hidalgo: todavía no publican lista para el 05/01.",
   "Cameron: la última lista de reventas es del 03/03 (3 propiedades, incluye terrenos de 33.12 y 10.777 acres). Pregunta al despacho si siguen disponibles."
  ],
  "propiedades": [
