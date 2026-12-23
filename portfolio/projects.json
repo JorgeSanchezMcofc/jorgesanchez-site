@@ -34,6 +34,17 @@
   ]
  },
  {
+  "n": "Costeo y rentabilidad",
+  "o": "McAllen Chamber",
+  "c": "App / Dashboard",
+  "d": "Bilingual (Spanish and English) costing tool for Chamber entrepreneurs. Pick a product or a service across 22 industries, build the cost per unit, compare it with the market, add fixed costs and see the margin and the minimum price that keeps the business profitable. Includes an advisor mode, a printable summary and a link to Project Next Move.",
+  "l": "https://claude.ai/artifact/DhSVtfsuF4P2x7L72ha94y",
+  "ch": "flowchart LR\n  A[\"Product or<br/>service?\"] --> B[\"Pick 1 of<br/>22 industries\"]\n  B --> C[\"Materials, labor<br/>and time per unit\"]\n  C --> D[\"Cost per unit\"]\n  D --> E[\"Compare with<br/>market price\"]\n  E --> F[\"Add fixed costs\"]\n  F --> G{\"Profitable?\"}\n  G -- Yes --> H[\"Margin and<br/>minimum price\"]\n  G -- No --> I[\"What to change\"]\n  H --> J[\"Summary / PDF<br/>+ Project Next Move\"]\n  I --> J",
+  "s": "costeo-y-rentabilidad",
+  "f": false,
+  "lt": "Try it"
+ },
+ {
   "n": "Google Career Certificates Scholarships",
   "o": "McAllen Chamber",
   "c": "Program / Content",
