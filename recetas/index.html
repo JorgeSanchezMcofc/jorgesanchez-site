@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recetas de la familia</title>
+<meta name="description" content="Las recetas de la familia: la foto del original, su transcripción y una versión lista para cocinar.">
+<!-- Página generada desde cada receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
+<style>
+:root {
+  /* Cuaderno viejo: papel tibio, tinta café, y el margen rojo y los renglones azules de las hojas originales.
+     Una columna angosta, toda en letra serif del sistema. La página no carga nada de fuera. */
+  --papel: #F3ECDD;
+  --hoja: #FBF7EC;
+  --tinta: #231D15;
+  --tinta-suave: #6A5F4E;
+  --margen: #A63D32;
+  --renglon: #BFCBD8;
+  --linea: #D6C9AE;
+  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+    --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+  --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--letra); font-size: 1.125rem; line-height: 1.6;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+a { color: var(--margen); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--margen); outline-offset: 3px; }
+
+h1 {
+  font-size: clamp(2.5rem, 10vw, 3.75rem); line-height: 1.05; font-weight: 700;
+  letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance;
+}
+h2 {
+  font-size: 2rem; line-height: 1.2; font-weight: 400; font-style: italic;
+  margin: 3.25rem 0 1rem; text-wrap: balance;
+}
+h3 {
+  font-size: 1.15rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
+  color: var(--margen); margin: 0 0 .25rem;
+}
+
+main { padding-top: 3rem; }
+.intro { font-style: italic; color: var(--tinta-suave); margin: 0 0 2rem; max-width: 34rem; }
+
+.herramientas {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem;
+  padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
+}
+.herramientas input {
+  flex: 1 1 16rem; min-width: 0; height: 2.75rem; padding: 0 .75rem; font: inherit;
+  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
+}
+.herramientas input::placeholder { color: var(--tinta-suave); font-style: italic; opacity: 1; }
+.ver { display: flex; align-items: center; gap: .5rem; }
+.ver span { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); }
+.ver button {
+  height: 2.75rem; padding: 0 .9rem; font: inherit; color: var(--tinta); background: none;
+  border: 1px solid var(--tinta); border-radius: 4px; cursor: pointer;
+}
+.ver button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.cuenta { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin: .75rem 0 0; }
+
+#lista h2 {
+  font-size: 1.15rem; font-style: normal; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
+  color: var(--margen); margin: 2.25rem 0 0;
+}
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { border-bottom: 1px solid var(--renglon); }
+.lista a {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: .15rem 1.5rem; padding: .9rem 0; color: var(--tinta); text-decoration: none;
+}
+.lista .nombre { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.lista a:hover .nombre { color: var(--margen); }
+.lista .dato { font-style: italic; color: var(--tinta-suave); font-size: 1rem; }
+.vacio { font-style: italic; color: var(--tinta-suave); margin: 2rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Recetas de la familia</h1>
+  <p class="intro">Cada receta guarda la foto del original, su transcripción y una versión lista para cocinar, que se ajusta al número de personas.</p>
+
+  <div class="herramientas" id="herramientas" hidden>
+    <input id="buscar" type="search" placeholder="Buscar por nombre, persona o ingrediente" aria-label="Buscar recetas" autocomplete="off">
+    <div class="ver"><span>Ver por</span>
+      <button type="button" data-por="tipo" aria-pressed="true">Tipo</button>
+      <button type="button" data-por="persona" aria-pressed="false">Persona</button>
+    </div>
+  </div>
+  <p class="cuenta" id="cuenta">1 receta</p>
+
+  <div id="lista">
+    <section><h2>Navidad</h2><ul class="lista">
+      <li data-nombre="Relleno Navideño" data-tipo="Navidad" data-persona="Doña Gloria" data-buscar="Relleno Navideño Doña Gloria Navidad 1945 kg de puerco kg de pulpa negra de res kg de tocino kg de jamón de pierna cucharada sopera de sal cucharadas soperas de consomé de pollo cebolla cabeza de ajo Agua, no mucha kg de tomate taza de jugo de la carne taza de vino blanco dientes de ajo clavos pimientas rajita de canela latas de chile morrón rojo kg de nuez bolsa de ciruela pasa sin hueso g de aceitunas rellenas Bastante aceite, para el sartén"><a href="relleno-navideno/"><span class="nombre">Relleno Navideño</span><span class="dato">Doña Gloria · 1945 · rinde 25 personas</span></a></li>
+    </ul></section>
+  </div>
+
+</main>
+<script>
+(function () {
+  // Buscador y agrupado del índice. Sin este programa la lista se ve completa, agrupada por tipo.
+  var lista = document.getElementById('lista');
+  var caja = document.getElementById('herramientas');
+  var campo = document.getElementById('buscar');
+  var cuenta = document.getElementById('cuenta');
+  function limpio(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function seguro(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  var recetas = Array.prototype.slice.call(lista.querySelectorAll('li')).map(function (li) {
+    return {
+      html: li.outerHTML, nombre: li.getAttribute('data-nombre'),
+      tipo: li.getAttribute('data-tipo'), persona: li.getAttribute('data-persona'),
+      buscar: limpio(li.getAttribute('data-buscar'))
+    };
+  });
+  var por = 'tipo';
+  function pintar() {
+    var palabras = limpio(campo.value).split(/\s+/).filter(Boolean);
+    var vistas = recetas.filter(function (r) {
+      return palabras.every(function (p) { return r.buscar.indexOf(p) >= 0; });
+    });
+    var grupos = {};
+    vistas.forEach(function (r) { (grupos[r[por]] = grupos[r[por]] || []).push(r); });
+    var nombres = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+    lista.innerHTML = nombres.map(function (g) {
+      var filas = grupos[g].sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+      return '<section><h2>' + seguro(g) + '</h2><ul class="lista">' +
+        filas.map(function (r) { return r.html; }).join('') + '</ul></section>';
+    }).join('') || '<p class="vacio">Ninguna receta coincide con esa b\u00FAsqueda.</p>';
+    var total = recetas.length;
+    cuenta.textContent = vistas.length === total
+      ? total + (total === 1 ? ' receta' : ' recetas')
+      : vistas.length + ' de ' + total + (total === 1 ? ' receta' : ' recetas');
+  }
+  campo.addEventListener('input', pintar);
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-por]'), function (b) {
+    b.addEventListener('click', function () {
+      por = b.getAttribute('data-por');
+      Array.prototype.forEach.call(caja.querySelectorAll('[data-por]'), function (o) {
+        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+      });
+      pintar();
+    });
+  });
+  caja.hidden = false;
+  pintar();
+})();
+</script>
+</body>
+</html>

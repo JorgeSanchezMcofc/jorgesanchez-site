@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relleno Navideño de Doña Gloria</title>
+<meta name="description" content="Relleno Navideño, receta de Doña Gloria (1945). Con la foto del cuaderno original y su transcripción.">
+<!-- Página generada desde receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
+<style>
+:root {
+  /* Cuaderno viejo: papel tibio, tinta café, y el margen rojo y los renglones azules de las hojas originales.
+     Una columna angosta, toda en letra serif del sistema. La página no carga nada de fuera. */
+  --papel: #F3ECDD;
+  --hoja: #FBF7EC;
+  --tinta: #231D15;
+  --tinta-suave: #6A5F4E;
+  --margen: #A63D32;
+  --renglon: #BFCBD8;
+  --linea: #D6C9AE;
+  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+    --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+  --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--letra); font-size: 1.125rem; line-height: 1.6;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+a { color: var(--margen); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--margen); outline-offset: 3px; }
+
+h1 {
+  font-size: clamp(2.5rem, 10vw, 3.75rem); line-height: 1.05; font-weight: 700;
+  letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance;
+}
+h2 {
+  font-size: 2rem; line-height: 1.2; font-weight: 400; font-style: italic;
+  margin: 3.25rem 0 1rem; text-wrap: balance;
+}
+h3 {
+  font-size: 1.15rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
+  color: var(--margen); margin: 0 0 .25rem;
+}
+
+.miga { font-size: 1rem; font-style: italic; margin: 0 0 2rem; }
+.miga a { text-decoration: none; }
+.miga a:hover { text-decoration: underline; }
+
+.datos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem;
+  margin: 0; padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
+}
+.datos div { min-width: 0; }
+.datos dt { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); line-height: 1.3; }
+.datos dd { margin: .1rem 0 0; font-weight: 700; }
+.datos dd small { display: block; font-weight: 400; font-style: italic; font-size: .95rem; color: var(--tinta-suave); line-height: 1.35; }
+@media (min-width: 40rem) {
+  .datos { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr) minmax(0, .9fr) minmax(0, 1.4fr); }
+}
+
+.porciones { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.2rem; }
+.porciones button {
+  width: 2.75rem; height: 2.75rem; border: 1px solid var(--tinta); border-radius: 50%;
+  background: var(--hoja); color: var(--tinta); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.porciones input {
+  width: 4.75rem; height: 2.75rem; text-align: center; font: inherit; font-weight: 700; font-size: 1.35rem;
+  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.porciones input::-webkit-outer-spin-button, .porciones input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.aviso { font-size: 1rem; font-style: italic; color: var(--tinta-suave); margin: 0 0 1.75rem; }
+.aviso button {
+  font: inherit; font-style: normal; color: var(--margen); background: none; border: 0; padding: 0;
+  text-decoration: underline; cursor: pointer;
+}
+
+.grupos { display: grid; gap: 1.75rem 2.5rem; }
+@media (min-width: 40rem) {
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.grupos > div { min-width: 0; }
+.grupos .de-grupo { font-size: .95rem; font-style: italic; color: var(--tinta-suave); line-height: 1.4; margin: 0 0 .35rem; }
+.grupos ul { list-style: none; margin: 0; padding: 0; }
+.grupos li { padding: .45rem 0; border-bottom: 1px solid var(--renglon); }
+.grupos li b { font-variant-numeric: tabular-nums; }
+.grupos li small { color: var(--tinta-suave); font-size: .95rem; }
+.grupos li small.n { display: block; font-style: italic; line-height: 1.4; margin-top: .1rem; }
+
+.pasos { margin: 0; padding-left: 1.6rem; display: grid; gap: 1rem; }
+.pasos li { padding-left: .25rem; }
+.pasos li::marker { font-style: italic; font-weight: 700; color: var(--margen); }
+
+.fotos { display: grid; gap: 1.25rem; margin: 0 0 2rem; }
+@media (min-width: 40rem) {
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 2px; }
+figcaption { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin-top: .45rem; }
+
+/* La transcripción va en una hoja rayada: renglones azules y margen rojo, como el cuaderno. */
+.hoja {
+  --alto: 2rem;
+  background-color: var(--hoja);
+  background-image:
+    linear-gradient(to right, transparent 1.6rem, var(--margen) 1.6rem, var(--margen) calc(1.6rem + 1px), transparent calc(1.6rem + 1px)),
+    linear-gradient(to bottom, var(--renglon) 1px, transparent 1px);
+  background-size: 100% 100%, 100% var(--alto);
+  background-position: 0 0, 0 calc(1rem + 1.6rem);
+  border: 1px solid var(--linea); border-radius: 2px;
+  padding: 1rem 1rem 2rem 2.4rem; line-height: var(--alto);
+}
+.hoja p { margin: 0 0 var(--alto); }
+.hoja > :last-child { margin-bottom: 0; }
+.hoja .nota { font-style: italic; font-size: .9rem; color: var(--tinta-suave); }
+
+footer {
+  margin-top: 3rem; padding-top: 1.25rem; border-top: 3px double var(--tinta-suave);
+  font-size: .95rem; font-style: italic; color: var(--tinta-suave);
+}
+footer p { margin: 0 0 .6rem; }
+footer p:last-child { font-style: normal; }
+
+@media print {
+  :root, :root[data-theme] {
+    --papel: #fff; --hoja: #fff; --tinta: #000; --tinta-suave: #444; --margen: #000; --renglon: #bbb; --linea: #bbb;
+  }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  main { max-width: none; padding: 0; }
+  .miga, .porciones button, .aviso button { display: none; }
+  .porciones input { border: 0; width: 3rem; height: auto; background: none; }
+  h1 { font-size: 26pt; margin-bottom: 12pt; }
+  h2 { margin: 18pt 0 8pt; break-after: avoid; }
+  .datos { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr) minmax(0, .9fr) minmax(0, 1.4fr); }
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt 24pt; }
+  .grupos li { padding: 3pt 0; }
+  .pasos { gap: 6pt; }
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li, figure { break-inside: avoid; }
+  .original { break-before: page; }
+  .hoja { background-image: none; padding: 0; border: 0; line-height: 1.6; }
+  .hoja p { margin-bottom: 8pt; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="miga"><a href="../">Recetas de la familia</a></p>
+  <h1>Relleno Navideño</h1>
+  <dl class="datos">
+    <div><dt>Autora</dt><dd>Doña Gloria <small>abuela de Jorge Antonio Sanchez</small></dd></div>
+    <div><dt>Año</dt><dd>1945</dd></div>
+    <div><dt>Rinde</dt><dd>25 personas</dd></div>
+    <div><dt>Letra del cuaderno</dt><dd>Edith Codina</dd></div>
+  </dl>
+
+  <section>
+    <h2>Ingredientes</h2>
+    <div class="porciones" id="porciones" data-base="25" data-uno="persona" data-varios="personas" hidden>
+      <label for="cuantos">Para</label>
+      <button type="button" id="menos" aria-label="Una menos">−</button>
+      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="25">
+      <button type="button" id="mas" aria-label="Una más">+</button>
+      <span id="unidad">personas</span>
+    </div>
+    <p class="aviso" id="aviso" aria-live="polite" hidden></p>
+    <div class="grupos">
+      <div>
+        <h3>Carnes</h3>
+        <ul>
+          <li><b data-t="g" data-n="2000">2 kg</b> de puerco <small data-t="us" data-n="2000">(4.4 lb)</small></li>
+          <li><b data-t="g" data-n="2000">2 kg</b> de pulpa negra de res <small data-t="us" data-n="2000">(4.4 lb)</small><small class="n">En Estados Unidos: inside round o top round.</small></li>
+          <li><b data-t="g" data-n="1000">1 kg</b> de tocino <small data-t="us" data-n="1000">(2.2 lb)</small></li>
+          <li><b data-t="g" data-n="500">½ kg</b> de jamón de pierna <small data-t="us" data-n="500">(1.1 lb)</small><small class="n">El cuaderno dice Kir.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para cocer la carne</h3>
+        <p class="de-grupo">Son dos ollas, una para cada carne. Estas cantidades son por olla.</p>
+        <ul>
+          <li><b data-t="cda" data-n="1">1 cucharada sopera</b> de sal</li>
+          <li><b data-t="cda" data-n="2">2 cucharadas soperas</b> de consomé de pollo</li>
+          <li><b data-t="cuenta" data-n="0.5" data-uno="cebolla" data-varios="cebollas" data-paso="0.25">½ cebolla</b><small class="n">Solo es para el cocimiento y se queda en el caldo.</small></li>
+          <li><b data-t="cuenta" data-n="1" data-uno="cabeza" data-varios="cabezas" data-paso="0.25">1 cabeza</b> de ajo</li>
+          <li>Agua, no mucha</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para la salsa</h3>
+        <ul>
+          <li><b data-t="g" data-n="3000">3 kg</b> de tomate <small data-t="us" data-n="3000">(6.6 lb)</small><small class="n">Son 4 tomates por kilo.</small></li>
+          <li><b data-t="taza" data-n="1">1 taza</b> de jugo de la carne</li>
+          <li><b data-t="taza" data-n="0.5">½ taza</b> de vino blanco<small class="n">El cuaderno dice Padre Kino.</small></li>
+          <li><b data-t="cuenta" data-n="6" data-uno="diente" data-varios="dientes" data-paso="1">6 dientes</b> de ajo</li>
+          <li><b data-t="cuenta" data-n="4" data-uno="clavo" data-varios="clavos" data-paso="1">4 clavos</b><small class="n">Enteros.</small></li>
+          <li><b data-t="cuenta" data-n="6" data-uno="pimienta" data-varios="pimientas" data-paso="1">6 pimientas</b><small class="n">Molidas.</small></li>
+          <li><b data-t="cuenta" data-n="1" data-uno="rajita" data-varios="rajitas" data-paso="0.25">1 rajita</b> de canela<small class="n">Molida en el molcajete.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para el relleno</h3>
+        <ul>
+          <li><b data-t="cuenta" data-n="3" data-uno="lata" data-varios="latas" data-paso="0.25">3 latas</b> de chile morrón rojo<small class="n">De 340 g cada una.</small></li>
+          <li><b data-t="g" data-n="250">¼ kg</b> de nuez <small data-t="us" data-n="250">(9 oz)</small></li>
+          <li><b data-t="cuenta" data-n="1" data-uno="bolsa" data-varios="bolsas" data-paso="0.25">1 bolsa</b> de ciruela pasa sin hueso<small class="n">Bolsa de 1 lb (454 g).</small></li>
+          <li><b data-t="g" data-n="210">210 g</b> de aceitunas rellenas <small data-t="us" data-n="210">(7 oz)</small><small class="n">Medio frasco de 425 g.</small></li>
+          <li>Bastante aceite, para el sartén</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preparación</h2>
+    <ol class="pasos">
+      <li><b>Cocer las carnes.</b> El puerco y la pulpa negra se cuecen por separado, cada uno en su olla, con sal, cebolla, ajo y consomé de pollo, en poca agua, como 2 horas. Se guarda el caldo. La cebolla no va al relleno.</li>
+      <li><b>Cocer los tomates.</b> Se cuecen en el caldo de la carne.</li>
+      <li><b>Picar la carne.</b> Ya cocida, se pica con hacha hasta que quede bien picada.</li>
+      <li><b>Picar lo demás.</b> El tocino, el jamón, la nuez, el morrón, la ciruela pasa y las aceitunas, en cuadros chicos.</li>
+      <li><b>Hacer la salsa.</b> En la licuadora van todos los tomates con el jugo de la carne, los dientes de ajo, los clavos, las pimientas, la canela y el vino blanco. Queda como una salsa.</li>
+      <li><b>Sofreír.</b> En un sartén con bastante aceite se pone primero el tocino, después el jamón y luego la carne, las aceitunas, el morrón, la nuez y la ciruela pasa.</li>
+      <li><b>Juntar todo.</b> Se agrega la salsa al sartén y se deja cocer. Puede quedar casi seco. Se deja en el sartén hasta que se enfríe.</li>
+    </ol>
+  </section>
+
+  <section class="original">
+    <h2>El cuaderno original</h2>
+    <div class="fotos">
+      <figure>
+        <a href="cuaderno-1.jpg"><img src="cuaderno-1.jpg" width="1932" height="2576" alt="Primera página del cuaderno, escrita a mano: Relleno Navideño, lista de ingredientes, especias y los primeros pasos."></a>
+        <figcaption>Página 1. Ingredientes, especias y el cocimiento.</figcaption>
+      </figure>
+      <figure>
+        <a href="cuaderno-2.jpg"><img src="cuaderno-2.jpg" width="1932" height="2576" loading="lazy" alt="Segunda página del cuaderno, escrita a mano: el sartén, la salsa en la licuadora y la nota del vino blanco."></a>
+        <figcaption>Página 2. El sartén, la salsa y el vino.</figcaption>
+      </figure>
+    </div>
+    <h3>Transcripción</h3>
+    <div class="hoja">
+      <p><b>Relleno Navideño</b></p>
+      <p><b>Ingredientes</b><br>
+        2 kg puerco<br>
+        2 kg pulpa negra<br>
+        3 latas de chile morrón rojo<br>
+        3 kg de tomate, 4 tomates por kg<br>
+        1 kg de tocino<br>
+        ½ kg de jamón pierna Kir<br>
+        ¼ kg nuez<br>
+        Bolsa de ciruela pasa sin hueso<br>
+        Vino blanco Padre Kino<br>
+        Aceitunas, un frasco <span class="nota">Hoy son unos 210 g: medio frasco de 425 g.</span></p>
+      <p><b>Especias</b><br>
+        Clavo 4, pimienta molida, ajo 6 dientes, canela poc(a) <span class="nota">La última palabra se corta en la orilla de la foto.</span></p>
+      <p>Se cuece la carne con sal, cebolla, ajo (cabeza), consomé de pollo, como 2 horas (bien picada). Y en el caldo de la carne se le pone tomates, se cuecen.</p>
+      <p>Se pica el tocino, jamón, nuez, morrón, ciruela y aceitunas, bien picado, cuadros chicos.</p>
+      <p>En un sartén, bastante aceite. Se le pone el tocino primero y después el jamón y luego la carne, aceitunas, el morrón rojo, nuez, pasas ciruela. Todo. Y en la licuadora se le pone los tomates con el jugo de la carne y las especias. Se le hace como una salsa. Todo esto se le pone al sartén.</p>
+      <p>Se cuece la carne, no mucha agua.</p>
+      <p>(También se le pone ½ vaso de vino blanco, ½ litro, en la licuadora.) <span class="nota">Decía “un vaso”. Está tachado y corregido arriba a ½ vaso. La familia usa media taza.</span></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Transcrita en diciembre de 2026 a partir del cuaderno. La ortografía está corregida y las palabras son las del cuaderno.</p>
+    <p>Las medidas que no vienen escritas (sal, consomé, pimientas, jugo de la carne, vino, canela, tamaños de latas y frascos, las carnes por separado y para cuántos rinde) las aclaró la familia en diciembre de 2026.</p>
+    <p>El cuaderno también trae apuntes de gravy y de pavo que no son parte de esta receta.</p>
+    <p><a href="receta.txt">La receta en texto plano</a></p>
+  </footer>
+
+</main>
+<script>
+(function () {
+  // Ajusta las cantidades al número de personas. Cada cantidad trae su valor original en data-n.
+  var caja = document.getElementById('porciones');
+  if (!caja) return;
+  var BASE = parseInt(caja.getAttribute('data-base'), 10);
+  var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
+  var campo = document.getElementById('cuantos');
+  var unidad = document.getElementById('unidad');
+  var aviso = document.getElementById('aviso');
+  var piezas = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  piezas.forEach(function (el) { el.setAttribute('data-original', el.textContent); });
+
+  var GLIFO = { 25: '\u00BC', 50: '\u00BD', 75: '\u00BE' };
+
+  // Redondea a pasos de un cuarto, medio o uno, y lo escribe con fracciones: 1.5 queda como 1 y medio.
+  function mixto(valor, paso) {
+    var r = Math.max(paso, Math.round(valor / paso) * paso);
+    var entero = Math.floor(r + 1e-9);
+    var resto = Math.round((r - entero) * 100);
+    return { valor: r, texto: (entero || !resto ? String(entero) : '') + (GLIFO[resto] || '') };
+  }
+  function masa(g) {
+    if (g >= 970) {
+      var kg = g / 1000, cuarto = Math.round(kg * 4) / 4;
+      if (Math.abs(kg - cuarto) < 0.03) return mixto(cuarto, 0.25).texto + ' kg';
+      return (Math.round(kg * 10) / 10) + ' kg';
+    }
+    var exactos = { 250: '\u00BC kg', 500: '\u00BD kg', 750: '\u00BE kg' };
+    for (var k in exactos) { if (Math.abs(g - k) / k < 0.02) return exactos[k]; }
+    var paso = g >= 100 ? 10 : 5;
+    return Math.max(paso, Math.round(g / paso) * paso) + ' g';
+  }
+  function libras(g) {
+    var lb = g / 453.592;
+    if (lb >= 1) return '(' + (Math.round(lb * 10) / 10) + ' lb)';
+    var oz = g / 28.3495;
+    return '(' + (oz < 3 ? mixto(oz, 0.5).texto : Math.round(oz)) + ' oz)';
+  }
+  function tazas(t) {
+    if (t < 0.24) return cucharadas(t * 16);
+    var m = mixto(t, 0.25);
+    return m.texto + (m.valor > 1 ? ' tazas' : ' taza');
+  }
+  function cucharadas(c) {
+    if (c >= 16) return tazas(c / 16);
+    if (c >= 0.875) {
+      var m = mixto(c, 0.5);
+      return m.texto + (m.valor > 1 ? ' cucharadas soperas' : ' cucharada sopera');
+    }
+    var t = mixto(c * 3, 0.25);
+    return t.texto + (t.valor > 1 ? ' cucharaditas' : ' cucharadita');
+  }
+  function escribir(el, factor) {
+    var n = parseFloat(el.getAttribute('data-n')) * factor;
+    switch (el.getAttribute('data-t')) {
+      case 'g': return masa(n);
+      case 'us': return libras(n);
+      case 'taza': return tazas(n);
+      case 'cda': return cucharadas(n);
+      default:
+        var m = mixto(n, parseFloat(el.getAttribute('data-paso')) || 1);
+        return m.texto + ' ' + (m.valor > 1 ? el.getAttribute('data-varios') : el.getAttribute('data-uno'));
+    }
+  }
+  function poner(n) {
+    piezas.forEach(function (el) {
+      el.textContent = n === BASE ? el.getAttribute('data-original') : escribir(el, n / BASE);
+    });
+    unidad.textContent = n === 1 ? UNO : VARIOS;
+    if (n === BASE) {
+      aviso.textContent = 'La receta original es para ' + BASE + ' ' + VARIOS + '. Cambia el n\u00FAmero y las cantidades se ajustan solas.';
+    } else {
+      aviso.textContent = 'Cantidades calculadas para ' + n + ' ' + (n === 1 ? UNO : VARIOS) +
+        ' y redondeadas a medidas f\u00E1ciles de usar. La receta original es para ' + BASE + '. ';
+      var volver = document.createElement('button');
+      volver.type = 'button';
+      volver.textContent = 'Volver a ' + BASE;
+      volver.addEventListener('click', function () { campo.value = BASE; poner(BASE); });
+      aviso.appendChild(volver);
+    }
+  }
+  function leer() {
+    var n = Math.round(parseFloat(campo.value));
+    return n >= 1 ? Math.min(n, 500) : null;
+  }
+  campo.addEventListener('input', function () { var n = leer(); if (n) poner(n); });
+  campo.addEventListener('change', function () { var n = leer() || BASE; campo.value = n; poner(n); });
+  document.getElementById('menos').addEventListener('click', function () {
+    var n = Math.max(1, (leer() || BASE) - 1); campo.value = n; poner(n);
+  });
+  document.getElementById('mas').addEventListener('click', function () {
+    var n = Math.min(500, (leer() || BASE) + 1); campo.value = n; poner(n);
+  });
+  campo.value = BASE;
+  caja.hidden = false;
+  aviso.hidden = false;
+  poner(BASE);
+})();
+</script>
+</body>
+</html>
