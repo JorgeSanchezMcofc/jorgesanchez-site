@@ -205,6 +205,23 @@ h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;letter-spacing:-.01em;m
 .heads button[aria-pressed=true]{border-color:var(--gold)}.heads .av{width:100%;max-width:72px;height:auto;aspect-ratio:1}
 .err{color:#ffb3a8;font-weight:800;min-height:24px;margin:0!important}
 .dm{background:var(--gold);color:#3a2a00;font-weight:800;border-radius:12px;padding:8px 14px;font-size:15px}
+/* the explanation */
+.iv{flex:1;display:grid;gap:clamp(16px,3vw,48px);align-content:center;align-items:center}
+@media(min-width:760px){.iv{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.dmo{margin:0;position:relative;height:min(66vh,680px);min-height:320px;border-radius:26px;overflow:hidden;border:6px solid var(--pan2);pointer-events:none}
+#dmo,#dmo .gwrap{height:100%;width:100%}
+.dmo figcaption{position:absolute;left:12px;top:12px;z-index:4;background:var(--gold);color:#3a2a00;font-weight:800;border-radius:10px;padding:4px 12px;font-size:16px}
+.ivt h2{font-size:clamp(34px,5vw,76px);line-height:1.02}
+.stp{list-style:none;margin:clamp(12px,2vw,28px) 0 0;padding:0;display:grid;gap:clamp(10px,1.4vw,20px);text-align:left}
+.stp li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-weight:700;font-size:clamp(18px,2.1vw,33px);line-height:1.25}
+.stp b{width:1.7em;height:1.7em;border-radius:50%;background:var(--gold);color:#3a2a00;display:grid;place-items:center;font-family:Fredoka,Nunito,sans-serif;font-weight:700}
+.ivs{color:var(--mut);font-weight:700;font-size:clamp(16px,1.4vw,22px);margin:clamp(12px,1.6vw,24px) 0 0}
+.ivp{width:min(240px,56vw)}.ivp svg{width:100%;display:block;border-radius:18px}
+.card .stp{margin:0}.card .stp li{font-size:18px}
+.cnt{font:700 clamp(160px,34vh,420px)/.9 Fredoka,Nunito,sans-serif;color:var(--gold)}
+.sb{min-height:44px;font-size:15px}.hot{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+/* midnight on the big screen */
+.mc{text-align:center;margin-bottom:clamp(10px,2vh,26px)}.mc p,.mc span{margin:0;color:var(--mut);font-weight:800;font-size:clamp(16px,1.8vw,28px)}.mc b{display:block;font:700 clamp(64px,11vw,170px)/1 Fredoka,Nunito,sans-serif}.mc[data-ph='1'] b{color:var(--ice);opacity:.55}.mc[data-ph='2'] b{color:var(--gold)}
 /* podium */
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,24px);align-items:end;max-width:820px;width:100%;margin:0 auto}
 .pod>div{display:grid;justify-items:center;gap:8px;text-align:center;font-weight:800;font-size:clamp(16px,2vw,28px)}
@@ -240,29 +257,75 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const dayNo = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5) + 1; };
 
 /* ---------- sound ---------- */
-let AC = null, muted = false;
-function tone(f, d = .12, type = 'sine', v = .14, slide = 0, delay = 0) {
-  if (muted) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
-    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f * slide), t + d);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
-  } catch (e) {}
+/* one bus for everything: loud enough for a TV across the room, limited so thirty things at once never crackle */
+let AC = null, muted = false, hush = false, bus = null, mbus = null, nbuf = null;
+function audio() {
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; lim.connect(AC.destination);
+    bus = AC.createGain(); bus.gain.value = 3; bus.connect(lim); mbus = AC.createGain(); mbus.gain.value = 0; mbus.connect(lim);
+    nbuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state !== 'running') AC.resume().catch(() => {}); return AC;
 }
-const unlock = () => { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} };
-addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
+function voice(to, type, f, t, d, v, slide = 0) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f * slide), t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(to); o.start(t); o.stop(t + d + .03);
+}
+function noise(to, t, d, v, hp) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nbuf; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(g).connect(to); s.start(t, Math.random() * .2, d + .02); }
+function tone(f, d = .12, type = 'sine', v = .14, slide = 0, delay = 0) { if (muted || hush) return; try { audio(); voice(bus, type, f, AC.currentTime + delay, d, v, slide); } catch (e) {} }
+/* 'playback' lets an iPhone play even with its silent switch on */
+const unlock = () => { if (muted) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; audio(); } catch (e) {} };
+addEventListener('pointerdown', unlock, true); addEventListener('pointerup', unlock, true); addEventListener('keydown', unlock, true);
+const buzz = n => { try { if (PT.on && navigator.vibrate) navigator.vibrate(n); } catch (e) {} };
 const sfx = {
-  drop: () => tone(240, .09, 'triangle', .12),
-  perfect: () => { tone(880, .12, 'sine', .12); tone(1320, .2, 'sine', .1, 0, .07); },
-  pop: l => tone(320 + l * 80, .14, 'sine', .14, 1.7),
-  fail: () => tone(170, .4, 'sawtooth', .07, .35),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'sine', .1, 0, i * .09)),
-  tick: () => tone(1500, .03, 'square', .03)
+  drop: () => tone(240, .09, 'triangle', .14),
+  perfect: () => { tone(880, .12, 'sine', .14); tone(1320, .2, 'sine', .12, 0, .07); buzz(20); },
+  pop: l => tone(320 + l * 80, .14, 'sine', .16, 1.7),
+  fail: () => { tone(170, .4, 'sawtooth', .09, .35); buzz(70); },
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'sine', .13, 0, i * .09)); buzz(60); },
+  tick: () => tone(1500, .03, 'square', .04),
+  /* big-screen cues */
+  join: i => { tone([523, 587, 659, 784, 880][i % 5], .16, 'triangle', .16); tone([1047, 1175, 1319, 1568, 1760][i % 5], .22, 'sine', .08, 0, .06); },
+  count: () => { tone(440, .16, 'triangle', .2); tone(880, .1, 'sine', .08); },
+  go: () => { [523, 784, 1047].forEach(f => tone(f, .55, 'sawtooth', .06)); tone(1568, .5, 'sine', .1); },
+  lead: () => { tone(988, .09, 'triangle', .14); tone(1319, .2, 'triangle', .14, 0, .08); },
+  gong: () => { tone(196, 1.2, 'triangle', .22); tone(294, 1, 'sine', .14); tone(98, 1.4, 'sine', .2); },
+  fanfare: () => { [[523, 0], [523, .14], [523, .28], [659, .42], [523, .62], [659, .76], [784, .92]].forEach(([f, a]) => { tone(f, a > .9 ? .9 : .18, 'sawtooth', .06, 0, a); tone(f / 2, a > .9 ? .9 : .18, 'triangle', .14, 0, a); tone(f * 1.5, a > .9 ? .9 : .18, 'sine', .05, 0, a); }); },
+  roll: () => { if (muted || hush) return; try { audio(); for (let i = 0; i < 26; i++) noise(bus, AC.currentTime + i * .05, .07, .02 + i * .004, 900); } catch (e) {} }
 };
+
+/* ---------- music for the big screen: four old carols (all from before 1900), played on small synths ---------- */
+/* lead: semitone above C5 : beats. bass: chord root : beats */
+const SONG = {
+  deck: {bpm: 132, vol: .5, bell: 1, hat: 1, lead: '7:1.5 5:.5 4 2 0 2 4 0 2:.5 4:.5 5:.5 2:.5 4:1.5 2:.5 0 -1 0:2 7:1.5 5:.5 4 2 0 2 4 0 2:.5 4:.5 5:.5 2:.5 4:1.5 2:.5 0 -1 0:2 2:1.5 4:.5 5 2 4:1.5 5:.5 7 2 4:.5 6:.5 7 9:.5 11:.5 12 11 9 7:2 7:1.5 5:.5 4 2 0 2 4 0 9:.5 9:.5 9:.5 9:.5 7:1.5 5:.5 4 2 0:2', bass: '0:8 7:2 0:2 7:2 0:2 0:8 7:2 0:2 7:2 0:2 7:4 0:2 7:2 7:4 2:2 7:2 0:8 5:2 0:2 7:2 0:2'},
+  silent: {bpm: 84, vol: .3, bell: 1, three: 1, lead: '7:1.5 9:.5 7 4:3 7:1.5 9:.5 7 4:3 14:2 14 11:3 12:2 12 7:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 14:2 14 17:1.5 14:.5 11 12:3 16:3 12:1.5 7:.5 4 7:1.5 5:.5 2 0:6', bass: '0:12 7:6 0:6 5:6 0:6 5:6 0:6 7:6 0:6 0:3 7:3 0:6'},
+  jingle: {bpm: 176, vol: .46, hat: 2, lead: '4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 4 2 2 4 2:2 7:2 4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 7 7 5 2 0:4', bass: '0:16 5:4 0:4 2:4 7:4 0:16 5:4 0:4 7:4 0:4'},
+  joy: {bpm: 112, vol: .56, bell: 1, hat: 1, lead: '12 11:.75 9:.25 7:1.5 5:.5 4 2 0:1.5 7:.5 9:1.5 9:.5 11:1.5 11:.5 12:3.5 12:.5 12:.5 11:.5 9:.5 7:.5 7:.75 5:.25 4:.5 12:.5 12:.5 11:.5 9:.5 7:.5 7:.75 5:.25 4:.5 4:.5 4:.5 4:.5 4:.5 4:.25 5:.25 7:1.5 5:.25 4:.25 2:.5 2:.5 2:.5 2:.25 4:.25 5:1.5 4:.25 2:.25 0:.5 12 9:.5 7:.75 5:.25 4:.5 5:.5 4 2 0:2', bass: '0:4 7:2 0:2 5:2 7:2 0:4 0:8 0:4 7:4 5:2 0:2 7:2 0:2'}
+};
+for (const s of Object.values(SONG)) {
+  const P = q => { let a = 0; return q.split(' ').map(x => { const [n, d] = x.split(':'), e = {at: a, n: +n, d: d ? +d : 1}; a += e.d; return e; }); }, L = P(s.lead), S = P(s.bass), ev = L.map(e => ({at: e.at, k: 'l', n: e.n, d: e.d}));
+  s.len = L.reduce((a, e) => a + e.d, 0); s.bassLen = S.reduce((a, e) => a + e.d, 0);
+  for (const c of S) for (let b = 0; b < c.d; b++) { const m = s.three ? (c.at + b) % 3 : (c.at + b) % 2; ev.push({at: c.at + b, k: m ? 'c' : 'b', n: c.n}); }
+  if (s.hat) for (let b = 0; b < s.len; b += 1 / s.hat) ev.push({at: b, k: 'h', n: b % 1 ? 0 : 1});
+  s.ev = ev.sort((a, b) => a.at - b.at);
+}
+const hz = n => 523.25 * 2 ** (n / 12);
+const Music = {
+  name: null, on: true, rate: 1, lev: 1, i: 0, tm: 0, g: null,
+  set(name, rate = 1, lev = 1) { this.rate = rate; this.lev = lev; if (name === this.name) return; this.name = name; if (this.g) { const g = this.g; try { g.gain.setTargetAtTime(0, AC.currentTime, .12); setTimeout(() => g.disconnect(), 900); } catch (e) {} this.g = null; } this.i = 0; },
+  pump() {
+    if (!AC || AC.state !== 'running') return; const s = SONG[this.name], play = s && this.on && !muted; mbus.gain.setTargetAtTime(play ? s.vol * 1.7 * this.lev : 0, AC.currentTime, .08); if (!s) return;
+    if (!this.g) { this.g = AC.createGain(); this.g.connect(mbus); this.i = 0; this.tm = AC.currentTime + .12; } if (this.tm < AC.currentTime - .3) this.tm = AC.currentTime + .05;
+    const spb = 60 / (s.bpm * this.rate); while (this.tm < AC.currentTime + .5) { const e = s.ev[this.i], nx = s.ev[this.i + 1]; if (play) this.note(s, e, this.tm, spb); this.tm += ((nx ? nx.at : s.len) - e.at) * spb; this.i = nx ? this.i + 1 : 0; }
+  },
+  note(s, e, t, spb) {
+    const g = this.g; if (e.k === 'l') { const f = hz(e.n), d = Math.max(.18, e.d * spb); if (s.bell) { voice(g, 'sine', f, t, d + .5, .3); voice(g, 'sine', f * 2, t, d * .7 + .2, .1); voice(g, 'sine', f * 4.02, t, .12, .05); } else { voice(g, 'square', f, t, d * .85, .075); voice(g, 'triangle', f, t, d, .26); } }
+    else if (e.k === 'b') voice(g, 'triangle', hz(e.n - (e.n > 4 ? 36 : 24)), t, Math.min(.5, spb * .9), .42);
+    else if (e.k === 'c') for (const q of [0, 4, 7]) voice(g, 'triangle', hz(e.n + q - 12), t, .16, .07);
+    else noise(g, t, e.n ? .06 : .03, e.n ? .09 : .045, 7000);
+  }
+};
+setInterval(() => Music.pump(), 90);
 
 /* ---------- canvas, sky, particles ---------- */
 const cv = $('#cv'), cx = cv.getContext('2d');
@@ -329,6 +392,7 @@ function copyScore(btn) {
 }
 function finish(g, val, lower, o) {
   if (g !== G) return;
+  if (Show.on) { g.st = 'over'; Show.over(); return; }
   if (PT.on) { g.st = 'over'; g.overAt = performance.now(); PT.attempt(g, o); return; }
   let isNew = false;
   if (val != null) {
@@ -619,16 +683,17 @@ function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCode
 function genGraph(Ln, seed) {
   const R = mulberry(seed), lines = [];
   for (let i = 0; i < Ln; i++) { const a = R() * Math.PI; lines.push([R(), R(), Math.cos(a), Math.sin(a)]); }
-  const on = lines.map(() => []); let n = 0;
+  const on = lines.map(() => []), sol = []; let n = 0;
   for (let i = 0; i < Ln; i++) for (let j = i + 1; j < Ln; j++) {
     const [x1, y1, a1, b1] = lines[i], [x2, y2, a2, b2] = lines[j], den = a1 * b2 - b1 * a2;
     const t = ((x2 - x1) * b2 - (y2 - y1) * a2) / den, s = ((x2 - x1) * b1 - (y2 - y1) * a1) / den;
-    on[i].push([t, n]); on[j].push([s, n]); n++;
+    on[i].push([t, n]); on[j].push([s, n]); sol.push([x1 + a1 * t, y1 + b1 * t]); n++;
   }
   const E = []; on.forEach(arr => { arr.sort((a, b) => a[0] - b[0]); for (let k = 1; k < arr.length; k++) E.push([arr[k - 1][1], arr[k][1]]); });
   const ord = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
   const pos = []; ord.forEach((v, k) => { const a = k / n * TAU - Math.PI / 2; pos[v] = [.5 + .42 * Math.cos(a), .5 + .42 * Math.sin(a)]; });
-  return {n, E, pos, col: [...Array(n)].map((_, i) => i % 5)};
+  const mn = k => Math.min(...sol.map(p => p[k])), mx = k => Math.max(...sol.map(p => p[k])), lo = [mn(0), mn(1)], sz = [mx(0) - lo[0] || 1, mx(1) - lo[1] || 1];
+  return {n, E, pos, sol: sol.map(p => [.04 + .92 * (p[0] - lo[0]) / sz[0], .04 + .92 * (p[1] - lo[1]) / sz[1]]), col: [...Array(n)].map((_, i) => i % 5)};
 }
 function crosses(p, q, r, s) {
   const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -645,7 +710,7 @@ const Lights = {
   mode: 'daily',
   reset() {
     this.solveMs = 0; this.badN = 0;
-    this.g = PT.on ? genGraph(6, PT.seed) : this.mode === 'daily' ? genGraph(6, hashStr('npa-' + today())) : genGraph(7, Math.floor(Math.random() * 1e9));
+    this.g = Show.on ? Show.tangle() : PT.on ? genGraph(6, PT.seed) : this.mode === 'daily' ? genGraph(6, hashStr('npa-' + today())) : genGraph(7, Math.floor(Math.random() * 1e9));
     this.st = 'idle'; this.drag = -1; this.moves = 0; this.t0 = 0; this.t = 0; this.won = 0;
   },
   start() { this.reset(); this.st = 'play'; api.hint(PT.on ? tl('Arrastra los foquitos para que ningún cable se cruce.', 'Drag the bulbs so no wires cross.') : this.mode === 'daily' ? tl(`Enredo del día #${dayNo()}. Arrastra los foquitos para que ningún cable se cruce.`, `Daily tangle #${dayNo()}. Drag the bulbs so no wires cross.`) : tl('Enredo de práctica: más grande y al azar.', 'Practice tangle: bigger and random. Drag the bulbs so no wires cross.')); },
@@ -678,7 +743,7 @@ const Lights = {
         this.st = 'won'; this.won = 0; this.solveMs = PT.on ? PT.elapsed() : 1; sfx.win(); burst(W / 2, H / 2, BULB, 60, 260);
         const secs = this.t0 ? (performance.now() - this.t0) / 1000 : 0, m = this.moves, d = today();
         let isNew = false;
-        if (!PT.on && this.mode === 'daily') { const o = B.lightsDay; if (!o || o.d !== d || m < o.m) { isNew = !!(o && o.d === d); B.lightsDay = {d, m, s: Math.round(secs)}; save(); } }
+        if (!PT.on && !Show.on && this.mode === 'daily') { const o = B.lightsDay; if (!o || o.d !== d || m < o.m) { isNew = !!(o && o.d === d); B.lightsDay = {d, m, s: Math.round(secs)}; save(); } }
         setTimeout(() => finish(this, null, false, {big: tl('¡Desenredado!', 'Untangled!'), line: tl(`${m} movimientos en ${mmss(secs)}.`, `${m} moves in ${mmss(secs)}.`) + (this.mode === 'daily' ? tl(' Mañana hay otro enredo.', ' Come back tomorrow for a new tangle.') : ''), isNew, share: this.mode === 'daily' ? tl(`🎄 Luces enredadas #${dayNo()} · ${m} movimientos · ${mmss(secs)}`, `🎄 Tangled Lights #${dayNo()} · ${m} moves · ${mmss(secs)}`) : tl(`🎄 Desenredé 21 foquitos en ${m} movimientos`, `🎄 I untangled a 21-bulb practice string in ${m} moves`), extra: this.mode === 'daily' ? [{act: 'practice', label: tl('Práctica: más grande', 'Practice: bigger tangle')}] : [{act: 'daily', label: tl('Volver al del día', 'Back to the daily')}]}), 700);
       }
     }
@@ -699,54 +764,62 @@ const Lights = {
 
 /* ================= 5. Stop at Midnight ================= */
 const midLine = a => a == null ? tl('Dieron las doce sin ti.', 'The clock struck twelve without you.') : a < .02 ? tl('Exacto. Santa te contrataría.', 'Dead on. Santa would hire you.') : a < .1 ? tl('Mejor oído que un reno.', 'Sharper than a reindeer\'s hearing.') : a < .3 ? tl('Cerca. Muy cerca.', 'Close. Very close.') : a < 1 ? tl('Andabas por el rumbo.', 'You were in the neighbourhood.') : tl('¿Te quedaste dormido?', 'Did you doze off by the fire?');
+/* one attempt = 10 s up to midnight, 2.5 s of grace, then the reveal. In a party everyone shares the same three attempts, so the clock always strikes twelve. */
+const MID_SLOT = 16000, MID_N = 3, MID_CLOSE = 2.5;
 const Mid = {
   id: 'midnight', name: ['Justo a medianoche', 'Stop at Midnight'], blurb: ['El reloj se congela. Toca justo a las 12.', 'The clock frosts over. Tap at exactly 12.'],
   rule: ['El reloj avanza hacia la medianoche, pero se congela antes de llegar. Toca justo cuando creas que son las 12:00:00.', 'The clock counts up toward midnight, then frosts over before it gets there. Tap, click or press Space exactly when you think it hits 12:00:00.'],
-  pv() { return this.st === 'over' && !this.miss ? 1e6 - Math.round(Math.abs(this.stopV) * 1000) : null; },
   bestStr: () => B.midnight == null ? '—' : tl('a ', '') + (B.midnight / 1000).toFixed(3) + tl(' s', 's off'),
-  reset() { this.st = 'idle'; this.stopV = null; this.t0 = 0; this.lastSec = null; this.fw = 0; },
-  start() { this.reset(); this.st = 'play'; this.t0 = performance.now(); api.score('11:59:50', tl('Reloj', 'Clock')); api.hint(tl('Sigue los segundos, cuenta en tu mente cuando se congele y toca a medianoche.', 'Watch the seconds, keep counting when it frosts over, and tap at midnight.')); },
-  val() { return this.st === 'play' ? (performance.now() - this.t0) / 1000 - 10 : this.stopV; },
-  down() { if (this.st === 'idle') { this.start(); return; } if (this.st === 'play') this.stop(false); },
-  keyDown(k) { if ((k === ' ' || k === 'Enter') && this.st === 'play') this.stop(false); },
-  stop(missed) {
-    this.miss = missed; this.stopV = missed ? 3 : (performance.now() - this.t0) / 1000 - 10;
-    const e = this.stopV, a = Math.abs(e);
-    if (!missed && a < .1) { sfx.win(); this.fw = 2.2; } else if (missed) sfx.fail(); else tone(700, .25, 'sine', .1);
-    const big = missed ? tl('Se te fue', 'Missed it') : tl(`${a.toFixed(3)} s ${e < 0 ? 'antes' : 'después'}`, `${a.toFixed(3)}s ${e < 0 ? 'early' : 'late'}`);
-    finish(this, missed ? null : Math.round(a * 1000), true, {big, line: midLine(missed ? null : a), share: missed ? tl('🕛 Dieron las doce sin mí', '🕛 Midnight came and went without me') : tl(`🕛 Paré el reloj a ${a.toFixed(3)} s de la medianoche`, `🕛 I stopped the clock ${a.toFixed(3)}s ${e < 0 ? 'before' : 'after'} midnight`)});
-    api.score(this.fmt(e), tl('Reloj', 'Clock'));
+  pv() { return this.bestA == null ? null : 1e6 - Math.round(this.bestA * 1000); },
+  reset() { this.st = 'idle'; this.stopV = null; this.t0 = 0; this.lastSec = null; this.fw = 0; this.rev = false; this.rt = 0; this.miss = false; this.slot = -1; this.bestA = null; },
+  start() { this.reset(); this.st = 'play'; this.t0 = performance.now(); api.score('11:59:50', tl('Reloj', 'Clock')); this.tell(); },
+  tell() { const s = tl('Sigue los segundos, cuenta en tu mente cuando se congele y toca a medianoche.', 'Watch the seconds, keep counting when it frosts over, and tap at midnight.'); if (!PT.on) api.hint(s); else if (this.slot >= 0) api.hint(tl(`Intento ${this.slot + 1} de ${MID_N}. `, `Try ${this.slot + 1} of ${MID_N}. `) + s); },
+  /* seconds from midnight: -10 at the start of an attempt, 0 at twelve */
+  now() { return PT.on ? (PT.elapsed() - Math.max(0, this.slot) * MID_SLOT) / 1000 - 10 : (performance.now() - this.t0) / 1000 - 10; },
+  down() { if (this.st === 'idle') { this.start(); return; } this.hit(); },
+  keyDown(k) { if (k === ' ' || k === 'Enter') this.hit(); },
+  hit() { if (this.st !== 'play' || this.stopV != null || this.rev) return; const v = this.now(); if (v < -6 || v > MID_CLOSE) return; this.stopV = v; tone(700, .25, 'sine', .12); buzz(25); },
+  reveal() {
+    this.rev = true; this.rt = 0; this.miss = this.stopV == null; const e = this.stopV, a = this.miss ? null : Math.abs(e); [0, .5, 1].forEach(d => { tone(392, .9, 'triangle', .12, 0, d); tone(784, .7, 'sine', .05, 0, d); });
+    if (!this.miss) { if (this.bestA == null || a < this.bestA) this.bestA = a; if (a < .1) { sfx.win(); this.fw = 2.2; } } else sfx.fail();
+    const big = this.miss ? tl('Se te fue', 'Missed it') : tl(`${a.toFixed(3)} s ${e < 0 ? 'antes' : 'después'}`, `${a.toFixed(3)}s ${e < 0 ? 'early' : 'late'}`); this.big = big; api.score(this.miss ? '—' : this.fmt(e), tl('Paraste en', 'You stopped at'));
+    if (PT.on) foot.innerHTML = `<div class="res"><div><b class="big">${big}</b><p>${this.bestA == null ? '' : tl('Tu mejor: ', 'Your best: ') + this.bestA.toFixed(3) + ' s. '}${this.slot + 1 < MID_N ? tl('Ya viene el siguiente intento.', 'Next try coming up.') : tl('Ese fue el último intento.', 'That was the last try.')}</p></div></div>`;
   },
-  fmt(v) { const t = 43200 + v, h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, s = t % 60, h12 = ((h + 11) % 12) + 1; return `${h12}:${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`; },
+  end() { const e = this.stopV, a = this.miss ? null : Math.abs(e); finish(this, this.miss ? null : Math.round(a * 1000), true, {big: this.big, line: midLine(a), share: this.miss ? tl('🕛 Dieron las doce sin mí', '🕛 Midnight came and went without me') : tl(`🕛 Paré el reloj a ${a.toFixed(3)} s de la medianoche`, `🕛 I stopped the clock ${a.toFixed(3)}s ${e < 0 ? 'before' : 'after'} midnight`)}); },
+  fmt(v) { const q = 43200 + v, h = Math.floor(q / 3600) % 24, m = Math.floor(q / 60) % 60, s = q % 60, h12 = ((h + 11) % 12) + 1; return `${h12}:${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`; },
   frame(dt) {
     sky();
-    const v = this.st === 'idle' ? -10 : this.val(), hidden = this.st === 'play' && v > -6;
     if (this.st === 'play') {
-      if (v > 3) this.stop(true);
-      else if (!hidden) { const sec = Math.floor(v); if (sec !== this.lastSec) { this.lastSec = sec; sfx.tick(); } api.score(this.fmt(v), tl('Reloj', 'Clock')); }
-      else api.score('?', tl('Reloj', 'Clock'));
+      if (PT.on) { const k = Math.min(MID_N - 1, Math.floor(PT.elapsed() / MID_SLOT)); if (k !== this.slot) { this.slot = k; this.stopV = null; this.rev = false; this.miss = false; this.lastSec = null; this.tell(); } }
+      if (!this.rev) { const v = this.now(); if (v >= (PT.on || this.stopV == null ? MID_CLOSE : Math.max(0, this.stopV) + .5)) this.reveal(); else if (v < -6) { const s = Math.floor(v); if (s !== this.lastSec) { this.lastSec = s; sfx.tick(); } api.score(this.fmt(v), tl('Reloj', 'Clock')); } else api.score('?', tl('Reloj', 'Clock')); }
+      else if ((this.rt += dt) > 1.6 && !PT.on) this.end();
     }
-    const R = Math.min(W * .36, H * .3), x = W / 2, y = H * .42;
+    const done = this.rev || this.st === 'over', raw = this.st === 'play' ? this.now() : -10, hidden = this.st === 'play' && !this.rev && raw > -6;
+    /* at the reveal the hands sweep round and strike twelve */
+    const k = Math.min(1, this.rt / .8), v = done ? -10 * (1 - k * k * (3 - 2 * k)) : raw;
+    const R = Math.min(W * .36, H * .28), x = W / 2, y = H * .38;
     cx.fillStyle = '#f7f1e3'; cx.beginPath(); cx.arc(x, y, R, 0, TAU); cx.fill();
-    cx.strokeStyle = '#b08a3c'; cx.lineWidth = R * .07; cx.beginPath(); cx.arc(x, y, R, 0, TAU); cx.stroke();
+    cx.strokeStyle = done && k === 1 ? C.gold : '#b08a3c'; cx.lineWidth = R * .07; cx.beginPath(); cx.arc(x, y, R, 0, TAU); cx.stroke();
     for (let i = 0; i < 60; i++) { const a = i * TAU / 60, big = i % 5 === 0; cx.strokeStyle = '#3a2f22'; cx.lineWidth = big ? 3 : 1; cx.beginPath(); cx.moveTo(x + Math.cos(a) * R * (big ? .78 : .86), y + Math.sin(a) * R * (big ? .78 : .86)); cx.lineTo(x + Math.cos(a) * R * .92, y + Math.sin(a) * R * .92); cx.stroke(); }
     text('XII', x, y - R * .62, R * .16, '#3a2f22', 'Georgia, serif', 700);
-    const t = 43200 + v, sA = (t % 60) / 60 * TAU - Math.PI / 2, mA = ((t / 60) % 60) / 60 * TAU - Math.PI / 2, hA = ((t / 3600) % 12) / 12 * TAU - Math.PI / 2;
+    const q = 43200 + v, sA = (q % 60) / 60 * TAU - Math.PI / 2, mA = ((q / 60) % 60) / 60 * TAU - Math.PI / 2, hA = ((q / 3600) % 12) / 12 * TAU - Math.PI / 2;
     const hand = (a, len, w, col) => { cx.strokeStyle = col; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - Math.cos(a) * len * .15, y - Math.sin(a) * len * .15); cx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); cx.stroke(); };
-    if (!hidden) { hand(hA, R * .5, R * .06, '#2a221a'); hand(mA, R * .75, R * .04, '#2a221a'); hand(sA, R * .82, 2.5, C.red); }
+    if (!hidden) { hand(hA, R * .5, R * .06, '#2a221a'); hand(mA, R * .75, R * .04, '#2a221a'); hand(sA, R * .82, 3, C.red); }
     cx.fillStyle = C.red; cx.beginPath(); cx.arc(x, y, R * .05, 0, TAU); cx.fill();
     if (hidden) {
-      const fg = cx.createRadialGradient(x, y - R * .3, R * .1, x, y, R * 1.05); fg.addColorStop(0, '#f0faff'); fg.addColorStop(1, '#bee1f5');
-      cx.fillStyle = fg; cx.beginPath(); cx.arc(x, y, R * 1.04, 0, TAU); cx.fill();
-      cx.strokeStyle = 'rgba(120,170,200,.55)'; cx.lineWidth = 2;
-      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(a) * R * .45, y + Math.sin(a) * R * .45); cx.stroke(); }
-      text(tl('Sigue contando…', 'Keep counting…'), x, y + R * .62, Math.max(15, R * .11), '#3c6680', FN, 800);
+      const fg = cx.createRadialGradient(x, y - R * .3, R * .1, x, y, R * 1.05); fg.addColorStop(0, '#f0faff'); fg.addColorStop(1, '#bee1f5'); cx.fillStyle = fg; cx.beginPath(); cx.arc(x, y, R * 1.04, 0, TAU); cx.fill();
+      cx.strokeStyle = 'rgba(120,170,200,.55)'; cx.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(a) * R * .45, y + Math.sin(a) * R * .45); cx.stroke(); }
+      text(this.stopV != null ? tl('¡Listo! Espera las doce', 'Locked in! Wait for twelve') : tl('Sigue contando…', 'Keep counting…'), x, y + R * .62, Math.max(15, R * .11), '#3c6680', FN, 800);
     }
-    const dy = y + R + Math.max(36, R * .28);
-    const shown = this.st === 'idle' ? this.fmt(-10) : hidden ? '11:59:5?.??' : this.fmt(v);
-    text(shown, W / 2, dy, clamp(W * .1, 28, 48), hidden ? 'rgba(253,248,239,.5)' : '#fff', FD, 600);
+    const dy = y + R + Math.max(36, R * .26);
+    text(done ? this.fmt(v) : this.st === 'idle' ? this.fmt(-10) : hidden ? '11:59:5?.??' : this.fmt(v), W / 2, dy, clamp(W * .1, 28, 48), hidden ? 'rgba(253,248,239,.5)' : done ? C.gold : '#fff', FD, 600);
     if (this.st === 'idle') text(tl('Toca para arrancar el reloj', 'Tap to start the clock'), W / 2, dy + 46, 18, 'rgba(253,248,239,.75)', FN, 800);
-    if (this.st === 'over' && this.stopV != null && this.stopV < 3) text(this.stopV < 0 ? tl('Paraste antes de medianoche', 'You stopped before midnight') : tl('Paraste después de medianoche', 'You stopped after midnight'), W / 2, dy + 42, 16, 'rgba(253,248,239,.75)', FN, 700);
+    /* how close you were, on a ruler around twelve */
+    if (done && k === 1) {
+      const ry = Math.min(H - 58, dy + 66), rw = Math.min(W * .4, 190); cx.strokeStyle = 'rgba(253,248,239,.4)'; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - rw, ry); cx.lineTo(x + rw, ry); cx.stroke(); cx.strokeStyle = C.red; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(x, ry - 15); cx.lineTo(x, ry + 15); cx.stroke();
+      text(tl('antes', 'early'), x - rw, ry + 28, 14, 'rgba(253,248,239,.7)', FN, 800); text('12:00', x, ry + 30, 14, C.gold, FN, 800); text(tl('después', 'late'), x + rw, ry + 28, 14, 'rgba(253,248,239,.7)', FN, 800);
+      if (this.stopV != null) { const px = x + clamp(this.stopV / 2, -1, 1) * rw; cx.fillStyle = C.gold; cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc(px, ry, 10, 0, TAU); cx.fill(); cx.stroke(); } else text(tl('No tocaste a tiempo', 'You did not tap in time'), x, ry - 32, 17, '#fff', FN, 800);
+    }
     if (this.fw > 0) { this.fw -= dt; if (Math.random() < dt * 6) burst(rand(W * .15, W * .85), rand(H * .08, H * .35), [C.gold, C.red, C.ice, C.snow], 40, 200); }
     drawParts(dt);
   }
@@ -772,14 +845,14 @@ function drawCane(ax, ay, len, ang, u) {
 }
 const bridgeLine = n => n >= 30 ? tl('Los duendes ya te compusieron un corrido.', 'The elves are writing songs about you.') : n >= 15 ? tl('Leyenda de los techos.', 'A rooftop legend.') : n >= 7 ? tl('Pulso firme.', 'Steady hands, warm heart.') : n >= 3 ? tl('Vas por buen camino.', 'A promising start.') : tl('Directo a la nieve.', 'Straight into the snowbank.');
 const Bridge = {
-  id: 'bridge', name: ['Puente de bastón', 'Candy Cane Bridge'], blurb: ['Mantén para que crezca el bastón. Suelta para tenderlo.', 'Hold to grow the cane. Let go to drop it.'],
-  rule: ['Mantén presionado para que crezca el bastón y suelta para tenderlo como puente. Debe caer en el siguiente techo. Si atinas a la marca roja, vale doble.', 'Hold to grow the candy cane, then let go to drop it across the gap. Land on the next rooftop to cross. Hit the little red mark in the middle for a bonus.'],
+  id: 'bridge', wide: true, SECS: 60, name: ['Puente de bastón', 'Candy Cane Bridge'], blurb: ['Mantén para que crezca el bastón. Suelta para tenderlo.', 'Hold to grow the cane. Let go to drop it.'],
+  rule: ['Mantén presionado para que crezca el bastón y suelta para tenderlo como puente. Cuenta cada techo que cruces en 60 segundos, y puedes saltarte varios de una vez. Si te caes, sigues desde donde ibas.', 'Hold to grow the candy cane and let go to drop it as a bridge. Every roof you cross in 60 seconds counts, and you can skip several at once. If you fall, you carry on from the same roof.'],
   pv() { return this.score; },
   bestStr: () => B.bridge == null ? '—' : B.bridge + tl(' techos', ' roofs'),
   reset() {
-    this.u = Math.min(W, H) / 560; const u = this.u; this.base = H * .64;
-    this.roofs = [{x: W * .04, w: 100 * u, ch: true, s: 1}]; while (this.roofs.length < 5) this.addRoof();
-    this.i = 0; this.cane = 0; this.ang = 0; this.cam = 0; this.camT = 0; this.st = 'idle'; this.ph = 'stand'; this.score = 0; this.perf = 0;
+    this.u = Math.min(W, H) / 690; const u = this.u; this.base = H * .64;
+    this.roofs = [{x: W * .04, w: 100 * u, ch: true, s: 1}]; while (this.roofs.length < 10) this.addRoof();
+    this.i = 0; this.cane = 0; this.ang = 0; this.cam = 0; this.camT = 0; this.st = 'idle'; this.ph = 'stand'; this.score = 0; this.perf = 0; this.el = 0; this.falls = 0; this.fl = [];
     const r = this.roofs[0]; this.elf = {x: r.x + r.w - 14 * u, y: this.base, vy: 0, walk: 0};
   },
   resize() { if (this.st === 'idle') this.reset(); },
@@ -798,25 +871,31 @@ const Bridge = {
       if (this.ph === 'rot') {
         this.ang = Math.min(Math.PI / 2, this.ang + dt * 5.5);
         if (this.ang >= Math.PI / 2) {
-          const n = this.roofs[this.i + 1], tip = ax + this.cane;
-          this.ok = tip >= n.x && tip <= n.x + n.w; this.pf = this.ok && Math.abs(tip - (n.x + n.w / 2)) <= 5 * u;
-          this.tx = this.ok ? n.x + n.w - 14 * u : tip; this.ph = this.ok ? 'walk' : 'walkfail'; sfx.drop();
+          /* any roof ahead will do, not just the next one */
+          const tip = ax + this.cane, to = this.roofs.findIndex((r, k) => k > this.i && tip >= r.x && tip <= r.x + r.w), n = this.roofs[to];
+          this.ok = to > 0; this.to = to; this.pf = this.ok && Math.abs(tip - (n.x + n.w / 2)) <= 5 * u;
+          this.tx = this.ok ? n.x + n.w - 14 * u : tip; this.ws = Math.max(330 * u, (this.tx - this.elf.x) / .85); this.ph = this.ok ? 'walk' : 'walkfail'; sfx.drop();
         }
       }
       if (this.ph === 'walk' || this.ph === 'walkfail') {
-        this.elf.x = Math.min(this.tx, this.elf.x + 230 * u * dt); this.elf.walk += dt * 16;
+        this.elf.x = Math.min(this.tx, this.elf.x + this.ws * dt); this.elf.walk += dt * 18; this.camT = Math.max(this.camT, this.elf.x - W * .5);
         if (this.elf.x >= this.tx) {
           if (this.ph === 'walk') {
-            this.i++; this.score += this.pf ? 2 : 1; if (this.pf) { this.perf++; sfx.perfect(); burst(this.tx - cam, base - 20 * u, [C.gold, C.red], 22, 160); } else tone(520, .1, 'sine', .1);
-            api.score(this.score); this.addRoof(); this.cane = 0; this.ang = 0; this.ph = 'stand';
+            const hop = this.to - this.i, p = hop * (this.pf ? 2 : 1); this.i = this.to; this.score += p; this.fl.push({x: this.tx, t: 1, s: '+' + p + (hop > 1 ? tl(` ¡saltaste ${hop}!`, ` ${hop} at once!`) : '')}); if (hop > 1) sfx.perfect(); if (this.pf) { this.perf++; sfx.perfect(); burst(this.tx - cam, base - 20 * u, [C.gold, C.red], 22, 160); } else tone(520, .1, 'sine', .1);
+            api.score(this.score); while (this.roofs.length < this.i + 10) this.addRoof(); this.cane = 0; this.ang = 0; this.ph = 'stand';
             const r = this.roofs[this.i]; this.camT = r.x + r.w - W * .26;
           } else { this.ph = 'fall'; sfx.fail(); }
         }
       }
       if (this.ph === 'fall') {
         this.ang = Math.min(Math.PI, this.ang + dt * 4); this.elf.vy += 1600 * u * dt; this.elf.y += this.elf.vy * dt;
-        if (this.elf.y > H + 80) { const n = this.score; finish(this, n, false, {big: tl(`${n} techos`, `${n} roofs`), line: bridgeLine(n) + (this.perf ? tl(` ${this.perf} al centro.`, ` ${this.perf} bonus landing${this.perf > 1 ? 's' : ''}.`) : ''), share: tl(`🍬 Crucé ${n} techos con un puente de bastón (${this.perf} al centro)`, `🍬 I crossed ${n} rooftops on a candy cane bridge (${this.perf} perfect)`)}); }
+        /* a fall only costs time: back on the same roof */
+        if (this.elf.y > H + 40) { const r = this.roofs[this.i]; this.falls++; this.elf = {x: r.x + r.w - 14 * u, y: base, vy: 0, walk: 0}; this.cane = 0; this.ang = 0; this.ph = 'stand'; this.camT = r.x + r.w - W * .26; }
       }
+    }
+    if (this.st === 'play' && !PT.on) {
+      this.el += dt; const left = this.SECS - this.el; $('#hb').textContent = Math.ceil(Math.max(0, left)) + ' s';
+      if (left <= 0) { sfx.win(); const n = this.score; finish(this, n, false, {big: tl(`${n} techos`, `${n} roofs`), line: bridgeLine(n) + (this.perf ? tl(` ${this.perf} al centro.`, ` ${this.perf} dead center.`) : ''), share: tl(`🍬 Crucé ${n} techos en 60 segundos`, `🍬 I crossed ${n} rooftops in 60 seconds`)}); }
     }
     for (const r of this.roofs) {
       const x = r.x - cam; if (x > W + 20 || x + r.w < -20) continue;
@@ -829,6 +908,7 @@ const Bridge = {
     }
     drawCane(ax - cam, base, this.cane, this.ang, u);
     drawElf(this.elf.x - cam, this.elf.y, u, this.elf.walk);
+    this.fl = this.fl.filter(f => (f.t -= dt * .9) > 0); for (const f of this.fl) { cx.globalAlpha = Math.min(1, f.t * 1.6); text(f.s, clamp(f.x - cam, 90, W - 90), base - 80 * u - (1 - f.t) * 40, 24, C.gold); } cx.globalAlpha = 1;
     if (this.st === 'idle') text(tl('Mantén presionado para que crezca', 'Press and hold to grow the cane'), W / 2, H * .3, 19, 'rgba(253,248,239,.8)', FN, 800);
     drawParts(dt);
   }
@@ -868,7 +948,7 @@ const Race = {
   tap(s) {
     if (this.stum > 0) return; this.pop[s] = 1;
     if (s === this.side) { this.stum = .3; this.side = -1; this.v *= .5; sfx.fail(); return; }
-    this.side = s; this.v = Math.min(13.5, this.v + 1.2); tone(s ? 330 : 262, .05, 'triangle', .09);
+    this.side = s; buzz(8); this.v = Math.min(13.5, this.v + 1.2); tone(s ? 330 : 262, .05, 'triangle', .09);
   },
   frame(dt) {
     sky(); const gy = H * .62, u = Math.min(W / 420, H / 520) * 1.05, m = W / 11;
@@ -977,7 +1057,7 @@ const Pinata = {
   down(x, y) {
     if (this.st === 'idle') { this.start(); return; } if (this.st !== 'play' || this.dropY > 60) return;
     const [px, py] = this.pos(), R = this.R(), d = Math.hypot(x - px, y - py); this.sw = {x, y, t: 1};
-    if (d > R * 1.12) { this.combo = 0; tone(420, .12, 'sine', .06, .5); return; }
+    if (d > R * 1.12) { this.combo = 0; tone(420, .12, 'sine', .06, .5); return; } buzz(18);
     const mid = d < R * .42; this.combo++; const p = 10 * Math.min(5, 1 + Math.floor(this.combo / 4)) + (mid ? 10 : 0); this.score += p; this.hp--; this.hurt = 1; this.ph += .35; this.sp = Math.min(5.4, this.sp + .11);
     tone(130 + Math.random() * 40, .12, 'square', .09, .6); burst(x, y, PCOL, mid ? 24 : 14, 190); this.fl.push({x, y, t: 1, s: '+' + p, c: mid ? C.gold : '#fff'});
     if (this.hp <= 0) {
@@ -1058,7 +1138,7 @@ const Trivia = {
   bestStr: () => B.trivia == null ? '—' : B.trivia.toLocaleString() + ' pts', pv() { return this.score; },
   extra() { return {q: this.qi, a: this.pick}; },
   reset() { this.st = 'idle'; this.score = 0; this.hits = 0; this.qi = -1; this.pick = -1; this.shown = ''; },
-  start() { const s = Math.floor(Math.random() * 1e9); this.reset(); this.set = PT.on ? deal(PT.meta.deck, PT.meta.tq, PT.seed) : deal(s, 0, s); this.st = 'play'; this.t0 = performance.now(); this.qi = 0; this.rv = false; this.el = 0; $('#tv').hidden = false; api.score(0); api.hint(tl('Más rápido, más puntos.', 'Faster is worth more.')); this.draw(); },
+  start() { const s = Math.floor(Math.random() * 1e9); this.reset(); this.set = Show.on ? Show.sample() : PT.on ? deal(PT.meta.deck, PT.meta.tq, PT.seed) : deal(s, 0, s); this.st = 'play'; this.t0 = performance.now(); this.qi = 0; this.rv = false; this.el = 0; $('#tv').hidden = false; api.score(0); api.hint(tl('Más rápido, más puntos.', 'Faster is worth more.')); this.draw(); },
   stop() { $('#tv').hidden = true; },
   answer(i) {
     if (this.st !== 'play' || this.pick >= 0 || this.rv || !this.set[this.qi].o[i]) return; this.pick = i; const ok = this.set[this.qi].o[i].ok;
@@ -1119,7 +1199,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 $('#back').addEventListener('click', () => { location.hash = 'arcade'; });
-$('#snd').addEventListener('click', () => { muted = !muted; $('#snd').setAttribute('aria-pressed', String(!muted)); $('#snd').setAttribute('aria-label', muted ? tl('Sin sonido', 'Sound off') : tl('Con sonido', 'Sound on')); $('#sw').style.opacity = muted ? '0' : '1'; });
+$('#snd').addEventListener('click', () => { muted = !muted; PT.sndSaved(); unlock(); $('#snd').setAttribute('aria-pressed', String(!muted)); $('#snd').setAttribute('aria-label', muted ? tl('Sin sonido', 'Sound off') : tl('Con sonido', 'Sound on')); $('#sw').style.opacity = muted ? '0' : '1'; });
 const at = e => { const q = cv.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
 cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (G && G.down && G.st !== 'over' && PT.live()) G.down(...at(e)); });
 cv.addEventListener('pointermove', e => { if (G && G.move) G.move(...at(e)); });
@@ -1145,13 +1225,54 @@ const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)
 let lastT = performance.now();
 function loop(t) {
   const dt = Math.min(G && G.wide ? .12 : .033, Math.max(0, (t - lastT) / 1000)); lastT = t; T += dt;
-  if (G && W && !game.hidden) { if (PT.on) PT.tick(); if (G) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); G.frame(dt); } }
-  else if (!hub.hidden || !$('#party').hidden) {
+  if (G && W && (!game.hidden || Show.on)) { if (PT.on) PT.tick(); if (Show.on) Show.tick(dt); if (G) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); G.frame(dt); } }
+  if (!hub.hidden || !$('#party').hidden) {
     sx.clearRect(0, 0, SW, SH); sx.fillStyle = 'rgba(253,248,239,.75)';
     for (const f of flakes) { if (!reduce) { f.y += f.v * dt; f.x += Math.sin(T + f.p) * 8 * dt; if (f.y > SH + 4) { f.y = -4; f.x = Math.random() * SW; } } if (PT.cf) { sx.fillStyle = PCOL[(f.r * 50 | 0) % 7]; sx.fillRect(f.x, f.y, f.r * 4, f.r * 2.6); } else { sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, TAU); sx.fill(); } }
   }
   requestAnimationFrame(loop);
 }
+
+/* ---------- how each game is explained, and a self-playing example for the big screen ---------- */
+const HOW = {
+  race: [['Toca izquierda y derecha, alternando.', 'Tap left and right, in turns.'], ['Si repites el mismo lado, tu reno se tropieza.', 'Hit the same side twice and your reindeer stumbles.'], ['Gana quien cruce primero los 100 metros.', 'First to cross 100 meters wins.']],
+  trivia: [['Lee la pregunta y toca tu respuesta en el celular.', 'Read the question and tap your answer on your phone.'], ['Mientras más rápido contestes, más puntos.', 'The faster you answer, the more points.'], ['Si salen puros emojis, adivina qué villancico es.', 'If you only see emoji, guess the carol.']],
+  catch: [['Desliza el dedo para mover el costal.', 'Slide your finger to move the sack.'], ['Regalo 10, bastón 20, estrella 30. Cinco seguidos multiplican.', 'Gift 10, cane 20, star 30. Five in a row multiplies.'], ['El carbón te quita 20 y te corta la racha.', 'Coal takes 20 and breaks your streak.']],
+  pinata: [['Toca la piñata cada vez que pase.', 'Tap the piñata each time it swings by.'], ['Golpes seguidos y al centro valen más.', 'Streaks and dead-center hits score more.'], ['Romperla da 150. Si fallas, pierdes la racha.', 'Breaking it gives 150. A miss ends your streak.']],
+  star: [['Dibuja una estrella de cinco picos sin levantar el dedo.', 'Draw a five-point star without lifting your finger.'], ['Al soltar sale tu calificación.', 'Let go to see your score.'], ['Puedes intentar varias veces: cuenta la mejor.', 'Try as many times as you like: your best counts.']],
+  stack: [['Cada capa va y viene. Toca para soltarla.', 'Each layer slides. Tap to drop it.'], ['Lo que quede volando se corta.', 'Anything hanging over gets trimmed.'], ['Gana el árbol más alto. Si se te cae, vuelve a empezar.', 'Tallest tree wins. If you miss, start again.']],
+  merge: [['Mueve el dedo para apuntar y suelta para dejar caer.', 'Move to aim, let go to drop.'], ['Dos esferas iguales se juntan en una más grande.', 'Two matching ornaments merge into a bigger one.'], ['Que no se pase de la línea roja. Las grandes valen más.', 'Stay under the red line. Bigger ones score more.']],
+  lights: [['Arrastra los foquitos con el dedo.', 'Drag the bulbs with your finger.'], ['Rojo es cable cruzado, verde es cable libre.', 'Red wires cross, green wires are clear.'], ['Todos tienen el mismo enredo: gana quien termine primero.', 'Everyone has the same tangle: first to finish wins.']],
+  midnight: [['El reloj avanza hacia las 12 y luego se congela.', 'The clock runs toward 12, then frosts over.'], ['Sigue contando en tu mente.', 'Keep counting in your head.'], ['Toca justo a medianoche. Son 3 intentos y cuenta el mejor.', 'Tap right at midnight. Three tries, your best counts.']],
+  bridge: [['Mantén el dedo para que crezca el bastón.', 'Hold to grow the candy cane.'], ['Suelta para tenderlo. Puedes saltarte 2 o 3 techos de una vez.', 'Let go to drop it. You can skip 2 or 3 roofs at once.'], ['Si te caes, sigues desde ahí. La marca roja vale doble.', 'If you fall, carry on from there. The red mark counts double.']]
+};
+const steps = id => HOW[id].map((s, i) => `<li><b>${i + 1}</b><span>${tx(s)}</span></li>`).join('');
+const SAMPLE = [
+  {q: ['¿De qué color es la nariz de Rodolfo?', 'What color is Rudolph\'s nose?'], o: [['Azul', 'Blue'], ['Roja', 'Red'], ['Verde', 'Green'], ['Amarilla', 'Yellow']], k: 1},
+  {q: QE, e: '🔔🔔🛷❄️', o: ['Jingle Bells', ['Noche de paz', 'Silent Night'], 'Feliz Navidad', ['Blanca Navidad', 'White Christmas']], k: 0},
+  {q: ['¿Qué día es Navidad?', 'What day is Christmas?'], o: [['1 de enero', 'January 1'], ['24 de octubre', 'October 24'], ['14 de febrero', 'February 14'], ['25 de diciembre', 'December 25']], k: 3}
+];
+const Show = {
+  on: false, id: '', a: 0, n: 0, wait: 0,
+  sample() { return Array.from({length: QN}, (_, i) => { const s = SAMPLE[i % 3]; return {q: s.q, e: s.e || '', o: s.o.map((x, k) => ({s: x, ok: k === s.k}))}; }); },
+  /* a small tangle whose answer we know, so the example can solve it */
+  tangle() { let best = null; for (let s = 1; s < 60; s++) { const g = genGraph(5, s * 7919); if (!g.sol) continue; let m = 9; for (let i = 0; i < g.n; i++) for (let j = i + 1; j < g.n; j++) m = Math.min(m, dist(g.sol[i], g.sol[j])); if (!best || m > best.m) best = {m, s: s * 7919}; } return genGraph(5, best.s); },
+  start(id, box) { this.stop(); if (!box) return; this.on = true; this.id = id; box.append($('.gwrap')); $('#cd').hidden = true; parts = []; G = GAMES[id]; fit(); this.go(); },
+  go() { hush = true; try { G.reset(); G.start(); } finally { hush = false; } this.a = 0; this.n = 0; this.wait = 0; this.path = null; this.goal = null; },
+  stop() { if (!this.on) return; this.on = false; if (G && G.stop) G.stop(); G = null; parts = []; $('#game').insertBefore($('.gwrap'), foot); },
+  over() { this.wait = 2.2; },
+  tick(dt) { if (!G || !W) return; hush = true; try { if (this.wait > 0) { if ((this.wait -= dt) <= 0) this.go(); } else { this.a += dt; this[this.id](dt); } } finally { hush = false; } },
+  race() { if (G.st === 'play' && this.a > .14) { this.a = 0; this.n = 1 - this.n; G.tap(this.n); } },
+  trivia() { if (G.st !== 'play') return; if (G.qi > 2) { this.go(); return; } if (this.q !== G.qi || this.a < .05) { this.q = G.qi; this.a = .06; } if (G.pick < 0 && this.a > 2.6) G.answer(G.set[G.qi].o.findIndex(o => o.ok)); },
+  catch() { const it = G.items.filter(o => o.k !== 'coal' && o.y < .84).sort((a, b) => b.y - a.y)[0], coal = G.items.find(o => o.k === 'coal' && o.y > .6 && o.y < .88 && Math.abs(o.x * W - G.tx) < W * .12); if (coal) G.tx = clamp(coal.x * W + (coal.x > .5 ? -1 : 1) * W * .24, 0, W); else if (it) G.tx += (it.x * W - G.tx) * .12; if (this.a > 22) this.go(); },
+  pinata() { if (G.dropY < 5 && this.a > .42) { this.a = 0; const [x, y] = G.pos(), r = G.R(); G.down(x + rand(-r, r) * .5, y + rand(-r, r) * .5); } if (G.n > 2) this.go(); },
+  star() { if (G.st !== 'play') return; if (!this.path) { const c = [W / 2, H * .53], q = Math.min(W, H) * .33; this.path = idealStar(c, q, rand(-.05, .05), 200).map((p, i) => [p[0] + Math.sin(i * .11) * q * .03, p[1] + Math.cos(i * .083) * q * .03]); G.down(...this.path[0]); } const k = Math.min(this.path.length - 1, Math.floor(this.a / 3.2 * this.path.length)); while (this.n < k) G.move(...this.path[++this.n]); if (k === this.path.length - 1) { G.move(...this.path[0]); G.up(); this.n = 0; } },
+  stack(dt) { if (G.st !== 'play' || !G.cur) return; if (this.goal == null) this.goal = Math.random() < .5 ? 0 : rand(-12, 12); const p = G.layers[G.layers.length - 1]; if (Math.abs(G.cur.cx - p.cx - this.goal) <= G.cur.speed * dt * .75 + .5) { G.drop(); this.goal = null; } if (G.score > 15) this.go(); },
+  merge() { if (G.st !== 'play') return; if (this.goal == null) { const m = G.balls.filter(b => b.l === G.hold).sort((a, b) => a.y - b.y)[0]; this.goal = m ? m.x : rand(G.L + 20, G.R - 20); } G.aim += (this.goal - G.aim) * .13; if (this.a > .85) { this.a = 0; G.drop(); this.goal = null; if (++this.n > 26) this.go(); } },
+  lights() { if (G.st !== 'play') return; const g = G.g, i = this.n; if (i >= g.n) return; if (!this.goal) this.goal = g.pos[i].slice(); const k = Math.min(1, this.a / .8), e = k * k * (3 - 2 * k), f = this.goal, s = g.sol[i]; G.drag = i; g.pos[i] = [f[0] + (s[0] - f[0]) * e, f[1] + (s[1] - f[1]) * e]; G.moved = true; if (k >= 1) { G.up(); this.n++; this.a = -.15; this.goal = null; } },
+  midnight() { if (G.st !== 'play') return; if (this.goal == null) this.goal = rand(-.22, .22); if (G.stopV == null && !G.rev && G.now() >= this.goal) { G.hit(); this.goal = null; } },
+  bridge() { if (G.st !== 'play') return; if (G.ph === 'stand') { if (this.a > .55) { const r = G.roofs[G.i], n = G.roofs[G.i + (Math.random() < .3 ? 2 : 1)]; this.goal = n.x + n.w / 2 - r.x - r.w + rand(-n.w, n.w) * (Math.random() < .15 ? 1 : .3); G.down(); } } else if (G.ph === 'grow') { if (G.cane >= this.goal) G.up(); } else this.a = 0; if (G.score > 16) this.go(); }
+};
 
 /* ================= Live party: one host screen, up to 30 phones ================= */
 /* Rooms live in Firebase Realtime Database under rooms/nav<code>: meta (phase, clock, game), people/<id>, board (what phones show). */
@@ -1162,8 +1283,8 @@ const FB = {
 const FBJS = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const SITE = 'https://jorgesanchez.me/navidad/';   /* public address of the live version */
 const LIVE = !(window.claude || /claude/.test(location.hostname));   /* inside Claude the page cannot reach Firebase: demo only */
-const MAXP = 30, LEAD = 7000;
-const DUR = {race: 40, trivia: QN * QT / 1000, catch: 40, pinata: 30, star: 40, stack: 60, merge: 90, lights: 90, midnight: 45, bridge: 60};
+const MAXP = 30, LEAD = 5000, TALK = 30000;   /* countdown before a game; how long the explanation stays when rooms advance by themselves */
+const DUR = {race: 40, trivia: QN * QT / 1000, catch: 40, pinata: 30, star: 40, stack: 60, merge: 90, lights: 90, midnight: MID_N * MID_SLOT / 1000, bridge: 60};
 const COL = ['#e23b3b', '#2f7df0', '#2fae66', '#f6c453', '#b05adf', '#ff7a2f', '#13c4a3', '#ff6fa8'];
 const HEAD = [
   '<path d="M13 13L8 4M11.500 9L7 10M27 13l5-9M28.500 9l4.500 1" stroke="#fff1d0" stroke-width="2.400" stroke-linecap="round"/><ellipse cx="20" cy="22" rx="10" ry="12" fill="#7a4d2b"/><ellipse cx="20" cy="28" rx="7.500" ry="6" fill="#c89a6a"/><circle cx="16" cy="19" r="1.800"/><circle cx="24" cy="19" r="1.800"/><circle cx="20" cy="26" r="3.600" fill="#e23b3b" stroke="#fff"/>',
@@ -1216,7 +1337,16 @@ const showParty = () => { hub.hidden = true; game.hidden = true; partyEl.hidden 
 const PT = {
   on: false, room: null, meta: null, people: {}, board: null, cf: false,
   now() { return this.S ? this.S.now() : Date.now(); }, elapsed() { return this.now() - this.startAt; },
-  live() { return !this.on || (this.started && !this.done); }, canRetry() { return this.on && this.started && !this.done && this.now() < this.endAt; },
+  live() { return !Show.on && (!this.on || (this.started && !this.done)); }, canRetry() { return this.on && this.started && !this.done && this.now() < this.endAt; },
+
+  /* ----- sound: the big screen plays everything; a guest's phone stays quiet until its owner turns it on ----- */
+  sndSaved() { if (this.room && !this.host) try { localStorage.setItem('npa-snd', muted ? '' : 'on'); } catch (e) {} this.sndUi(); },
+  sndUi() {
+    const ok = AC && AC.state === 'running', st = muted ? 'no' : ok ? 'si' : 'off', me = this.host ? tl('Sonido', 'Sound') : tl('Sonido en mi celular', 'Sound on my phone');
+    document.querySelectorAll('[data-p=snd]').forEach(b => { if (b.dataset.s === st + LANG) return; b.dataset.s = st + LANG; b.dataset.st = st; b.classList.toggle('hot', st === 'off'); b.textContent = st === 'off' ? tl('Toca para activar el sonido', 'Tap to turn sound on') : `${me}: ${st === 'si' ? tl('sí', 'on') : tl('no', 'off')}`; });
+    $('#sw').style.opacity = muted ? '0' : '1'; $('#snd').setAttribute('aria-pressed', String(!muted));
+  },
+  mood() { const m = this.meta, p = m && m.phase; if (!this.host) { Music.set(null); return; } if (p === 'lobby') Music.set('deck'); else if (p === 'intro') Music.set('silent'); else if (p === 'res') Music.set('deck', 1, .7); else if (p === 'final') Music.set('joy'); else Music.set(null); },
 
   /* ----- getting in ----- */
   busy(msg) { showParty(); pin.innerHTML = `<div class="card"><h2>${msg}</h2></div>`; },
@@ -1263,6 +1393,7 @@ const PT = {
   enter(code, S, o) {
     Object.assign(this, {room: code, S, host: !!o.host, demo: !!o.demo, pid: o.pid || null, me: o.me || null, meta: null, people: {}, board: null, key: '', asking: false, fin: 0, sentB: '', atB: 0, hash: o.demo ? 'demo' : o.host ? 'crear' : code});
     if (location.hash.slice(1) !== this.hash) location.hash = this.hash;
+    let on = this.host; if (!on) try { on = localStorage.getItem('npa-snd') === 'on'; } catch (e) {} muted = !on; if (on) unlock(); this.known = null; this.top = null; this.fins = 0;
     this.remember(); showParty(); pin.innerHTML = ''; S.on('meta', m => this.onMeta(m)); S.on('board', b => { this.board = b; this.onBoard(); });
     if (this.host) { S.on('people', p => { this.people = p || {}; }); this.timer = setInterval(() => this.tock(), 250); }
     if (this.pid) { if (o.back) S.set('people/' + this.pid + '/on', true); this.watchMe(); } this.awake();
@@ -1270,22 +1401,22 @@ const PT = {
   remember() { if (!this.demo) keep.set({code: this.room, pid: this.pid, host: this.host}); },
   watchMe() { let seen = false; const id = this.pid; this.remember(); this.S.on('people/' + id, p => { if (this.pid !== id) return; if (p && p.n) { seen = true; this.me = p; } else if (seen && this.meta) { if (this.host) { this.pid = null; this.me = null; this.halt(); this.paint(); } else { keep.set(null); this.drop(true); this.fail('gone'); } } }); this.S.presence(id, ok => { this.net = ok; const h = $('#hl'); if (!ok && this.on && h) h.textContent = tl('Sin señal', 'Offline'); }); },
   async awake() { try { this.wl = await navigator.wakeLock.request('screen'); } catch (e) {} },
-  drop(quiet) { clearInterval(this.timer); clearInterval(this.botT); if (this.S) this.S.close(quiet); try { this.wl && this.wl.release(); } catch (e) {} this.halt(); Object.assign(this, {room: null, S: null, host: false, demo: false, pid: null, me: null, meta: null, people: {}, board: null, key: '', cf: false}); },
+  drop(quiet) { Show.stop(); Music.set(null); muted = false; clearInterval(this.timer); clearInterval(this.botT); if (this.S) this.S.close(quiet); try { this.wl && this.wl.release(); } catch (e) {} this.halt(); Object.assign(this, {room: null, S: null, host: false, demo: false, pid: null, me: null, meta: null, people: {}, board: null, key: '', cf: false}); this.sndUi(); },
   async closeRoom() { const S = this.S; keep.set(null); clearInterval(this.timer); for (const p of ['meta', 'board', 'people']) await S.set(p, null); this.drop(true); location.hash = 'arcade'; },
 
   /* ----- what the room is doing ----- */
   onMeta(m) {
     if (!m) { if (this.meta && !this.host) { keep.set(null); this.drop(true); showParty(); pin.innerHTML = `<div class="card"><h2>${tl('Se cerró el cuarto', 'The room is closed')}</h2><p>${tl('Gracias por jugar. Puedes seguir practicando solo.', 'Thanks for playing. You can keep practicing solo.')}</p><button class="btn go" data-p="exit">${tl('Ir a los juegos', 'Go to the games')}</button></div>`; } return; }
     this.meta = m; let own = false; try { own = !!localStorage.getItem('npa-lang'); } catch (e) {} if (!own && !this.host && m.lang && m.lang !== LANG) { LANG = m.lang === 'en' ? 'en' : 'es'; applyLang(false); }
-    const key = [m.phase, m.r, m.seed].join(); if (key !== this.key) { this.key = key; this.halt(); this.cf = m.phase === 'final'; if (m.phase === 'play' && this.pid && GAMES[m.game] && this.now() < m.end) this.begin(); else { this.asking = false; this.paint(); } if (m.phase === 'final') sfx.win(); } else if (m.phase === 'lobby') this.paint();
+    const key = [m.phase, m.r, m.seed].join(); if (key !== this.key) { this.key = key; Show.stop(); this.halt(); this.mood(); this.cf = m.phase === 'final'; if (m.phase === 'play' && this.pid && GAMES[m.game] && this.now() < m.end) this.begin(); else { this.asking = false; this.paint(); } if (m.phase === 'final' && this.host) { sfx.roll(); setTimeout(sfx.fanfare, 1200); } else if (m.phase === 'final') sfx.win(); } else if (m.phase === 'lobby') this.paint();
   },
   begin() {
     const m = this.meta, g = GAMES[m.game]; Object.assign(this, {on: true, startAt: m.start, endAt: m.end, seed: m.seed, best: null, done: false, started: false, cs: -1, polled: 0, sent: '', sentAt: 0, asking: false});
     open(g.id); cdEl.innerHTML = `${EMB[g.id]}<h3>${tx(g.name)}</h3><p>${tx(g.rule)}</p><b></b>`; cdEl.hidden = false; $('#hr').textContent = '—'; foot.innerHTML = `<p class="rule">${tl(`Juego ${m.r + 1} de ${m.list.length}. Prepárate.`, `Game ${m.r + 1} of ${m.list.length}. Get ready.`)}</p>`;
   },
   tick() {
-    const n = this.now(); if (n < this.startAt) { const s = Math.ceil((this.startAt - n) / 1000); if (s !== this.cs) { this.cs = s; $('#cd b').textContent = s; if (s <= 3) sfx.tick(); } return; }
-    if (!this.started) { this.started = true; cdEl.hidden = true; tone(880, .3, 'sine', .12); G.start(); }
+    const n = this.now(); if (n < this.startAt) { const s = Math.ceil((this.startAt - n) / 1000); if (s !== this.cs) { this.cs = s; $('#cd b').textContent = s; if (s <= 3 && !this.host) sfx.tick(); } return; }
+    if (!this.started) { this.started = true; cdEl.hidden = true; if (!this.host) tone(880, .3, 'sine', .12); G.start(); }
     $('#hb').textContent = Math.ceil(Math.max(0, this.endAt - n) / 1000) + ' s'; if (n - this.polled > 200) { this.polled = n; this.poll(); } if (n >= this.endAt) { this.poll(true); this.halt(); this.paint(); }
   },
   poll(last) {
@@ -1315,11 +1446,27 @@ const PT = {
   push(b, gap) { const j = JSON.stringify(b), n = Date.now(); if (j === this.sentB || n - this.atB < gap) return; this.sentB = j; this.atB = n; this.S.set('board', b); },
   tock() {
     const m = this.meta; if (!m || !this.S) return; const n = this.now(), ps = this.list();
+    this.sndUi(); this.cues(m, ps, n);
     if (m.phase === 'lobby') { this.push({k: 'lobby', rows: ps.map(({i, n, a, c, o}) => ({i, n, a, c, o}))}, 300); this.lobbyPeople(ps); }
     else if (m.phase === 'play') {
       const rows = this.rank(ps), up = ps.filter(p => p.o); this.push({k: 'live', s: m.seed, rows}, 900); if (!this.pid) this.tv(rows, ps, n);
       if (n > m.end + 1700 || (n > m.start + 2500 && up.length && up.every(p => p.s.k === m.seed && p.s.f))) this.score(rows);
-    } else if (m.phase === 'res') { const c = $('#nx'); if (m.auto) { if (c) c.textContent = tl(`Sigue en ${Math.max(0, Math.ceil((m.next - n) / 1000))} s`, `Next in ${Math.max(0, Math.ceil((m.next - n) / 1000))} s`); if (n > m.next) this.next(); } }
+    } else if (m.phase === 'intro') { const c = $('#nx'); if (m.auto) { if (c) c.textContent = tl(`Arranca solo en ${Math.max(0, Math.ceil((m.next - n) / 1000))} s`, `Starts in ${Math.max(0, Math.ceil((m.next - n) / 1000))} s`); if (n > m.next) this.go(); } else if (c) c.textContent = ''; }
+    else if (m.phase === 'res') { const c = $('#nx'); if (m.auto) { if (c) c.textContent = tl(`Sigue en ${Math.max(0, Math.ceil((m.next - n) / 1000))} s`, `Next in ${Math.max(0, Math.ceil((m.next - n) / 1000))} s`); if (n > m.next) this.next(); } }
+  },
+  /* what the big screen sounds like while people play */
+  cues(m, ps, n) {
+    const ids = ps.map(p => p.i); if (m.phase === 'lobby') { if (this.known) ids.forEach((i, k) => { if (!this.known.includes(i)) sfx.join(k); }); this.known = ids; return; } this.known = ids; if (m.phase !== 'play') return;
+    const left = Math.ceil((m.end - n) / 1000), pre = Math.ceil((m.start - n) / 1000);
+    if (this.cueK !== m.seed) { this.cueK = m.seed; this.went = false; this.top = null; this.fins = 0; this.ans = 0; this.cl = -1; }
+    if (pre > 0) { if (pre !== this.cl) { this.cl = pre; if (pre <= 3) sfx.count(); } return; }
+    if (!this.went) { this.went = true; sfx.go(); this.cl = -1; }
+    const quiz = m.game === 'trivia'; if (m.game === 'midnight') Music.set(null); /* they are counting seconds in their heads */ else if (left > 0) Music.set('jingle', quiz ? .78 : left <= 10 ? 1.22 : 1, quiz ? .55 : 1);
+    if (left !== this.cl) { this.cl = left; if (left > 0 && left <= 5 && m.game !== 'midnight') sfx.count(); if (left === 0) { sfx.gong(); Music.set(null); } }
+    if (left <= 0) return; const rows = this.rank(ps);
+    if (m.game === 'race' || m.game === 'lights') { const f = rows.filter(r => r.v >= 1e5).length; if (f > this.fins) { this.fins = f; f === 1 ? sfx.win() : sfx.lead(); } }
+    else if (m.game === 'trivia') { const e = n - m.start, k = Math.floor(e / QT), a = ps.filter(p => p.s.k === m.seed && p.s.q === k && p.s.a >= 0).length; if (a > this.ans) sfx.join(a); this.ans = a; }
+    else { const a = rows[0]; if (a && a.v > 0 && (!rows[1] || rows[1].v !== a.v)) { if (this.top && this.top !== a.i && n - (this.topAt || 0) > 1500) { sfx.lead(); this.topAt = n; } this.top = a.i; } }
   },
   totals(h) { const o = {}; for (const r of Object.values(h || {})) for (const [i, e] of Object.entries(r.e || {})) o[i] = (o[i] || 0) + (e[1] || 0); return o; },
   async score(rows) {
@@ -1328,25 +1475,37 @@ const PT = {
   },
   table(rows, tt) { const o = rows.map(r => ({...r, tt: tt[r.i] || 0})).sort((a, b) => b.tt - a.tt); o.forEach((r, i) => { r.tr = i && o[i - 1].tt === r.tt ? o[i - 1].tr : i + 1; }); return o; },
   play(r) { const m = this.meta, g = m.list[r], start = this.now() + LEAD; return this.S.update('meta', {phase: 'play', r, game: g, seed: 1 + Math.floor(Math.random() * 1e9), start, end: start + DUR[g] * 1000, tq: m.tq + (g === 'trivia' ? 1 : 0)}); },
-  next() { const m = this.meta; if (m.phase !== 'res' || this.nx === m.seed) return; this.nx = m.seed; return m.r + 1 < m.list.length ? this.play(m.r + 1) : this.S.update('meta', {phase: 'final'}); },
+  next() { const m = this.meta; if (m.phase !== 'res' || this.nx === m.seed) return; this.nx = m.seed; return m.r + 1 < m.list.length ? this.intro(m.r + 1) : this.S.update('meta', {phase: 'final'}); },
+  intro(r) { const m = this.meta; return this.S.update('meta', {phase: 'intro', r, game: m.list[r], seed: null, next: this.now() + TALK}); },
+  go() { const m = this.meta; if (m.phase !== 'intro' || this.gone === m.r + '/' + m.next) return; this.gone = m.r + '/' + m.next; return this.play(m.r); },
 
   /* ----- screens ----- */
-  bar(h, extra) { return `<div class="pbar"><h2>${h}</h2>${this.demo ? `<span class="dm">${tl('Demo: jugadores simulados', 'Demo: simulated players')}</span>` : `<span class="rc">${tl('Cuarto', 'Room')} ${esc(this.room)}</span>`}${extra || ''}</div>`; },
+  bar(h, extra) { return `<div class="pbar"><h2>${h}</h2>${this.host ? '<button class="btn sb" data-p="snd"></button>' : ''}${this.demo ? `<span class="dm">${tl('Demo: jugadores simulados', 'Demo: simulated players')}</span>` : `<span class="rc">${tl('Cuarto', 'Room')} ${esc(this.room)}</span>`}${extra || ''}</div>`; },
   paint() {
     const m = this.meta; if (!m || this.on || this.asking) return; showParty(); pin.classList.remove('tvf'); const p = m.phase;
-    if (p === 'lobby') this.host ? this.hostLobby() : this.guestLobby(); else if (p === 'play') { if (this.pid) this.waiting(); } else if (p === 'res') this.results(); else if (p === 'final') this.final();
+    if (p === 'lobby') this.host ? this.hostLobby() : this.guestLobby(); else if (p === 'play') { if (this.pid) this.waiting(); } else if (p === 'intro') this.explain(); else if (p === 'res') this.results(); else if (p === 'final') this.final();
+    this.sndUi();
+  },
+  /* the pause before each game: the host talks, the example plays, nothing starts until the host says so */
+  explain() {
+    const m = this.meta, g = GAMES[m.game]; if (!g) return; const k = this.key + LANG + !!this.pid; if ($('#iv') && $('#iv').dataset.k === k) return;
+    const list = `<ol class="stp">${steps(g.id)}</ol>`, secs = DUR[g.id], many = ['star', 'stack', 'merge'].includes(g.id);
+    if (!this.host) { pin.innerHTML = this.bar('') + `<div class="card" id="iv" data-k="${k}"><p>${tl(`Juego ${m.r + 1} de ${m.list.length}`, `Game ${m.r + 1} of ${m.list.length}`)}</p><div class="ivp">${EMB[g.id]}</div><h2>${tx(g.name)}</h2>${list}<p>${tl('Voltea a la pantalla grande. Arranca cuando el anfitrión le dé.', 'Watch the big screen. It starts when the host says so.')}</p><button class="btn" data-p="snd"></button></div>`; return; }
+    pin.innerHTML = this.bar(tl('Así se juega', 'How to play'), `<span class="rc">${m.r + 1} / ${m.list.length}</span>`) + `<div class="iv" id="iv" data-k="${k}"><figure class="dmo"><div id="dmo"></div><figcaption>${tl('Ejemplo', 'Example')}</figcaption></figure><div class="ivt"><h2>${tx(g.name)}</h2>${list}<p class="ivs">${tl(`Dura ${secs} segundos`, `Lasts ${secs} seconds`)}${many ? tl(', con los intentos que quieran.', ', with as many tries as you like.') : '.'}</p></div></div>
+      <div class="pgo"><button class="btn go" data-p="go">${tl('¡Empezar este juego!', 'Start this game!')}</button><span id="nx" style="color:var(--mut);font-weight:800"></span></div>`;
+    Show.start(g.id, $('#dmo'));
   },
   url() { return LIVE ? location.origin + location.pathname.replace(/index\.html$/, '') + '#' + this.room : ''; },
   hostLobby() {
     const m = this.meta;
     if (!$('#lob')) {
       const u = this.url(); pin.innerHTML = this.bar(tl('¿Quién juega?', 'Who is playing?')) + `<div class="lob" id="lob"><div class="jc"><p>${tl('Escanea con tu celular', 'Scan with your phone')}</p><div id="qr"></div><p>${tl('o entra a', 'or go to')} ${esc(u ? u.replace(/^https?:\/\//, '').replace(/#.*/, '') : tl('la página', 'the page'))} ${tl('y pon este código', 'and type this code')}</p><div class="code">${esc(this.room)}</div></div>
-        <div><p class="sec" id="pct"></p><div class="ppl" id="ppl" aria-live="polite"></div><p class="sec" style="margin-top:22px">${tl('Juegos de esta ronda', 'Games this round')} <span id="dur" style="color:var(--mut);font-size:.75em"></span></p><div class="pks" id="pks"></div><div class="pmo"><label><input type="checkbox" data-p="auto" id="au"> ${tl('Avanzar solo entre juegos', 'Move to the next game by itself')}</label><button class="btn" data-p="close">${tl('Cerrar cuarto', 'Close room')}</button></div></div></div>
+        <div><p class="sec" id="pct"></p><div class="ppl" id="ppl" aria-live="polite"></div><p class="sec" style="margin-top:22px">${tl('Juegos de esta ronda', 'Games this round')} <span id="dur" style="color:var(--mut);font-size:.75em"></span></p><div class="pks" id="pks"></div><div class="pmo"><label><input type="checkbox" data-p="mus" id="mu"> ${tl('Música de fondo', 'Background music')}</label><label><input type="checkbox" data-p="auto" id="au"> ${tl('Avanzar solo, sin que yo le dé', 'Advance by itself')}</label><button class="btn" data-p="close">${tl('Cerrar cuarto', 'Close room')}</button></div></div></div>
         <div class="pgo"><button class="btn go" data-p="start" id="go"></button><button class="btn" data-p="mine" id="mine">${tl('Yo también juego aquí', 'I will play on this device')}</button></div>`;
       const q = $('#qr'); if (this.demo) q.innerHTML = `<div class="dq">${tl('Aquí sale el QR del cuarto', 'The room QR goes here')}</div>`; else if (window.QRCode) try { new QRCode(q, {text: u, width: 600, height: 600, colorDark: '#0b1f1a', colorLight: '#fdf8ef', correctLevel: QRCode.CorrectLevel.M}); } catch (e) { q.remove(); } else q.remove(); this.ppl = '';
     }
-    $('#pks').innerHTML = ORDER.map(g => `<button class="pk" data-p="pick" data-v="${g}" aria-pressed="${m.list.includes(g)}">${EMB[g]}${tx(GAMES[g].name)}</button>`).join(''); $('#mine').hidden = !!this.pid; $('#au').checked = !!m.auto;
-    const mins = Math.max(1, Math.round(m.list.reduce((a, g) => a + DUR[g] + 22, 0) / 60)); $('#dur').textContent = tl(`${m.list.length} juegos, unos ${mins} min`, `${m.list.length} games, about ${mins} min`); this.lobbyPeople(this.list());
+    $('#pks').innerHTML = ORDER.map(g => `<button class="pk" data-p="pick" data-v="${g}" aria-pressed="${m.list.includes(g)}">${EMB[g]}${tx(GAMES[g].name)}</button>`).join(''); $('#mine').hidden = !!this.pid; $('#au').checked = !!m.auto; $('#mu').checked = Music.on;
+    const mins = Math.max(1, Math.round(m.list.reduce((a, g) => a + DUR[g] + 40, 0) / 60)); $('#dur').textContent = tl(`${m.list.length} juegos, unos ${mins} min`, `${m.list.length} games, about ${mins} min`); this.lobbyPeople(this.list());
   },
   lobbyPeople(ps) {
     const box = $('#ppl'); if (!box) return; const j = JSON.stringify(ps.map(p => [p.i, p.n, p.o])); if (j !== this.ppl) {
@@ -1357,15 +1516,15 @@ const PT = {
   },
   guestLobby() {
     const r = this.board && this.board.k === 'lobby' ? this.board.rows || [] : [];
-    pin.innerHTML = this.bar('', `<button class="btn" data-p="exit">${tl('Salir', 'Leave')}</button>`) + `<div class="card">${av(this.me.a, this.me.c)}<h2>${tl('¡Ya estás dentro', 'You are in')}, ${esc(this.me.n)}!</h2><p>${tl('Voltea a la pantalla grande. El juego empieza cuando el anfitrión le dé.', 'Watch the big screen. The game starts when the host says so.')}</p><div class="ppl" style="justify-content:center">${r.filter(p => p.i !== this.pid && p.o !== false).map(p => `<span class="pl" style="animation:none">${av(p.a, p.c)}${esc(p.n)}</span>`).join('')}</div></div>`;
+    pin.innerHTML = this.bar('', `<button class="btn" data-p="exit">${tl('Salir', 'Leave')}</button>`) + `<div class="card">${av(this.me.a, this.me.c)}<h2>${tl('¡Ya estás dentro', 'You are in')}, ${esc(this.me.n)}!</h2><p>${tl('Voltea a la pantalla grande. El juego empieza cuando el anfitrión le dé.', 'Watch the big screen. The game starts when the host says so.')}</p><div class="ppl" style="justify-content:center">${r.filter(p => p.i !== this.pid && p.o !== false).map(p => `<span class="pl" style="animation:none">${av(p.a, p.c)}${esc(p.n)}</span>`).join('')}</div><button class="btn" data-p="snd"></button></div>`;
   },
   waiting() { const b = this.board, m = this.meta, r = b && b.k === 'live' && b.s === m.seed ? b.rows : []; const me = r.find(x => x.i === this.pid); pin.innerHTML = this.bar(tx(GAMES[m.game].name)) + `<div class="card" style="margin-block:10px"><h2>${tl('¡Tiempo!', 'Time!')}</h2><p>${me && me.v != null ? tl('Hiciste ', 'You got ') + fmtV(m.game, me.v) : tl('Contando puntos…', 'Counting points…')}</p></div>` + this.rows(r, m.game); },
   rows(rs, g, tot) { const two = rs.length > 8, n = Math.ceil(rs.length / 2); return `<div class="rows${two ? ' two' : ''}${rs.length > 18 && !(tot && !g) ? ' three' : ''}${rs.length > 16 ? ' tight' : ''}${tot ? '' : ' live'}" style="--n:${n};--m:${Math.ceil(rs.length / 3)}">${rs.map(r => `<div class="rw${(tot ? r.tr : r.rk) === 1 && (tot ? r.tt > 0 : r.v > 0) ? ' t1' : ''}${r.i === this.pid ? ' me' : ''}" data-i="${esc(r.i)}"><span class="k">${tot ? r.tr | 0 : r.v == null ? '·' : r.rk | 0}</span>${av(r.a, r.c)}<span class="nm">${esc(r.n)}</span><span class="vl">${tot ? `${(r.tt | 0).toLocaleString()}${g ? `<small>+${r.pt | 0} · ${fmtV(g, r.v)}</small>` : ''}` : fmtV(g, r.v)}</span></div>`).join('')}</div>`; },
   slide(box, html) { const old = {}; box.querySelectorAll('[data-i]').forEach(e => { old[e.dataset.i] = e.getBoundingClientRect(); }); box.innerHTML = html; if (!reduce) box.querySelectorAll('[data-i]').forEach(e => { const a = old[e.dataset.i], b = e.getBoundingClientRect(); if (a && (Math.abs(a.top - b.top) > 2 || Math.abs(a.left - b.left) > 2)) e.animate([{transform: `translate(${a.left - b.left}px,${a.top - b.top}px)`}, {transform: 'none'}], {duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)'}); }); },
   tv(rows, ps, n) {
     const m = this.meta, g = GAMES[m.game]; if (!g) return; const pre = n < m.start, mode = m.seed + (pre ? 'a' : 'b');
-    if (this.tvm !== mode || !$('#tvb')) { this.tvm = mode; this.tvj = ''; this.sec = -1; pin.classList.toggle('tvf', g.id === 'race' && !pre); pin.innerHTML = this.bar(tx(g.name), `<span class="rc">${m.r + 1} / ${m.list.length}</span><span class="clk" id="clk"></span>`) + `<div id="tvb" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>`; if (pre) $('#tvb').innerHTML = `<div class="card" style="width:min(100%,760px)"><div style="width:min(420px,70vw)">${EMB[g.id].replace('<svg', '<svg style="border-radius:26px;display:block"')}</div><h2 style="font-size:clamp(34px,5vw,72px)">${tx(g.name)}</h2><p style="font-size:clamp(18px,2vw,28px);color:var(--ink)">${tx(g.rule)}</p></div>`; }
-    const s = Math.max(0, Math.ceil(((pre ? m.start : m.end) - n) / 1000)); if (s !== this.sec) { this.sec = s; $('#clk').textContent = s; if (pre && s <= 3) sfx.tick(); } if (pre) return; const box = $('#tvb');
+    if (this.tvm !== mode || !$('#tvb')) { this.tvm = mode; this.tvj = ''; this.sec = -1; pin.classList.toggle('tvf', g.id === 'race' && !pre); pin.innerHTML = this.bar(tx(g.name), `<span class="rc">${m.r + 1} / ${m.list.length}</span><span class="clk" id="clk"></span>`) + `<div id="tvb" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>`; if (pre) $('#tvb').innerHTML = `<div class="card"><h2>${tl('¿Listos?', 'Ready?')}</h2><div class="cnt" id="cnt"></div></div>`; }
+    const s = Math.max(0, Math.ceil(((pre ? m.start : m.end) - n) / 1000)); if (s !== this.sec) { this.sec = s; $('#clk').textContent = pre ? '' : s; if (pre) $('#cnt').textContent = s; } if (pre) return; const box = $('#tvb');
     if (g.id === 'race') {
       if (!box.firstChild) box.innerHTML = '<div class="lanes"><div class="fin"></div></div>'; const L = box.firstChild, by = {}; rows.forEach(r => { by[r.i] = r; }); L.style.setProperty('--s', clamp((box.clientHeight - 30) / Math.max(1, ps.length) - 5, 14, 58) + 'px');
       for (const p of ps) { let e = L.querySelector(`[data-i="${CSS.escape(p.i)}"]`); if (!e) { L.insertAdjacentHTML('beforeend', `<div class="ln" data-i="${esc(p.i)}"><span class="rn">${av(p.a, p.c)}<span></span></span></div>`); e = L.lastChild; } const v = by[p.i].v, d = v == null ? 0 : v >= 1e5 ? 100 : v, rn = e.firstChild; rn.style.left = d * .86 + '%'; const rv = d > 52; rn.style.flexDirection = rv ? 'row-reverse' : ''; rn.style.transform = rv ? 'translate(calc(-100% + var(--s)),-50%)' : ''; rn.lastChild.textContent = v >= 1e5 ? `${ord(by[p.i].rk)} ${p.n} · ${fmtV('race', v)}` : p.n; }
@@ -1375,12 +1534,19 @@ const PT = {
       const e = n - m.start, k = clamp(Math.floor(e / QT), 0, QN - 1), rv = e - k * QT >= QA, q = (this.dk === m.seed ? this.ds : (this.dk = m.seed, this.ds = deal(m.deck, m.tq, m.seed)))[k], an = ps.filter(p => p.s.k === m.seed && p.s.q === k && p.s.a >= 0), up = ps.filter(p => p.o).length, top = rows.filter(r => r.v > 0).slice(0, 3), j = [k, rv, an.length, rv ? JSON.stringify(top) : ''].join(); if (j === this.tvj) return; if (this.tvk !== k + '/' + rv && rv) sfx.perfect(); this.tvk = k + '/' + rv; this.tvj = j;
       box.innerHTML = `<div class="tq"><div class="qn" style="font-size:clamp(16px,1.6vw,24px)">${tl('Pregunta', 'Question')} ${k + 1} / ${QN} · ${tl(`${an.length} de ${up} contestaron`, `${an.length} of ${up} answered`)}</div>${q.e ? `<div class="qe">${q.e}</div>` : ''}<h3>${esc(tx(q.q))}</h3><div class="qo">${q.o.map((o, i) => `<div class="op ${rv ? o.ok ? 'ok' : 'no' : ''}" style="--c:${OC[i]}">${shape(i)}<span>${esc(tx(o.s))}</span>${rv ? `<b>${an.filter(p => p.s.a === i).length}</b>` : ''}</div>`).join('')}</div>${rv && top.length ? this.rows(top, 'trivia').replace('class="rows', 'style="max-width:640px;width:100%;margin:0 auto" class="rows') : ''}</div>`; return;
     }
+    if (g.id === 'midnight') {
+      if (!$('#mc')) box.innerHTML = '<div class="mc" id="mc"><p></p><b></b><span></span></div><div id="mr"></div>'; const e = n - m.start, k = clamp(Math.floor(e / MID_SLOT), 0, MID_N - 1), v = (e - k * MID_SLOT) / 1000 - 10, ph = v < -6 ? 0 : v < MID_CLOSE ? 1 : 2, t = Math.floor(v);
+      $('#mc p').textContent = tl(`Intento ${k + 1} de ${MID_N}`, `Try ${k + 1} of ${MID_N}`); $('#mc b').textContent = ph === 0 ? `11:59:${60 + t}` : ph === 1 ? '11:59:5?' : '12:00:00'; $('#mc').dataset.ph = ph;
+      $('#mc span').textContent = [tl('Agarren el ritmo de los segundos', 'Catch the rhythm of the seconds'), tl('Se congeló. Sigan contando y toquen a medianoche', 'It froze. Keep counting and tap at midnight'), tl('¡Medianoche! Miren qué tan cerca quedaron', 'Midnight! See how close you were')][ph];
+      const c = k + '/' + (ph === 0 ? t : ph); if (c !== this.mcue) { this.mcue = c; if (ph === 0) tone(900, .06, 'square', .06); else if (ph === 2) [0, .55, 1.1].forEach(d => { tone(196, 1.3, 'triangle', .22, 0, d); tone(392, 1, 'sine', .12, 0, d); tone(523, .7, 'sine', .05, 0, d); }); }
+      const j = JSON.stringify(rows); if (j !== this.tvj) { this.tvj = j; this.slide($('#mr'), this.rows(rows, g.id)); } return;
+    }
     const j = JSON.stringify(rows); if (j !== this.tvj) { this.tvj = j; this.slide(box, this.rows(rows, g.id)); }
   },
   results() {
     const m = this.meta, b = this.board; if (!b || b.k !== 'res') return; const rs = b.rows, me = rs.find(r => r.i === this.pid), win = rs.filter(r => r.rk === 1 && r.v > 0), last = m.r + 1 >= m.list.length, nx = last ? '' : tx(GAMES[m.list[m.r + 1]].name);
-    if (!this.pid) sfx.win();
-    pin.innerHTML = this.bar(tx(GAMES[m.game].name), `<span class="rc">${m.r + 1} / ${m.list.length}</span>`) + (me ? `<div class="card" style="margin-block:4px;gap:4px"><div class="huge">${me.v == null ? '—' : ord(me.rk)}</div><h2>+${me.pt | 0} ${tl('puntos', 'points')}</h2><p>${tl(`Vas en ${ord(me.tr)} lugar con ${me.tt}`, `You are ${ord(me.tr)} overall with ${me.tt}`)}</p></div>` : '') + (win.length ? `<p class="sec" style="margin:0">${tl('Ganó', 'Won by')} ${esc(win.slice(0, 3).map(r => r.n).join(', '))}: ${fmtV(m.game, win[0].v)}</p>` : '') + this.rows(rs, m.game, true) + (this.host ? `<div class="pgo"><button class="btn go" data-p="next">${last ? tl('Ver el podio', 'See the podium') : tl('Siguiente: ', 'Next: ') + nx}</button><span id="nx" style="color:var(--mut);font-weight:800"></span></div>` : `<p style="text-align:center;color:var(--mut);margin:0">${last ? tl('Ya viene el podio…', 'Podium coming up…') : tl('Sigue: ', 'Up next: ') + nx}</p>`);
+    if (this.host && this.rang !== m.seed) { this.rang = m.seed; sfx.win(); }
+    pin.innerHTML = this.bar(tx(GAMES[m.game].name), `<span class="rc">${m.r + 1} / ${m.list.length}</span>`) + (me ? `<div class="card" style="margin-block:4px;gap:4px"><div class="huge">${me.v == null ? '—' : ord(me.rk)}</div><h2>+${me.pt | 0} ${tl('puntos', 'points')}</h2><p>${tl(`Vas en ${ord(me.tr)} lugar con ${me.tt}`, `You are ${ord(me.tr)} overall with ${me.tt}`)}</p></div>` : '') + (win.length ? `<p class="sec" style="margin:0">${tl('Ganó', 'Won by')} ${esc(win.slice(0, 3).map(r => r.n).join(', '))}: ${fmtV(m.game, win[0].v)}</p>` : '') + this.rows(rs, m.game, true) + (this.host ? `<div class="pgo"><button class="btn go" data-p="next">${last ? tl('Ver el podio', 'See the podium') : tl('Explicar el siguiente: ', 'Explain the next one: ') + nx}</button><span id="nx" style="color:var(--mut);font-weight:800"></span></div>` : `<p style="text-align:center;color:var(--mut);margin:0">${last ? tl('Ya viene el podio…', 'Podium coming up…') : tl('Sigue: ', 'Up next: ') + nx}</p>`);
   },
   winners() { const m = this.meta, by = {}; (this.board && this.board.rows || []).forEach(r => { by[r.i] = r.n; }); return Object.keys(m.hist || {}).sort().map(k => { const h = m.hist[k], w = Object.entries(h.e || {}).filter(([, e]) => e[0] === 1 && e[1] > 0); return {g: h.g, n: w.slice(0, 3).map(([i]) => by[i] || '?').join(', '), v: w.length ? fmtV(h.g, w[0][1][2]) : '—'}; }).filter(w => GAMES[w.g]); },
   final() {
@@ -1403,7 +1569,7 @@ const PT = {
         else if (g === 'trivia') { const e = n - m.start, k = Math.min(QN - 1, Math.floor(e / QT)), el = e - k * QT; if (k !== b.q) { b.q = k; b.a2 = -1; b.at = 1500 + Math.random() * 6500 * (1.3 - z); b.gv = 0; } if (b.a2 < 0 && el > b.at && el < QA) { const o = deal(m.deck, m.tq, m.seed)[k].o, ok = Math.random() < .3 + z * .65; b.a2 = ok ? o.findIndex(q => q.ok) : Math.floor(Math.random() * 4); if (o[b.a2].ok) b.gv = Math.round(1000 - 500 * b.at / QA); } if (el >= QA && b.gv) { b.v = (b.v || 0) + b.gv; b.gv = 0; } if (b.v == null) b.v = 0; x = {q: b.q, a: b.a2}; }
         else if (g === 'lights') { const s = .35 + (1 - z) * .8; if (f > s) { b.v = 1e6 - Math.round(s * L); b.f = 1; } else b.v = 1000 - Math.max(1, Math.round(24 * (1 - f / s))); }
         else if (g === 'star') { if (Math.random() < .12) b.v = Math.max(b.v || 0, Math.round((58 + z * 34 + Math.random() * 7) * 10) / 10); }
-        else if (g === 'midnight') { if (f > .28 && Math.random() < .06) b.v = Math.max(b.v || 0, 1e6 - Math.round(30 + Math.random() * 1500 * (1.2 - z))); }
+        else if (g === 'midnight') { if ((n - m.start) % MID_SLOT > 12500 && Math.random() < .3) b.v = Math.max(b.v || 0, 1e6 - Math.round(30 + Math.random() * 1500 * (1.2 - z))); }
         else { const T = {catch: 900, pinata: 620, stack: 30, merge: 2600, bridge: 18}[g] * z, w = T * Math.min(1, f) * (.92 + Math.random() * .08), st = {catch: 10, pinata: 10, merge: 20}[g] || 1; b.v = Math.max(b.v || 0, Math.round(w / st) * st); }
         if (f >= 1) b.f = 1; S.set('people/' + b.id + '/s', {k: m.seed, ...(b.v == null ? {} : {v: b.v}), ...x, ...(b.f ? {f: 1} : {})});
       }
@@ -1413,10 +1579,10 @@ const PT = {
 partyEl.addEventListener('submit', e => { e.preventDefault(); PT.submit(); });
 partyEl.addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b) return; const a = b.dataset.p, v = b.dataset.v, m = PT.meta;
-  if (a === 'head') { PT.head = +v; PT.heads(); } else if (a === 'exit') location.hash = 'arcade'; else if (a === 'retry') PT.create(false); else if (a === 'copy') PT.copy(b);
+  if (a === 'head') { PT.head = +v; PT.heads(); } else if (a === 'exit') location.hash = 'arcade'; else if (a === 'retry') PT.create(false); else if (a === 'copy') PT.copy(b); else if (a === 'snd') { muted = b.dataset.st === 'si'; if (!muted) { unlock(); if (!PT.host) setTimeout(() => sfx.perfect(), 60); } PT.sndSaved(); setTimeout(() => PT.sndUi(), 250); }
   if (!PT.host || !m) return;
   if (a === 'pick') { const on = m.list.includes(v), l = ORDER.filter(g => g === v ? !on : m.list.includes(g)); if (l.length) PT.S.update('meta', {list: l}); }
-  else if (a === 'start') { if (m.phase === 'lobby' && !b.disabled) { b.disabled = true; PT.play(0); } } else if (a === 'next') PT.next(); else if (a === 'auto') PT.S.update('meta', {auto: b.checked});
+  else if (a === 'start') { if (m.phase === 'lobby' && !b.disabled) { b.disabled = true; PT.intro(0); } } else if (a === 'go') { b.disabled = true; PT.go(); } else if (a === 'mus') Music.on = b.checked; else if (a === 'next') PT.next(); else if (a === 'auto') PT.S.update('meta', {auto: b.checked});
   else if (a === 'mine') PT.form('', true); else if (a === 'lobby') { PT.asking = false; pin.innerHTML = ''; PT.paint(); } else if (a === 'kick') PT.S.set('people/' + v, null);
   else if (a === 'again') { PT.fin = 0; PT.S.update('meta', {phase: 'lobby', r: -1, hist: null, game: null, seed: null}); } else if (a === 'close') { if (b.dataset.sure) PT.closeRoom(); else { b.dataset.sure = 1; b.textContent = tl('¿Seguro? Toca otra vez', 'Sure? Tap again'); setTimeout(() => { delete b.dataset.sure; b.textContent = tl('Cerrar cuarto', 'Close room'); }, 3500); } }
 });
