@@ -32,9 +32,11 @@ programa. Los index.html no se editan a mano.
 Cómo se escribe un receta.txt
 
   # Nombre de la receta
-  Autora, Parentesco, Año, Rinde, Letra del cuaderno, Tipo, Platillo, Foto
+  Autora, Parentesco, Año, Rinde, Contada por, Letra del cuaderno, Tipo,
+  Platillo, Foto
   ## Ingredientes        grupos con ### y un renglón por ingrediente con "- "
   ## Preparación         pasos numerados
+  ## Secretos            consejos de quien la hace
   ## Falta por anotar    lo que el original no dice y hay que preguntar
   ## El cuaderno original (o "La nota original")   la transcripción
   ## Notas               de dónde salió cada dato

@@ -49,7 +49,8 @@ CUENTAS = {
     'tomate': ('tomates', 1), 'huevo': ('huevos', 1), 'chile': ('chiles', 1),
     'hoja': ('hojas', 1), 'rama': ('ramas', 1), 'ramita': ('ramitas', 1),
     'pieza': ('piezas', 1), 'papa': ('papas', 1), 'zanahoria': ('zanahorias', 1),
-    'pizca': ('pizcas', 1),
+    'pizca': ('pizcas', 1), 'elote': ('elotes', .5), 'calabacita': ('calabacitas', .5),
+    'cuchara': ('cucharas', .5),
 }
 PLURALES = {plural: singular for singular, (plural, _) in CUENTAS.items()}
 
@@ -136,7 +137,8 @@ def leer_receta(carpeta):
     archivo = carpeta / 'receta.txt'
     lineas = archivo.read_text(encoding='utf-8').splitlines()
     r = {'carpeta': carpeta.name, 'datos': {}, 'fotos': [], 'platillo': None, 'grupos': [], 'pasos': [],
-         'faltan': [], 'cuaderno': [], 'titulo_original': 'El original', 'notas': [], 'buscar': []}
+         'faltan': [], 'secretos': [], 'titulo_secretos': 'Secretos', 'cuaderno': [],
+         'titulo_original': 'El original', 'notas': [], 'buscar': []}
     seccion = None
     grupo = None
     bloque = []
@@ -159,6 +161,9 @@ def leer_receta(carpeta):
             if seccion.startswith(('el cuaderno', 'la nota', 'la hoja', 'la tarjeta', 'el original')):
                 r['titulo_original'] = nombre
                 seccion = 'original'
+            if seccion in ('secretos', 'consejos'):
+                r['titulo_secretos'] = nombre
+                seccion = 'secretos'
             grupo = None
             continue
         if seccion is None:
@@ -194,6 +199,9 @@ def leer_receta(carpeta):
             m = re.match(r'^\d+\.\s+(.*)$', linea)
             if m:
                 r['pasos'].append(m.group(1))
+        elif seccion == 'secretos':
+            if linea.startswith('- '):
+                r['secretos'].append(linea[2:].strip())
         elif seccion == 'falta por anotar':
             if linea.startswith('- '):
                 r['faltan'].append(linea[2:].strip())
@@ -294,6 +302,9 @@ CSS_RECETA = """
 
 .platillo { margin-top: 1.75rem; }
 .platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.secretos { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.secretos li::marker { color: var(--margen); }
 
 .pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
 .pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
@@ -639,7 +650,7 @@ def pagina_receta(r):
         if clave in d:
             extra = '<small>%s</small>' % esc(d['Parentesco']) if d.get('Parentesco') else ''
             filas.append((clave, esc(d[clave]) + ' ' + extra))
-    for clave in ('Año', 'Rinde', 'Letra del cuaderno'):
+    for clave in ('Año', 'Rinde', 'Contada por', 'Letra del cuaderno'):
         if clave in d:
             filas.append((clave, esc(d[clave])))
     if filas:
@@ -690,6 +701,12 @@ def pagina_receta(r):
         for paso in r['pasos']:
             p.append('      <li>%s</li>\n' % en_linea(paso))
         p.append('    </ol>\n  </section>\n')
+
+    if r['secretos']:
+        p.append('\n  <section>\n    <h2>%s</h2>\n    <ul class="secretos">\n' % esc(r['titulo_secretos']))
+        for secreto in r['secretos']:
+            p.append('      <li>%s</li>\n' % en_linea(secreto))
+        p.append('    </ul>\n  </section>\n')
 
     if r['faltan']:
         p.append('\n  <aside class="pendiente">\n    <h3>Falta por anotar</h3>\n    <ul>\n')
