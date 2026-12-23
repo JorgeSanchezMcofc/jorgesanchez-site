@@ -1,0 +1,41 @@
+RECETAS DE LA FAMILIA
+jorgesanchez.me/recetas
+
+Cómo está armado
+
+Cada receta vive en su propia carpeta:
+
+  receta.txt       la receta. Es el original de todo lo demás.
+  cuaderno-N.jpg   fotos del cuaderno o de la hoja original
+  index.html       la página. Se genera sola a partir de receta.txt.
+
+El programa recetas/_construir.py lee todos los receta.txt y escribe la
+página de cada receta y el índice general (recetas/index.html), con su
+buscador. Las páginas no cargan nada de fuera: ni fuentes, ni programas.
+
+Para agregar una receta
+
+  1. Crear una carpeta nueva con el nombre de la receta, sin acentos ni
+     espacios (por ejemplo: tamales-de-puerco).
+  2. Copiar adentro un receta.txt de otra receta y cambiarle el texto.
+     Poner ahí mismo las fotos del original.
+  3. Correr:  python3 recetas/_construir.py
+  4. Subir los cambios al sitio.
+
+Para corregir una receta se cambia su receta.txt y se vuelve a correr el
+programa. Los index.html no se editan a mano.
+
+Cómo se escribe un receta.txt
+
+  # Nombre de la receta
+  Autora, Parentesco, Año, Rinde, Letra del cuaderno, Tipo, Foto
+  ## Ingredientes     grupos con ### y un renglón por ingrediente con "- "
+  ## Preparación      pasos numerados
+  ## El cuaderno      la transcripción del original
+  ## Notas            de dónde salió cada dato
+
+Los ingredientes que empiezan con número se ajustan al número de personas.
+"Tipo" y "Autora" son los dos modos de ordenar el índice.
+
+Si algún día el sitio deja de existir, esta carpeta completa se puede
+copiar a cualquier computadora y abrirse sin internet.
