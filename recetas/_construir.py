@@ -18,6 +18,9 @@ import sys
 import unicodedata
 from pathlib import Path
 
+from _dibujos import MESA, SIMBOLOS, escena
+from _estilo import CSS, CSS_INDICE, CSS_RECETA
+
 AQUI = Path(__file__).resolve().parent
 SITIO = 'https://jorgesanchez.me/recetas'
 
@@ -239,233 +242,20 @@ def leer_receta(carpeta):
     return r
 
 
-# ───────────────────────── Estilo ─────────────────────────
-
-CSS = """
-:root {
-  /* Cuaderno viejo: papel tibio, tinta café, y el margen rojo y los renglones azules de las hojas originales.
-     Una columna angosta, toda en letra serif del sistema. La página no carga nada de fuera. */
-  --papel: #F3ECDD;
-  --hoja: #FBF7EC;
-  --tinta: #231D15;
-  --tinta-suave: #6A5F4E;
-  --margen: #A63D32;
-  --renglon: #BFCBD8;
-  --linea: #D6C9AE;
-  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
-  color-scheme: light;
-}
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
-    --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
-  --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--papel); color: var(--tinta);
-  font-family: var(--letra); font-size: 1.125rem; line-height: 1.6;
-}
-main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-a { color: var(--margen); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--margen); outline-offset: 3px; }
-
-h1 {
-  font-size: clamp(2.5rem, 10vw, 3.75rem); line-height: 1.05; font-weight: 700;
-  letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance;
-}
-h2 {
-  font-size: 2rem; line-height: 1.2; font-weight: 400; font-style: italic;
-  margin: 3.25rem 0 1rem; text-wrap: balance;
-}
-h3 {
-  font-size: 1.15rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
-  color: var(--margen); margin: 0 0 .25rem;
-}
-"""
-
-CSS_RECETA = """
-.miga { font-size: 1rem; font-style: italic; margin: 0 0 2rem; }
-.miga a { text-decoration: none; }
-.miga a:hover { text-decoration: underline; }
-
-.datos {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem;
-  margin: 0; padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
-}
-.datos div { min-width: 0; }
-.datos dt { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); line-height: 1.3; }
-.datos dd { margin: .1rem 0 0; font-weight: 700; }
-.datos dd small { display: block; font-weight: 400; font-style: italic; font-size: .95rem; color: var(--tinta-suave); line-height: 1.35; }
-@media (min-width: 40rem) {
-  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
-}
-
-.historia { margin: 1.5rem 0 0; }
-.platillo { margin-top: 1.75rem; }
-.platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
-
-.secretos { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
-.secretos li::marker { color: var(--margen); }
-
-.pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
-.pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
-.pendiente li { margin: .25rem 0; }
-
-.porciones { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.2rem; }
-.porciones button {
-  width: 2.75rem; height: 2.75rem; border: 1px solid var(--tinta); border-radius: 50%;
-  background: var(--hoja); color: var(--tinta); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
-}
-.porciones input {
-  width: 4.75rem; height: 2.75rem; text-align: center; font: inherit; font-weight: 700; font-size: 1.35rem;
-  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
-  -moz-appearance: textfield; appearance: textfield;
-}
-.porciones input::-webkit-outer-spin-button, .porciones input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.aviso { font-size: 1rem; font-style: italic; color: var(--tinta-suave); margin: 0 0 1.75rem; }
-.aviso button {
-  font: inherit; font-style: normal; color: var(--margen); background: none; border: 0; padding: 0;
-  text-decoration: underline; cursor: pointer;
-}
-
-.grupos { display: grid; gap: 1.75rem 2.5rem; }
-@media (min-width: 40rem) {
-  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.grupos > div { min-width: 0; }
-.grupos .de-grupo { font-size: .95rem; font-style: italic; color: var(--tinta-suave); line-height: 1.4; margin: 0 0 .35rem; }
-.grupos ul { list-style: none; margin: 0; padding: 0; }
-.grupos li { padding: .45rem 0; border-bottom: 1px solid var(--renglon); }
-.grupos li b { font-variant-numeric: tabular-nums; }
-.grupos li small { color: var(--tinta-suave); font-size: .95rem; }
-.grupos li small.n { display: block; font-style: italic; line-height: 1.4; margin-top: .1rem; }
-
-.pasos { margin: 0; padding-left: 1.6rem; display: grid; gap: 1rem; }
-.pasos li { padding-left: .25rem; }
-.pasos li::marker { font-style: italic; font-weight: 700; color: var(--margen); }
-
-.fotos { display: grid; gap: 1.25rem; margin: 0 0 2rem; }
-@media (min-width: 40rem) {
-  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-figure { margin: 0; }
-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 2px; }
-figcaption { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin-top: .45rem; }
-
-/* La transcripción va en una hoja rayada: renglones azules y margen rojo, como el cuaderno. */
-.hoja {
-  --alto: 2rem;
-  background-color: var(--hoja);
-  background-image:
-    linear-gradient(to right, transparent 1.6rem, var(--margen) 1.6rem, var(--margen) calc(1.6rem + 1px), transparent calc(1.6rem + 1px)),
-    linear-gradient(to bottom, var(--renglon) 1px, transparent 1px);
-  background-size: 100% 100%, 100% var(--alto);
-  background-position: 0 0, 0 calc(1rem + 1.6rem);
-  border: 1px solid var(--linea); border-radius: 2px;
-  padding: 1rem 1rem 2rem 2.4rem; line-height: var(--alto);
-}
-.hoja p { margin: 0 0 var(--alto); }
-.hoja > :last-child { margin-bottom: 0; }
-.hoja .nota { font-style: italic; font-size: .9rem; color: var(--tinta-suave); }
-
-footer {
-  margin-top: 3rem; padding-top: 1.25rem; border-top: 3px double var(--tinta-suave);
-  font-size: .95rem; font-style: italic; color: var(--tinta-suave);
-}
-footer p { margin: 0 0 .6rem; }
-footer p:last-child { font-style: normal; }
-
-@media print {
-  :root, :root[data-theme] {
-    --papel: #fff; --hoja: #fff; --tinta: #000; --tinta-suave: #444; --margen: #000; --renglon: #bbb; --linea: #bbb;
-  }
-  body { font-size: 10.5pt; line-height: 1.45; }
-  main { max-width: none; padding: 0; }
-  .miga, .platillo, .porciones button, .aviso button { display: none; }
-  .porciones input { border: 0; width: 3rem; height: auto; background: none; }
-  h1 { font-size: 26pt; margin-bottom: 12pt; }
-  h2 { margin: 18pt 0 8pt; break-after: avoid; }
-  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
-  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt 24pt; }
-  .grupos li { padding: 3pt 0; }
-  .pasos { gap: 6pt; }
-  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  li, figure { break-inside: avoid; }
-  .original { break-before: page; }
-  .hoja { background-image: none; padding: 0; border: 0; line-height: 1.6; }
-  .hoja p { margin-bottom: 8pt; }
-  a { color: inherit; text-decoration: none; }
-}
-"""
-
-CSS_INDICE = """
-main { padding-top: 3rem; }
-.intro { font-style: italic; color: var(--tinta-suave); margin: 0 0 2rem; max-width: 34rem; }
-
-.herramientas {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem;
-  padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
-}
-.herramientas input {
-  flex: 1 1 16rem; min-width: 0; height: 2.75rem; padding: 0 .75rem; font: inherit;
-  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
-}
-.herramientas input::placeholder { color: var(--tinta-suave); font-style: italic; opacity: 1; }
-.ver { display: flex; align-items: center; gap: .5rem; }
-.ver span { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); }
-.ver button {
-  height: 2.75rem; padding: 0 .9rem; font: inherit; color: var(--tinta); background: none;
-  border: 1px solid var(--tinta); border-radius: 4px; cursor: pointer;
-}
-.ver button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
-.cuenta { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin: .75rem 0 0; }
-
-#lista h2 {
-  font-size: 1.15rem; font-style: normal; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
-  color: var(--margen); margin: 2.25rem 0 0;
-}
-.lista { list-style: none; margin: 0; padding: 0; }
-.lista li { border-bottom: 1px solid var(--renglon); }
-.lista a {
-  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; align-items: center;
-  padding: .9rem 0; color: var(--tinta); text-decoration: none;
-}
-.lista .mini {
-  display: block; width: 4.5rem; height: 4.5rem; object-fit: cover;
-  border: 1px solid var(--linea); border-radius: 2px; background: var(--hoja);
-}
-.lista span.mini { display: grid; place-items: center; font-size: 1.9rem; font-style: italic; color: var(--tinta-suave); }
-.lista .texto {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-  gap: .15rem 1.5rem; min-width: 0;
-}
-.lista .nombre { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
-.lista a:hover .nombre { color: var(--margen); }
-.lista .dato { font-style: italic; color: var(--tinta-suave); font-size: 1rem; }
-.vacio { font-style: italic; color: var(--tinta-suave); margin: 2rem 0; }
-"""
-
 # ───────────────────────── Programas de las páginas ─────────────────────────
 
 JS_PORCIONES = """
-(function () {
+Array.prototype.forEach.call(document.querySelectorAll('.receta'), function (receta) {
   // Ajusta las cantidades al número de personas. Cada cantidad trae su valor original en data-n.
-  var caja = document.getElementById('porciones');
+  var caja = receta.querySelector('.porciones');
   if (!caja) return;
   var BASE = parseInt(caja.getAttribute('data-base'), 10);
   var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
   var RINDE = caja.getAttribute('data-rinde');
-  var campo = document.getElementById('cuantos');
-  var unidad = document.getElementById('unidad');
-  var aviso = document.getElementById('aviso');
-  var piezas = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  var campo = caja.querySelector('input');
+  var unidad = caja.querySelector('.unidad');
+  var aviso = receta.querySelector('.aviso');
+  var piezas = Array.prototype.slice.call(receta.querySelectorAll('[data-n]'));
   piezas.forEach(function (el) { el.setAttribute('data-original', el.textContent); });
 
   var GLIFO = { 25: '\\u00BC', 50: '\\u00BD', 75: '\\u00BE' };
@@ -543,65 +333,58 @@ JS_PORCIONES = """
   }
   campo.addEventListener('input', function () { var n = leer(); if (n) poner(n); });
   campo.addEventListener('change', function () { var n = leer() || BASE; campo.value = n; poner(n); });
-  document.getElementById('menos').addEventListener('click', function () {
+  caja.querySelector('.menos').addEventListener('click', function () {
     var n = Math.max(1, (leer() || BASE) - 1); campo.value = n; poner(n);
   });
-  document.getElementById('mas').addEventListener('click', function () {
+  caja.querySelector('.mas').addEventListener('click', function () {
     var n = Math.min(500, (leer() || BASE) + 1); campo.value = n; poner(n);
   });
   campo.value = BASE;
   caja.hidden = false;
   aviso.hidden = false;
   poner(BASE);
-})();
+});
 """
 
 JS_INDICE = """
 (function () {
-  // Buscador y agrupado del índice. Sin este programa la lista se ve completa, agrupada por tipo.
+  // Buscador y filtros del índice. Sin este programa se ven todas las recetas.
   var lista = document.getElementById('lista');
-  var caja = document.getElementById('herramientas');
   var campo = document.getElementById('buscar');
   var cuenta = document.getElementById('cuenta');
+  var vacio = document.getElementById('vacio');
+  var filtros = document.getElementById('filtros');
   function limpio(s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); }
-  function seguro(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-  var recetas = Array.prototype.slice.call(lista.querySelectorAll('li')).map(function (li) {
-    return {
-      html: li.outerHTML, nombre: li.getAttribute('data-nombre'),
-      tipo: li.getAttribute('data-tipo'), persona: li.getAttribute('data-persona'),
-      buscar: limpio(li.getAttribute('data-buscar'))
-    };
-  });
-  var por = 'tipo';
+  var recetas = Array.prototype.slice.call(lista.querySelectorAll('li[data-buscar]'));
+  var elegido = { tipo: '', persona: '' };
   function pintar() {
     var palabras = limpio(campo.value).split(/\\s+/).filter(Boolean);
-    var vistas = recetas.filter(function (r) {
-      return palabras.every(function (p) { return r.buscar.indexOf(p) >= 0; });
+    var vistas = 0;
+    recetas.forEach(function (li) {
+      var texto = limpio(li.getAttribute('data-buscar'));
+      var si = palabras.every(function (p) { return texto.indexOf(p) >= 0; }) &&
+        (!elegido.tipo || li.getAttribute('data-tipo') === elegido.tipo) &&
+        (!elegido.persona || li.getAttribute('data-persona') === elegido.persona);
+      li.hidden = !si;
+      if (si) vistas++;
     });
-    var grupos = {};
-    vistas.forEach(function (r) { (grupos[r[por]] = grupos[r[por]] || []).push(r); });
-    var nombres = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'es'); });
-    lista.innerHTML = nombres.map(function (g) {
-      var filas = grupos[g].sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
-      return '<section><h2>' + seguro(g) + '</h2><ul class="lista">' +
-        filas.map(function (r) { return r.html; }).join('') + '</ul></section>';
-    }).join('') || '<p class="vacio">Ninguna receta coincide con esa b\\u00FAsqueda.</p>';
     var total = recetas.length;
-    cuenta.textContent = vistas.length === total
-      ? total + (total === 1 ? ' receta' : ' recetas')
-      : vistas.length + ' de ' + total + (total === 1 ? ' receta' : ' recetas');
+    cuenta.textContent = (vistas === total ? '' : vistas + ' de ') + total + (total === 1 ? ' receta' : ' recetas');
+    vacio.hidden = vistas > 0;
   }
   campo.addEventListener('input', pintar);
-  Array.prototype.forEach.call(caja.querySelectorAll('[data-por]'), function (b) {
+  Array.prototype.forEach.call(filtros.querySelectorAll('button'), function (b) {
     b.addEventListener('click', function () {
-      por = b.getAttribute('data-por');
-      Array.prototype.forEach.call(caja.querySelectorAll('[data-por]'), function (o) {
-        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+      var por = b.getAttribute('data-por'), valor = b.getAttribute('data-valor');
+      elegido[por] = elegido[por] === valor ? '' : valor;
+      Array.prototype.forEach.call(filtros.querySelectorAll('[data-por="' + por + '"]'), function (o) {
+        o.setAttribute('aria-pressed', o.getAttribute('data-valor') === elegido[por] ? 'true' : 'false');
       });
       pintar();
     });
   });
-  caja.hidden = false;
+  campo.hidden = false;
+  filtros.hidden = false;
   pintar();
 })();
 """
@@ -619,7 +402,7 @@ CABEZA = """<!DOCTYPE html>
 <style>@@CSS@@</style>
 </head>
 <body>
-<main>
+@@PIEZAS@@<main>
 """
 
 PIE = """
@@ -641,59 +424,72 @@ def compartir(titulo, descripcion, ruta, imagen=''):
     return '\n'.join(m) + '\n'
 
 
-def pagina(titulo, descripcion, fuente, css, cuerpo, js='', extra=''):
+def pagina(titulo, descripcion, fuente, css, cuerpo, js='', extra='', raiz=''):
     cabeza = (CABEZA.replace('@@TITULO@@', esc(titulo)).replace('@@DESCRIPCION@@', esc(descripcion))
-              .replace('@@COMPARTIR@@', extra).replace('@@FUENTE@@', fuente).replace('@@CSS@@', css))
+              .replace('@@COMPARTIR@@', extra).replace('@@FUENTE@@', fuente).replace('@@CSS@@', css.replace('@@RAIZ@@', raiz))
+              .replace('@@PIEZAS@@', SIMBOLOS + '\n' if 'href="#p-' in cuerpo else ''))
     pie = PIE.replace('@@JS@@', '<script>%s</script>\n' % js if js else '')
     return cabeza + cuerpo + pie
 
 
-def pagina_receta(r):
+def iniciales(nombre):
+    """'Doña Gloria Alanís Rodríguez' -> 'GA'."""
+    return ''.join(p[0] for p in nombre.split() if p.lower() not in ('doña', 'don'))[:2].upper()
+
+
+def imagen_de(r, archivo, ruta=''):
+    """La foto del platillo o, si todavía no hay, su dibujo. Devuelve (color de fondo, html)."""
+    if archivo:
+        ancho, alto = medidas(AQUI / r['carpeta'] / archivo)
+        tam = ' width="%d" height="%d"' % (ancho, alto) if ancho else ''
+        return '', '<img src="%s%s"%s alt="%s">' % (ruta, esc(archivo), tam, esc(r['platillo']['alt']))
+    return escena(r['datos'].get('Dibujo', ''), r['tipo'])
+
+
+def cuerpo_receta(r, ruta='', inicio='../'):
+    """La receta completa. ruta va antes de cada foto; inicio es el regreso al índice."""
     d = r['datos']
     p = []
-    p.append('  <p class="miga"><a href="../">Recetas de la familia</a></p>\n')
-    p.append('  <h1>%s</h1>\n' % esc(r['titulo']))
+    fondo, imagen = imagen_de(r, r['platillo']['archivo'] if r['platillo'] else '', ruta)
+    if r['platillo']:
+        imagen = '<a href="%s%s">%s</a>' % (ruta, esc(r['platillo']['archivo']), imagen)
+    p.append('<article class="receta">\n  <header class="cabeza"%s>\n' % (' style="--color:%s"' % fondo if fondo else ''))
+    p.append('    <p class="miga"><a href="%s">Todas las recetas</a></p>\n' % inicio)
+    p.append('    <div class="titular">\n      <span class="tipo">%s</span>\n      <h1>%s</h1>\n' % (esc(r['tipo']), esc(r['titulo'])))
+    if r['autor']:
+        extra = '<small>%s</small>' % esc(d['Parentesco']) if d.get('Parentesco') else ''
+        p.append('      <p class="autor"><span class="cara" aria-hidden="true">%s</span><span><b>%s</b>%s</span></p>\n'
+                 % (esc(iniciales(r['autor'])), esc(r['autor']), extra))
+    p.append('    </div>\n    <figure class="platillo">%s</figure>\n  </header>\n' % imagen)
 
-    filas = []
-    for clave in ('Autora', 'Autor'):
-        if clave in d:
-            extra = '<small>%s</small>' % esc(d['Parentesco']) if d.get('Parentesco') else ''
-            filas.append((clave, esc(d[clave]) + ' ' + extra))
-    for clave in ('Año', 'Rinde', 'Contada por', 'Letra del cuaderno'):
-        if clave in d:
-            filas.append((clave, esc(d[clave])))
+    filas = [(clave, esc(d[clave])) for clave in ('Año', 'Rinde', 'Contada por', 'Letra del cuaderno') if clave in d]
+    if r['platillo'] and r['platillo']['pie']:
+        filas.append(('Foto', esc(r['platillo']['pie'])))
     if filas:
         p.append('  <dl class="datos">\n')
         for clave, valor in filas:
-            p.append('    <div><dt>%s</dt><dd>%s</dd></div>\n' % (esc(clave), valor.strip()))
+            p.append('    <div><dt>%s</dt><dd>%s</dd></div>\n' % (esc(clave), valor))
         p.append('  </dl>\n')
 
-    for parrafo in r['historia']:
-        p.append('  <p class="historia">%s</p>\n' % en_linea(parrafo))
-
-    if r['platillo']:
-        f = r['platillo']
-        ancho, alto = medidas(AQUI / r['carpeta'] / f['archivo'])
-        tam = ' width="%d" height="%d"' % (ancho, alto) if ancho else ''
-        p.append(
-            '\n  <figure class="platillo">\n'
-            '    <a href="%s"><img src="%s"%s alt="%s"></a>\n'
-            '    <figcaption>%s</figcaption>\n'
-            '  </figure>\n' % (esc(f['archivo']), esc(f['archivo']), tam, esc(f['alt']), esc(f['pie'])))
+    if r['historia']:
+        p.append('  <section class="banda">\n')
+        for parrafo in r['historia']:
+            p.append('    <p class="historia">%s</p>\n' % en_linea(parrafo))
+        p.append('  </section>\n')
 
     if r['grupos']:
-        p.append('\n  <section>\n    <h2>Ingredientes</h2>\n')
+        p.append('\n  <section class="banda">\n    <h2>Ingredientes</h2>\n')
         if r['base']:
             p.append(
-                '    <div class="porciones" id="porciones" data-base="%d" data-rinde="%s" data-uno="%s" data-varios="%s" hidden>\n'
-                '      <label for="cuantos">Para</label>\n'
-                '      <button type="button" id="menos" aria-label="Una menos">\u2212</button>\n'
-                '      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="%d">\n'
-                '      <button type="button" id="mas" aria-label="Una más">+</button>\n'
-                '      <span id="unidad">%s</span>\n'
+                '    <div class="porciones" data-base="%d" data-rinde="%s" data-uno="%s" data-varios="%s" hidden>\n'
+                '      <button type="button" class="menos" aria-label="Una menos">\u2212</button>\n'
+                '      <label for="cuantos-%s">Para</label>\n'
+                '      <input id="cuantos-%s" type="number" inputmode="numeric" min="1" max="500" step="1" value="%d">\n'
+                '      <span class="unidad">%s</span>\n'
+                '      <button type="button" class="mas" aria-label="Una más">+</button>\n'
                 '    </div>\n'
-                '    <p class="aviso" id="aviso" aria-live="polite" hidden></p>\n'
-                % (r['base'], esc(d['Rinde']), esc(r['uno']), esc(r['varios']), r['base'], esc(r['varios'])))
+                '    <p class="aviso" aria-live="polite" hidden></p>\n'
+                % (r['base'], esc(d['Rinde']), esc(r['uno']), esc(r['varios']), r['carpeta'], r['carpeta'], r['base'], esc(r['varios'])))
         p.append('    <div class="grupos">\n')
         for g in r['grupos']:
             p.append('      <div>\n')
@@ -709,36 +505,36 @@ def pagina_receta(r):
         p.append('    </div>\n  </section>\n')
 
     if r['pasos']:
-        p.append('\n  <section>\n    <h2>Preparación</h2>\n    <ol class="pasos">\n')
+        p.append('\n  <section class="banda">\n    <h2>Preparación</h2>\n    <ol class="pasos">\n')
         for paso in r['pasos']:
             p.append('      <li>%s</li>\n' % en_linea(paso))
         p.append('    </ol>\n  </section>\n')
 
     if r['secretos']:
-        p.append('\n  <section>\n    <h2>%s</h2>\n    <ul class="secretos">\n' % esc(r['titulo_secretos']))
+        p.append('\n  <section class="banda">\n    <h2>%s</h2>\n    <ul class="secretos">\n' % esc(r['titulo_secretos']))
         for secreto in r['secretos']:
             p.append('      <li>%s</li>\n' % en_linea(secreto))
         p.append('    </ul>\n  </section>\n')
 
     if r['faltan']:
-        p.append('\n  <aside class="pendiente">\n    <h3>Falta por anotar</h3>\n    <ul>\n')
+        p.append('\n  <aside class="banda pendiente"><div>\n    <h3>Falta por anotar</h3>\n    <ul>\n')
         for falta in r['faltan']:
             p.append('      <li>%s</li>\n' % en_linea(falta))
-        p.append('    </ul>\n  </aside>\n')
+        p.append('    </ul>\n  </div></aside>\n')
 
     if r['fotos'] or r['cuaderno']:
-        p.append('\n  <section class="original">\n    <h2>%s</h2>\n' % esc(r['titulo_original']))
+        p.append('\n  <section class="banda original">\n    <h2>%s</h2>\n' % esc(r['titulo_original']))
         if r['fotos']:
             p.append('    <div class="fotos">\n')
             for i, f in enumerate(r['fotos']):
                 ancho, alto = medidas(AQUI / r['carpeta'] / f['archivo'])
                 tam = ' width="%d" height="%d"' % (ancho, alto) if ancho else ''
-                flojo = ' loading="lazy"' if i else ''
+                flojo = ' loading="lazy"'
                 p.append(
                     '      <figure>\n'
                     '        <a href="%s"><img src="%s"%s%s alt="%s"></a>\n'
                     '        <figcaption>%s</figcaption>\n'
-                    '      </figure>\n' % (esc(f['archivo']), esc(f['archivo']), tam, flojo, esc(f['alt']), esc(f['pie'])))
+                    '      </figure>\n' % (ruta + esc(f['archivo']), ruta + esc(f['archivo']), tam, flojo, esc(f['alt']), esc(f['pie'])))
             p.append('    </div>\n')
         if r['cuaderno']:
             p.append('    <h3>Transcripción</h3>\n    <div class="hoja">\n')
@@ -750,18 +546,22 @@ def pagina_receta(r):
     p.append('\n  <footer>\n')
     for nota in r['notas']:
         p.append('    <p>%s</p>\n' % en_linea(nota))
-    p.append('    <p><a href="receta.txt">La receta en texto plano</a></p>\n  </footer>\n')
+    p.append('    <p><a href="%sreceta.txt">La receta en texto plano</a></p>\n  </footer>\n</article>\n' % ruta)
+    return ''.join(p)
 
+
+def pagina_receta(r):
+    d = r['datos']
     quien = r['autor']
     titulo = r['titulo'] + (' de ' + quien if quien else '')
     descripcion = '%s%s%s. Con la foto del original y su transcripción.' % (
         r['titulo'],
         ', receta de ' + quien if quien else '',
         ' (' + d['Año'] + ')' if d.get('Año') else '')
-    return pagina(titulo, descripcion, 'receta.txt', CSS + CSS_RECETA, ''.join(p),
+    return pagina(titulo, descripcion, 'receta.txt', CSS + CSS_RECETA, cuerpo_receta(r),
                   JS_PORCIONES if r['base'] else '',
                   compartir(titulo, descripcion, r['carpeta'] + '/',
-                            r['carpeta'] + '/' + r['miniatura'] if r['miniatura'] else ''))
+                            r['carpeta'] + '/' + r['miniatura'] if r['miniatura'] else ''), '../')
 
 
 def medidas(archivo):
@@ -785,50 +585,52 @@ def sin_acentos(texto):
     return ''.join(c for c in unicodedata.normalize('NFD', texto) if unicodedata.category(c) != 'Mn')
 
 
-def pagina_indice(recetas):
+def cuerpo_indice(recetas, liga='%s/'):
+    """La portada y las tarjetas. liga dice a dónde lleva cada tarjeta."""
     p = []
-    p.append('  <h1>Recetas de la familia</h1>\n')
-    p.append('  <p class="intro">Cada receta guarda la foto del original, su transcripción '
-             'y una versión lista para cocinar, que se ajusta al número de personas.</p>\n\n')
-    p.append(
-        '  <div class="herramientas" id="herramientas" hidden>\n'
-        '    <input id="buscar" type="search" placeholder="Buscar por nombre, persona o ingrediente" '
-        'aria-label="Buscar recetas" autocomplete="off">\n'
-        '    <div class="ver"><span>Ver por</span>\n'
-        '      <button type="button" data-por="tipo" aria-pressed="true">Tipo</button>\n'
-        '      <button type="button" data-por="persona" aria-pressed="false">Persona</button>\n'
-        '    </div>\n'
-        '  </div>\n'
-        '  <p class="cuenta" id="cuenta">%d %s</p>\n\n' % (len(recetas), 'receta' if len(recetas) == 1 else 'recetas'))
-    p.append('  <div id="lista">\n')
-    tipos = sorted({r['tipo'] for r in recetas}, key=lambda t: sin_acentos(t).lower())
-    for tipo in tipos:
-        p.append('    <section><h2>%s</h2><ul class="lista">\n' % esc(tipo))
-        del_tipo = sorted((r for r in recetas if r['tipo'] == tipo), key=lambda r: sin_acentos(r['titulo']).lower())
-        for r in del_tipo:
-            d = r['datos']
-            dato = ' · '.join(x for x in (
-                r['autor'],
-                d.get('Año', '')[:1].lower() + d.get('Año', '')[1:],
-                'rinde ' + d['Rinde'] if d.get('Rinde') else '') if x)
-            buscar = ' '.join([r['titulo'], r['autor'], r['tipo'], d.get('Año', '')] + r['buscar'])
-            if r['miniatura']:
-                mini = '<img class="mini" src="%s/%s" width="640" height="640" loading="lazy" alt="">' % (
-                    esc(r['carpeta']), esc(r['miniatura']))
-            else:
-                mini = '<span class="mini" aria-hidden="true">%s</span>' % esc(r['titulo'][:1])
-            p.append(
-                '      <li data-nombre="%s" data-tipo="%s" data-persona="%s" data-buscar="%s">'
-                '<a href="%s/">%s<span class="texto"><span class="nombre">%s</span>'
-                '<span class="dato">%s</span></span></a></li>\n'
-                % (esc(r['titulo']), esc(r['tipo']), esc(r['persona']), esc(buscar),
-                   esc(r['carpeta']), mini, esc(r['titulo']), esc(dato)))
-        p.append('    </ul></section>\n')
+    p.append('  <header class="portada">\n    <h1>Recetas de la familia</h1>\n')
+    p.append('    <p>Cada receta guarda la foto del original, su transcripción '
+             'y una versión lista para cocinar, que se ajusta al número de personas.</p>\n')
+    p.append('    <input id="buscar" type="search" placeholder="Busca por nombre o ingrediente" '
+             'aria-label="Buscar recetas por nombre, persona o ingrediente" autocomplete="off" hidden>\n    %s\n  </header>\n' % MESA)
+
+    def fila(por, valores, nombre, cara=False):
+        p.append('    <div class="fila" role="group" aria-label="%s">\n' % nombre)
+        for v in valores:
+            p.append('      <button type="button" data-por="%s" data-valor="%s" aria-pressed="false">%s%s</button>\n' % (
+                por, esc(v), '<span class="cara" aria-hidden="true">%s</span>' % esc(iniciales(v)) if cara else '', esc(v)))
+        p.append('    </div>\n')
+
+    p.append('  <div class="filtros" id="filtros" hidden>\n')
+    fila('tipo', sorted({r['tipo'] for r in recetas}, key=lambda t: sin_acentos(t).lower()), 'Ver por tipo')
+    fila('persona', sorted({r['persona'] for r in recetas}, key=lambda t: sin_acentos(t).lower()), 'Ver por persona', True)
     p.append('  </div>\n')
+    p.append('  <p class="cuenta" id="cuenta" aria-live="polite">%d %s</p>\n\n' % (len(recetas), 'receta' if len(recetas) == 1 else 'recetas'))
+    p.append('  <ul id="lista">\n')
+    # Primero las que ya tienen foto del platillo; luego por tipo y nombre.
+    orden = sorted(recetas, key=lambda r: (not r['miniatura'], sin_acentos(r['tipo']).lower(), sin_acentos(r['titulo']).lower()))
+    for r in orden:
+        d = r['datos']
+        dato = ' · '.join(x for x in (d.get('Año', ''), d.get('Rinde', '')) if x)
+        buscar = ' '.join([r['titulo'], r['autor'], r['tipo'], d.get('Año', '')] + r['buscar'])
+        fondo, imagen = imagen_de(r, r['miniatura'], r['carpeta'] + '/')
+        imagen = re.sub(r' alt="[^"]*"', ' alt=""', imagen)
+        p.append(
+            '    <li data-tipo="%s" data-persona="%s" data-buscar="%s"><a href="%s">'
+            '<span class="foto"%s>%s<span class="tipo">%s</span></span>'
+            '<span class="nombre">%s</span><span class="dato">%s</span><span class="dato">%s</span></a></li>\n'
+            % (esc(r['tipo']), esc(r['persona']), esc(buscar), liga % esc(r['carpeta']),
+               ' style="background:%s"' % fondo if fondo else '', imagen, esc(r['tipo']),
+               esc(r['titulo']), esc(r['autor']), esc(dato)))
+    p.append('    <li class="vacio" id="vacio" hidden>Ninguna receta coincide con esa búsqueda.</li>\n  </ul>\n')
+    return ''.join(p)
+
+
+def pagina_indice(recetas):
     descripcion = 'Las recetas de la familia: la foto del original, su transcripción y una versión lista para cocinar.'
     con_foto = [r for r in recetas if r['miniatura']]
     imagen = con_foto[0]['carpeta'] + '/' + con_foto[0]['miniatura'] if con_foto else ''
-    return pagina('Recetas de la familia', descripcion, 'cada receta.txt', CSS + CSS_INDICE, ''.join(p), JS_INDICE,
+    return pagina('Recetas de la familia', descripcion, 'cada receta.txt', CSS + CSS_INDICE, cuerpo_indice(recetas), JS_INDICE,
                   compartir('Recetas de la familia', descripcion, '', imagen))
 
 
