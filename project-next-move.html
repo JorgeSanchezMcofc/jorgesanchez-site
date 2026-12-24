@@ -114,6 +114,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .iblk label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .iblk input{border:1.5px solid var(--bdr);padding:12px 14px;font-family:'Barlow',sans-serif;font-size:15px;color:var(--txt);outline:none;transition:border-color .15s;background:#fff}
 .iblk input:focus{border-color:var(--navy)}
+.iblk,.iblk input{min-width:0}
+@media(max-width:600px){.igrid{grid-template-columns:minmax(0,1fr)}.iblk input{width:100%;font-size:16px}} /* 16px: iPhones zoom in on smaller fields */
 
 /* NAV */
 .navrow{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding-top:22px;border-top:1px solid var(--bdr)}
@@ -175,6 +177,8 @@ footer{background:var(--navy-dk);padding:28px 32px;text-align:center;margin-top:
 .ft-ch{height:28px;filter:brightness(0) invert(1);opacity:.75;display:block;object-fit:contain}
 .ft-sep{width:1px;height:22px;background:rgba(255,255,255,.25);flex-shrink:0}
 .ft-br{height:38px;display:block}
+/* Small phones: nothing goes past the right edge */
+@media(max-width:400px){.hdr{padding:12px 16px}.hdr-sep{margin:0 12px}.hdr-br{height:42px;min-width:0}.slrow input{min-width:0}.ft-inner{gap:10px}}
 footer p{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:.04em}
 
 @media print{

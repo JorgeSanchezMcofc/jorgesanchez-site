@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McAllen Chamber Programs and Events 2026-2027</title>
+<meta name="description" content="43 programs and events from the McAllen Chamber of Commerce, across nine areas.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Program list that the "Explore Chamber programs" button in the Project Next Move email opens.
+   chamber-programs.pdf is this same page printed: if a program changes here, make the PDF again. */
+:root{
+ --navy:#08072B; --blue:#185097; --lime:#D4E840;
+ --bg:#FFFFFF; --surface:#F3F5FA; --fg:#08072B; --muted:#3F4766; --line:#D6DAE6; --chip-on:#08072B; --chip-on-fg:#FFFFFF;
+ --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',Arial,sans-serif;
+ color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;margin:0}
+.band{background:var(--navy);color:#FFFFFF;padding-inline:max(16px,calc((100% - 1120px)/2));padding-block:28px 40px;position:relative;overflow:hidden}
+.band img{width:170px;height:auto;display:block}
+.band h1{font-family:var(--display);font-weight:800;font-size:clamp(48px,11vw,112px);line-height:.9;margin:36px 0 0;letter-spacing:-.01em;text-wrap:balance;max-width:11ch}
+.band .fy{font-family:var(--display);font-weight:600;font-size:22px;color:var(--lime);margin-top:14px;letter-spacing:.02em}
+.band p{max-width:58ch;color:#DADDEA;font-size:18px;margin:16px 0 0}
+.band .in{position:relative;z-index:1}
+.pdf{display:inline-flex;align-items:center;min-height:48px;margin-top:22px;padding:0 22px;border:2px solid var(--lime);color:var(--lime);background:var(--navy);font:600 17px/1 var(--body);text-decoration:none}
+.pdf:hover{background:var(--lime);color:var(--navy)}
+.pdf:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.arrow{position:absolute;right:-40px;bottom:-30px;width:min(46vw,420px);height:auto;pointer-events:none}
+.filter{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(16px,calc((100% - 1120px)/2));padding-block:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:600 15px/1 var(--body);padding:11px 14px;border:1.5px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;cursor:pointer;min-height:44px}
+.chip:hover{border-color:var(--fg)}
+.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
+.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding-inline:max(16px,calc((100% - 1120px)/2));padding-block:32px 24px;display:flex;flex-direction:column;gap:48px;scroll-margin-top:70px}
+.cat-head{display:flex;align-items:baseline;gap:12px;border-top:3px solid var(--fg);padding-top:14px}
+.cat-head h2{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,40px);line-height:1;margin:0;text-wrap:balance}
+.count{font-family:var(--display);font-weight:600;font-size:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat-desc{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.progs{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.prog{padding:16px 0;border-bottom:1px solid var(--line);min-width:0}
+.prog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.prog h3{font-family:var(--display);font-weight:700;font-size:23px;line-height:1.1;margin:0}
+.cad{flex:none;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--fg);white-space:nowrap}
+.prog p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.join{margin-top:8px;background:var(--navy);color:#FFFFFF;padding:32px 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.join h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,6vw,52px);line-height:.95;margin:0;text-wrap:balance}
+.join p{margin:10px 0 0;color:#DADDEA;max-width:52ch}
+.join a{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;background:var(--lime);color:#08072B;font:600 18px/1 var(--body);text-decoration:none;white-space:nowrap}
+.join a:hover{background:#FFFFFF}
+.join a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+footer{padding-inline:max(16px,calc((100% - 1120px)/2));padding-block:24px 40px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 28px}
+footer strong{color:var(--fg)}
+@media (max-width:720px){.progs{grid-template-columns:minmax(0,1fr)}.join{grid-template-columns:minmax(0,1fr)}.arrow{width:150px;right:-10px;bottom:auto;top:122px}}
+@media (min-width:1000px){.chips{flex-wrap:wrap}}
+@media print{
+ @page{size:letter;margin:.5in .55in}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:11pt;line-height:1.4}
+ .filter,.pdf{display:none}
+ .band{padding:24px 28px 26px}.band img{width:140px}.band h1{font-size:56pt;margin-top:20px;max-width:none}.band .fy{font-size:16pt;margin-top:8px}.band p{font-size:12pt;margin-top:10px;max-width:46ch}
+ .arrow{width:230px;right:-34px;bottom:-22px;top:auto}
+ main{padding:20px 0 0;display:block}
+ .cat{margin-bottom:22px}.cat[hidden]{display:block!important}
+ .cat-head{border-top-width:2px;padding-top:10px;break-after:avoid}.cat-head h2{font-size:21pt}.count{font-size:14pt}.cat-desc{break-after:avoid;margin-top:3px;max-width:none}
+ .progs{margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}
+ .prog{padding:9px 0;break-inside:avoid}.prog h3{font-size:14.5pt}.cad{font-size:9pt;padding:2px 8px}.prog p{margin-top:3px}
+ .join{grid-template-columns:minmax(0,1fr) auto;padding:20px 24px;break-inside:avoid}.join h2{font-size:25pt}.join a{min-height:46px;font-size:13pt;padding:0 20px}
+ footer{padding:16px 0 0;font-size:10.5pt}
+}
+</style>
+</head>
+<body>
+<header class="band">
+<svg class="arrow" viewBox="0 0 420 260" aria-hidden="true"><path d="M0 70 H250 L250 0 L420 130 L250 260 L250 190 H0 Z" fill="#D4E840"/></svg>
+<div class="in">
+<img src="data:image/png;base64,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" alt="McAllen Chamber of Commerce">
+<h1>Programs and Events</h1>
+<div class="fy">Fiscal Year 2026&#8211;2027</div>
+<p>43 programs and events across nine areas, from your first ribbon cutting to leading the business community. Find what fits your business today.</p>
+<a class="pdf" href="chamber-programs.pdf">Open as a PDF</a>
+</div>
+</header>
+
+<nav class="filter" aria-label="Filter by area">
+<div class="chips" id="chips">
+<button type="button" class="chip" data-cat="all" aria-pressed="true">All areas</button>
+<button type="button" class="chip" data-cat="signature" aria-pressed="false">Signature Events</button>
+<button type="button" class="chip" data-cat="membership" aria-pressed="false">Membership</button>
+<button type="button" class="chip" data-cat="marketing" aria-pressed="false">Member Marketing</button>
+<button type="button" class="chip" data-cat="smallbiz" aria-pressed="false">Small Business and Entrepreneurship</button>
+<button type="button" class="chip" data-cat="workforce" aria-pressed="false">Industry and Workforce</button>
+<button type="button" class="chip" data-cat="leadership" aria-pressed="false">Leadership</button>
+<button type="button" class="chip" data-cat="culture" aria-pressed="false">Tourism, Food, Art and Culture</button>
+<button type="button" class="chip" data-cat="gov" aria-pressed="false">Government Affairs</button>
+<button type="button" class="chip" data-cat="visit" aria-pressed="false">Visit McAllen</button>
+</div>
+</nav>
+
+<main id="list">
+<section class="cat" data-cat="signature" id="signature">
+<header class="cat-head"><h2>Signature Events</h2><span class="count">4</span></header>
+<p class="cat-desc">Longstanding gatherings that connect the business community and celebrate McAllen.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Good Day McAllen Luncheon</h3><span class="cad">Quarterly</span></div><p>The Chamber welcomes its newest members, shares updates and gives members a room to promote their business.</p></li>
+<li class="prog"><div class="prog-head"><h3>Man and Woman of the Year Awards</h3><span class="cad">Annual</span></div><p>A formal gala honoring two people for their service to McAllen. Proceeds support Chamber programs.</p></li>
+<li class="prog"><div class="prog-head"><h3>Mayor's Cup Golf Tournament</h3><span class="cad">Annual</span></div><p>An 18-hole, three-player scramble with an awards dinner. A relaxed way to build business relationships.</p></li>
+<li class="prog"><div class="prog-head"><h3>Christmas in the Park</h3><span class="cad">Annual</span></div><p>A two-day family celebration that opens the McAllen Holiday Parade, with vendors, an artisan market and live entertainment.</p></li>
+</ul></section>
+<section class="cat" data-cat="membership" id="membership">
+<header class="cat-head"><h2>Membership</h2><span class="count">4</span></header>
+<p class="cat-desc">Ways for members to meet, build relationships and take part in Chamber life.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Link Up: Speed Networking</h3><span class="cad">Monthly</span></div><p>Introduce your business in minutes, trade contacts and build referral partners.</p></li>
+<li class="prog"><div class="prog-head"><h3>Ribbon Cuttings and Grand Openings</h3><span class="cad">Ongoing</span></div><p>Chamber Ambassadors celebrate your opening or milestone and share it with the community.</p></li>
+<li class="prog"><div class="prog-head"><h3>Ambassador Program</h3><span class="cad">Ongoing</span></div><p>Represent the Chamber, welcome new businesses and grow your own network.</p></li>
+<li class="prog"><div class="prog-head"><h3>Fizz the Season</h3><span class="cad">Annual</span></div><p>A holiday open house with seasonal shopping and time to connect with members.</p></li>
+</ul></section>
+<section class="cat" data-cat="marketing" id="marketing">
+<header class="cat-head"><h2>Member Marketing</h2><span class="count">4</span></header>
+<p class="cat-desc">Citywide campaigns that send customers to member businesses.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Foodie Tour</h3><span class="cad">Seasonal</span></div><p>Puts member restaurants in front of locals and visitors through citywide media.</p></li>
+<li class="prog"><div class="prog-head"><h3>Shop Hop</h3><span class="cad">Seasonal</span></div><p>Drives foot traffic to member stores and boutiques with themed shopping days.</p></li>
+<li class="prog"><div class="prog-head"><h3>Fit for Fall Tour</h3><span class="cad">Seasonal</span></div><p>Spotlights member businesses in fitness, wellness and healthy dining.</p></li>
+<li class="prog"><div class="prog-head"><h3>Holiday Shopping Tour</h3><span class="cad">Seasonal</span></div><p>Promotes member retailers and restaurants during the holiday season.</p></li>
+</ul></section>
+<section class="cat" data-cat="smallbiz" id="smallbiz">
+<header class="cat-head"><h2>Small Business and Entrepreneurship</h2><span class="count">14</span></header>
+<p class="cat-desc">Programs that help founders start, learn and grow.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>1 Million Cups</h3><span class="cad">Monthly</span></div><p>A founder presents their business and the room asks how it can help. Free to attend.</p></li>
+<li class="prog"><div class="prog-head"><h3>Latina Hope</h3><span class="cad">Monthly</span></div><p>Workshops, hands-on skills and a pitch for seed money for women with small businesses.</p></li>
+<li class="prog"><div class="prog-head"><h3>Innovation Texas</h3><span class="cad">5 cohorts a year</span></div><p>An accelerator of eight weekly sessions with instruction, mentoring and business development support.</p></li>
+<li class="prog"><div class="prog-head"><h3>Demo Day</h3><span class="cad">Annual</span></div><p>A bilingual pitch competition and showcase for Innovation Texas founders.</p></li>
+<li class="prog"><div class="prog-head"><h3>Government Contracting Academy</h3><span class="cad">Annual</span></div><p>A training week on how to sell to government: registration, proposals and purchasing.</p></li>
+<li class="prog"><div class="prog-head"><h3>Global Entrepreneurship Week</h3><span class="cad">Annual</span></div><p>A week of events with a Resource Expo that puts Valley partners in one room.</p></li>
+<li class="prog"><div class="prog-head"><h3>How to Break a Business</h3><span class="cad">Annual</span></div><p>Local owners share their setbacks and what they learned.</p></li>
+<li class="prog"><div class="prog-head"><h3>Business Consulting</h3><span class="cad">Ongoing</span></div><p>One-on-one guidance on planning, market strategy and next steps.</p></li>
+<li class="prog"><div class="prog-head"><h3>Complimentary Professional Services</h3><span class="cad">Ongoing</span></div><p>30-minute consultations with member professionals in legal, accounting, banking, insurance, HR and real estate.</p></li>
+<li class="prog"><div class="prog-head"><h3>SATOP</h3><span class="cad">Ongoing</span></div><p>Up to 40 free hours of engineering help for Texas small businesses.</p></li>
+<li class="prog"><div class="prog-head"><h3>SizeUp</h3><span class="cad">Ongoing</span></div><p>Market research on competitors, customers and locations.</p></li>
+<li class="prog"><div class="prog-head"><h3>Virtual Offices</h3><span class="cad">Ongoing</span></div><p>A business address, local phone line and mail service at the McAllen Creative Incubator.</p></li>
+<li class="prog"><div class="prog-head"><h3>Certificates of Origin</h3><span class="cad">Ongoing</span></div><p>Trade documents that verify where exported goods were made.</p></li>
+<li class="prog"><div class="prog-head"><h3>Economic Pulse Report</h3><span class="cad">Monthly</span></div><p>Regional economic data and the trends shaping local business.</p></li>
+</ul></section>
+<section class="cat" data-cat="workforce" id="workforce">
+<header class="cat-head"><h2>Industry and Workforce</h2><span class="count">6</span></header>
+<p class="cat-desc">Connecting employers, talent and the regional economy.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Project Next Move</h3><span class="cad">Ongoing</span></div><p>A business check-up that matches you with the right programs and partners.</p></li>
+<li class="prog"><div class="prog-head"><h3>Grow with Google</h3><span class="cad">Ongoing</span></div><p>Digital skills training and Google Career Certificates.</p></li>
+<li class="prog"><div class="prog-head"><h3>Jumpstart Career Expo</h3><span class="cad">Annual</span></div><p>A one-day hiring event connecting employers with job seekers.</p></li>
+<li class="prog"><div class="prog-head"><h3>Red, White, and You</h3><span class="cad">Annual</span></div><p>A hiring event for veterans, service members and military spouses.</p></li>
+<li class="prog"><div class="prog-head"><h3>MXLAN International Economic Summit</h3><span class="cad">Annual</span></div><p>A binational summit on the border economy and cross-border opportunity.</p></li>
+<li class="prog"><div class="prog-head"><h3>Economic Pulse Magazine</h3><span class="cad">Annual</span></div><p>A broad look at McAllen's economy and key industries.</p></li>
+</ul></section>
+<section class="cat" data-cat="leadership" id="leadership">
+<header class="cat-head"><h2>Leadership</h2><span class="count">2</span></header>
+<p class="cat-desc">Recognizing leadership and women in McAllen business.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Legendary McAllen Woman</h3><span class="cad">Annual</span></div><p>Celebrates women whose leadership and service shaped the business community.</p></li>
+<li class="prog"><div class="prog-head"><h3>McAllen Woman Magazine</h3><span class="cad">Annual</span></div><p>Profiles women-owned businesses and influential local leaders.</p></li>
+</ul></section>
+<section class="cat" data-cat="culture" id="culture">
+<header class="cat-head"><h2>Tourism, Food, Art and Culture</h2><span class="count">4</span></header>
+<p class="cat-desc">Experiences that celebrate McAllen's creative and culinary scene.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Taste McAllen</h3><span class="cad">Annual</span></div><p>A food festival where local chefs and restaurants serve their signature dishes.</p></li>
+<li class="prog"><div class="prog-head"><h3>Whiskey Business</h3><span class="cad">Annual</span></div><p>A tasting night with member restaurants, pairings and live music.</p></li>
+<li class="prog"><div class="prog-head"><h3>Market on Main</h3><span class="cad">Six times a year</span></div><p>An arts and design market at the McAllen Creative Incubator.</p></li>
+<li class="prog"><div class="prog-head"><h3>National Travel and Tourism Week</h3><span class="cad">Annual</span></div><p>Honors the people and businesses behind McAllen's visitor experience.</p></li>
+</ul></section>
+<section class="cat" data-cat="gov" id="gov">
+<header class="cat-head"><h2>Government Affairs</h2><span class="count">4</span></header>
+<p class="cat-desc">Keeping business informed and heard.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>City Manager Update Luncheon</h3><span class="cad">Annual</span></div><p>City priorities and initiatives, straight from the City Manager.</p></li>
+<li class="prog"><div class="prog-head"><h3>Crime Report Luncheon</h3><span class="cad">Annual</span></div><p>Public safety trends in McAllen and the region.</p></li>
+<li class="prog"><div class="prog-head"><h3>Legislative Wrap-Up Luncheon</h3><span class="cad">Annual</span></div><p>What the legislative session means for local business.</p></li>
+<li class="prog"><div class="prog-head"><h3>McAllen Day in Austin</h3><span class="cad">Annual</span></div><p>Meet state officials in Austin and advocate for McAllen's priorities.</p></li>
+</ul></section>
+<section class="cat" data-cat="visit" id="visit">
+<header class="cat-head"><h2>Visit McAllen</h2><span class="count">1</span></header>
+<p class="cat-desc">Connecting local business with visitors.</p>
+<ul class="progs">
+<li class="prog"><div class="prog-head"><h3>Scan and Save Visitor Discount Program</h3><span class="cad">Ongoing</span></div><p>Put your offer in front of convention and tournament visitors through a QR code.</p></li>
+</ul></section>
+<section class="join" aria-labelledby="join-h">
+<div><h2 id="join-h">Get the most out of it as a member.</h2><p>Most of these programs are open to Chamber members, and every membership from Community Partner up includes a ribbon cutting for your business.</p></div>
+<a href="https://forms.gle/CHQtYJaeCCnxUNzc7">Become a member</a>
+</section>
+</main>
+
+<footer>
+<span><strong>McAllen Chamber of Commerce</strong></span>
+<span>1200 Ash Ave, McAllen, TX 78501</span>
+<span>(956) 682-2871</span>
+</footer>
+
+<script>
+(function(){
+ var chips=[].slice.call(document.querySelectorAll('.chip')), cats=[].slice.call(document.querySelectorAll('.cat')), list=document.getElementById('list');
+ function show(k){
+  chips.forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.cat===k));});
+  cats.forEach(function(s){s.hidden=!(k==='all'||s.dataset.cat===k);});
+ }
+ chips.forEach(function(c){c.addEventListener('click',function(){show(c.dataset.cat);if(list.getBoundingClientRect().top<0)list.scrollIntoView({block:'start'});});});
+ var h=(location.hash||'').slice(1);
+ if(h&&document.querySelector('.cat[data-cat="'+h.replace(/[^a-z]/g,'')+'"]'))show(h);
+})();
+</script>
+</body>
+</html>
