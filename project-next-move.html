@@ -1680,7 +1680,7 @@ function buildPayload(bundle, steps, more, source){
         (s.why ? '\n   Why: ' + s.why : '') + '\n   Connect with: ' + referralText(p);
     }).join('\n\n'),
     more: names(more).join(', '),
-    plan: steps.map(function(s){ return {key:s.key, why:s.why || ''}; }),
+    plan: steps.map(function(s){ return {key:s.key, action:s.action || '', why:s.why || ''}; }),
     moreKeys: more.map(function(s){ return s.key; }),
     planSource: source,
     emailHtml: buildEmailReport(bundle, steps, more)
