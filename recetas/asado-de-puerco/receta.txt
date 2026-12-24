@@ -25,8 +25,10 @@ Foto: nota.jpg | La nota original, guardada en el celular. | Captura de una nota
   Solo sancochados, sin que se revienten. Después van a la salsa.
 
 ### Para la salsa
-- 20 chiles anchos
-  Son 4 por kilo de carne. Se limpian y desvenan antes de cocerlos.
+- 10 chiles anchos
+  Son 2 por kilo de carne. Se limpian y desvenan antes de cocerlos.
+- 10 chiles cascabel
+  Son 2 por kilo de carne. Se limpian y desvenan antes de cocerlos.
 - Los tomates de fresadilla que se cocieron con la carne
 - El caldo que se reservó de la carne
 - 1 1/2 cucharaditas de comino
@@ -50,7 +52,7 @@ Foto: nota.jpg | La nota original, guardada en el celular. | Captura de una nota
 2. **Sacar los tomates.** Los tomates de fresadilla solo se sancochan y se sacan para la salsa. No deben reventarse.
 3. **Reservar el caldo.** El agua no se consume toda. La que sobra se saca y se guarda, porque es la que sirve para licuar la salsa.
 4. **Dorar la carne.** En la misma manteca, hasta que quede bien dorada.
-5. **Cocer los chiles.** Los chiles anchos se limpian y se desvenan, y luego se cuecen 15 minutos, solo hasta que suavicen.
+5. **Cocer los chiles.** Los chiles anchos y los cascabel se limpian y se desvenan, y luego se cuecen 15 minutos, solo hasta que suavicen.
 6. **Licuar la salsa.** Van los chiles, los tomates de fresadilla, el comino, el orégano, el ajo, la sal, el vinagre de manzana y el caldo que se reservó. Se licúa muy bien y se le agrega el jugo de naranja agria.
 7. **Colar.** La salsa siempre se cuela, con paciencia.
 8. **Guisar.** La salsa colada se le vierte a la carne ya dorada. Después del primer hervor se baja a fuego medio y se deja tapado de 25 a 30 minutos, hasta que espese.
@@ -63,11 +65,6 @@ Foto: nota.jpg | La nota original, guardada en el celular. | Captura de una nota
 - El vinagre de manzana es solo la tapa del envase. Más no, porque es muy fuerte.
 - La salsa se cuela muy bien. Quedan residuos del chile y de las especias que son incómodos al comer.
 - Si no hay naranja agria fresca, sirve la embotellada marca Goya, que venden en cualquier súper.
-
-
-## Falta por anotar
-
-- Confirmar los chiles. La nota dice 4 chiles anchos por kilo, que para 5 kilos son 20. Al contestar quedó la duda de si son solo anchos.
 
 
 ## La nota original
@@ -88,3 +85,4 @@ Luego agregar la salsa, después de colarla, a la carne bien dorada, y después 
 - La nota dice hervir la carne "hasta que seque". De palabra quedó que el agua no se consume toda y la que sobra se reserva.
 - La nota pone agua en la salsa. De palabra quedó que es el caldo que se reservó de la carne.
 - La nota limpia y desvena los chiles después de cocerlos. De palabra quedó que es antes.
+- La nota dice cuatro chiles anchos por kilo. De palabra se corrigió a 2 chiles anchos y 2 chiles cascabel por kilo.
