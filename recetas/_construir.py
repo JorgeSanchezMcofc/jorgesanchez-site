@@ -46,7 +46,9 @@ CUENTAS = {
     'rajita': ('rajitas', .25), 'raja': ('rajas', .25),
     'limón': ('limones', .5), 'naranja': ('naranjas', .5),
     'diente': ('dientes', 1), 'clavo': ('clavos', 1), 'pimienta': ('pimientas', 1),
-    'tomate': ('tomates', 1), 'huevo': ('huevos', 1), 'chile': ('chiles', 1),
+    'tomate': ('tomates', 1), 'huevo': ('huevos', 1), 'chile': ('chiles', .5),
+    'chile poblano': ('chiles poblanos', .5), 'chile jalapeño': ('chiles jalapeños', .5),
+    'chile ancho': ('chiles anchos', .5),
     'hoja': ('hojas', 1), 'rama': ('ramas', 1), 'ramita': ('ramitas', 1),
     'pieza': ('piezas', 1), 'papa': ('papas', 1), 'zanahoria': ('zanahorias', 1),
     'pizca': ('pizcas', 1), 'elote': ('elotes', .5), 'calabacita': ('calabacitas', .5),
@@ -117,11 +119,11 @@ def leer_ingrediente(linea, donde):
             cola = resto[len(unidad):]
             return '<b data-t="g" data-n="%s">%s %s</b>%s <small data-t="us" data-n="%s">%s</small>' % (
                 numero(total), escrito, unidad, esc(cola), numero(total), libras(total))
-    palabra = re.match(r'[\wáéíóúñ]+', bajo)
-    if palabra:
-        p = palabra.group(0)
-        singular = p if p in CUENTAS else PLURALES.get(p)
-        if singular:
+    nombres = dict(PLURALES)
+    nombres.update({singular: singular for singular in CUENTAS})
+    for p in sorted(nombres, key=len, reverse=True):  # primero los nombres largos: 'chile poblano' antes que 'chile'
+        if sigue(p):
+            singular = nombres[p]
             plural, paso = CUENTAS[singular]
             cola = resto[len(p):]
             return '<b data-t="cuenta" data-n="%s" data-uno="%s" data-varios="%s" data-paso="%s">%s %s</b>%s' % (
