@@ -13,194 +13,185 @@
 <meta name="twitter:card" content="summary">
 <!-- Página generada desde receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
 <style>
+@font-face { font-family: "Archivo Ancha"; src: url("../letras/archivo-titulos.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("../letras/archivo-texto.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
-  /* Cuaderno viejo: papel tibio, tinta café, y el margen rojo y los renglones azules de las hojas originales.
-     Una columna angosta, toda en letra serif del sistema. La página no carga nada de fuera. */
-  --papel: #F3ECDD;
-  --hoja: #FBF7EC;
-  --tinta: #231D15;
-  --tinta-suave: #6A5F4E;
-  --margen: #A63D32;
-  --renglon: #BFCBD8;
-  --linea: #D6C9AE;
-  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --fondo: #FFFFFF; --caja: #F4F1EE; --tinta: #1A1214; --suave: #665A5C; --linea: #E2DCD8;
+  --rosa: #FF7FAE; --maiz: #FFC531; --chile: #B3202A; --negro: #1A1214;
+  --papel: #F3ECDD; --hoja: #FBF7EC; --tinta-hoja: #231D15; --margen: #A63D32; --renglon: #BFCBD8;
+  --ancha: "Archivo Ancha", "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --texto: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lado: max(1.25rem, calc((100vw - 70rem) / 2));
   color-scheme: light;
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
-    --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+    --fondo: #171113; --caja: #271D20; --tinta: #F8EFF0; --suave: #BBACAF; --linea: #3B2E32; --chile: #FF8A84; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
-  --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+  --fondo: #171113; --caja: #271D20; --tinta: #F8EFF0; --suave: #BBACAF; --linea: #3B2E32; --chile: #FF8A84; color-scheme: dark;
 }
-
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--papel); color: var(--tinta);
-  font-family: var(--letra); font-size: 1.125rem; line-height: 1.6;
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 1.0625rem/1.55 var(--texto); overflow-x: clip; }
+a { color: inherit; }
+img, svg { max-width: 100%; }
+.piezas { position: absolute; }
+[hidden] { display: none !important; }
+h1, h2 { font-family: var(--ancha); font-weight: 800; line-height: 1.04; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.cara {
+  flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  background: var(--maiz); color: var(--negro); font: 700 .8125rem/1 var(--texto);
 }
-main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-a { color: var(--margen); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--margen); outline-offset: 3px; }
+.tipo {
+  display: inline-block; padding: .4rem .75rem; border-radius: 99px; background: #fff; color: var(--negro);
+  font: 600 .875rem/1 var(--texto);
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-h1 {
-  font-size: clamp(2.5rem, 10vw, 3.75rem); line-height: 1.05; font-weight: 700;
-  letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance;
+.cabeza { background: var(--color, var(--rosa)); color: var(--negro); }
+.miga { margin: 0; padding: 1rem var(--lado); }
+.miga a {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 99px;
+  background: #fff; color: var(--negro); font-weight: 600; text-decoration: none;
 }
-h2 {
-  font-size: 2rem; line-height: 1.2; font-weight: 400; font-style: italic;
-  margin: 3.25rem 0 1rem; text-wrap: balance;
-}
-h3 {
-  font-size: 1.15rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
-  color: var(--margen); margin: 0 0 .25rem;
-}
-
-.miga { font-size: 1rem; font-style: italic; margin: 0 0 2rem; }
-.miga a { text-decoration: none; }
-.miga a:hover { text-decoration: underline; }
-
-.datos {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem;
-  margin: 0; padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
-}
-.datos div { min-width: 0; }
-.datos dt { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); line-height: 1.3; }
-.datos dd { margin: .1rem 0 0; font-weight: 700; }
-.datos dd small { display: block; font-weight: 400; font-style: italic; font-size: .95rem; color: var(--tinta-suave); line-height: 1.35; }
-@media (min-width: 40rem) {
-  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+.miga a:focus-visible { outline-color: var(--negro); }
+.titular { padding: .75rem var(--lado) 2rem; }
+.titular h1 { font-size: clamp(2.25rem, 8.6vw, 4.75rem); margin: .9rem 0 1.1rem; overflow-wrap: break-word; }
+.autor { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .75rem; align-items: center; margin: 0; }
+.autor .cara { width: 2.9rem; height: 2.9rem; background: var(--negro); color: #fff; font-size: 1rem; }
+.autor b { display: block; font-size: 1.125rem; line-height: 1.25; }
+.autor small { display: block; font-size: .9375rem; line-height: 1.35; }
+.platillo { margin: 0; }
+.platillo img, .platillo svg { display: block; width: 100%; height: clamp(17rem, 78vw, 34rem); object-fit: cover; }
+@media (min-width: 52rem) {
+  .cabeza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .miga, .titular { padding-right: 2.5rem; }
+  .titular { align-self: center; padding-bottom: 3.5rem; }
+  .titular h1 { font-size: clamp(2.5rem, 4.6vw, 4.5rem); }
+  .platillo { grid-column: 2; grid-row: 1 / 3; }
+  .platillo img, .platillo svg { height: 100%; min-height: 34rem; max-height: 44rem; }
 }
 
-.historia { margin: 1.5rem 0 0; }
-.platillo { margin-top: 1.75rem; }
-.platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
+.datos { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; margin: 0; padding: 1.4rem var(--lado); border-bottom: 1px solid var(--linea); }
+.datos dt { color: var(--suave); font-size: .9375rem; line-height: 1.3; }
+.datos dd { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.banda { padding: clamp(2rem, 5vw, 3.75rem) var(--lado) 0; }
+.banda h2 { font-size: clamp(1.75rem, 6vw, 2.75rem); margin-bottom: 1.25rem; }
+.historia { font-size: 1.25rem; line-height: 1.5; max-width: 40rem; margin: 0; }
+.historia + .historia { margin-top: 1rem; }
 
-.secretos { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
-.secretos li::marker { color: var(--margen); }
-
-.pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
-.pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
-.pendiente li { margin: .25rem 0; }
-
-.porciones { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.2rem; }
-.porciones button {
-  width: 2.75rem; height: 2.75rem; border: 1px solid var(--tinta); border-radius: 50%;
-  background: var(--hoja); color: var(--tinta); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
-}
+.porciones { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem; border-radius: 99px; background: var(--maiz); color: var(--negro); font-size: 1.125rem; font-weight: 600; }
+.porciones button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--negro); color: #fff; font: 600 1.5rem/1 var(--texto); cursor: pointer; }
+.porciones label { padding-left: .5rem; }
+.porciones .unidad { padding-right: .5rem; }
 .porciones input {
-  width: 4.75rem; height: 2.75rem; text-align: center; font: inherit; font-weight: 700; font-size: 1.35rem;
-  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
-  -moz-appearance: textfield; appearance: textfield;
+  width: 3.5rem; height: 2.75rem; padding: 0; text-align: center; font: 700 1.375rem/1 var(--texto); color: var(--negro);
+  background: none; border: 0; border-radius: .5rem; -moz-appearance: textfield; appearance: textfield;
 }
 .porciones input::-webkit-outer-spin-button, .porciones input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.aviso { font-size: 1rem; font-style: italic; color: var(--tinta-suave); margin: 0 0 1.75rem; }
-.aviso button {
-  font: inherit; font-style: normal; color: var(--margen); background: none; border: 0; padding: 0;
-  text-decoration: underline; cursor: pointer;
-}
+.aviso { margin: .8rem 0 1.75rem; color: var(--suave); max-width: 40rem; }
+.aviso button { padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
-.grupos { display: grid; gap: 1.75rem 2.5rem; }
-@media (min-width: 40rem) {
-  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.grupos > div { min-width: 0; }
-.grupos .de-grupo { font-size: .95rem; font-style: italic; color: var(--tinta-suave); line-height: 1.4; margin: 0 0 .35rem; }
+.grupos { display: grid; gap: 1rem; }
+@media (min-width: 46rem) { .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.grupos > div { background: var(--caja); border-radius: 1.25rem; padding: 1.25rem 1.25rem .6rem; }
+h3 { margin: 0 0 .35rem; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.de-grupo { margin: 0 0 .35rem; color: var(--suave); }
 .grupos ul { list-style: none; margin: 0; padding: 0; }
-.grupos li { padding: .45rem 0; border-bottom: 1px solid var(--renglon); }
+.grupos li { padding: .65rem 0; border-top: 1px solid var(--linea); }
 .grupos li b { font-variant-numeric: tabular-nums; }
-.grupos li small { color: var(--tinta-suave); font-size: .95rem; }
-.grupos li small.n { display: block; font-style: italic; line-height: 1.4; margin-top: .1rem; }
+.grupos small { color: var(--suave); font-size: .9375rem; }
+.grupos small.n { display: block; line-height: 1.4; }
 
-.pasos { margin: 0; padding-left: 1.6rem; display: grid; gap: 1rem; }
-.pasos li { padding-left: .25rem; }
-.pasos li::marker { font-style: italic; font-weight: 700; color: var(--margen); }
-
-.fotos { display: grid; gap: 1.25rem; margin: 0 0 2rem; }
-@media (min-width: 40rem) {
-  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pasos { list-style: none; counter-reset: paso; margin: 0; padding: 0; display: grid; gap: 1.5rem; max-width: 46rem; }
+.pasos li { counter-increment: paso; position: relative; padding-left: 3.75rem; font-size: 1.125rem; }
+.pasos li::before {
+  content: counter(paso); position: absolute; left: 0; top: -.2rem; display: grid; place-items: center;
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--maiz); color: var(--negro); font: 800 1.125rem/1 var(--ancha);
 }
-figure { margin: 0; }
-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 2px; }
-figcaption { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin-top: .45rem; }
+.pasos li > b:first-child { display: block; font-size: 1.25rem; line-height: 1.3; }
+.secretos { margin: 0; padding: 0; list-style: none; display: grid; gap: .75rem; max-width: 46rem; }
+.secretos li { padding: 1rem 1.25rem; border-radius: 1.25rem; background: var(--rosa); color: var(--negro); }
+.pendiente > div { padding: 1.25rem; border: 2px dashed var(--chile); border-radius: 1.25rem; max-width: 46rem; }
+.pendiente ul { margin: 0; padding-left: 1.2rem; }
 
-/* La transcripción va en una hoja rayada: renglones azules y margen rojo, como el cuaderno. */
+/* El original se queda como cuaderno: papel tibio, renglones azules y margen rojo. */
+.original { margin-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: clamp(2.5rem, 6vw, 4.5rem); background: var(--papel); color: var(--tinta-hoja); }
+.fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin: 0 0 2rem; }
+.fotos figure { margin: 0; max-width: 34rem; }
+.fotos img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+figcaption { margin-top: .5rem; font-size: .9375rem; }
 .hoja {
-  --alto: 2rem;
+  --alto: 2rem; max-width: 46rem; padding: 1rem 1rem 2rem 2.6rem; border-radius: 1rem; line-height: var(--alto);
   background-color: var(--hoja);
   background-image:
     linear-gradient(to right, transparent 1.6rem, var(--margen) 1.6rem, var(--margen) calc(1.6rem + 1px), transparent calc(1.6rem + 1px)),
     linear-gradient(to bottom, var(--renglon) 1px, transparent 1px);
-  background-size: 100% 100%, 100% var(--alto);
-  background-position: 0 0, 0 calc(1rem + 1.6rem);
-  border: 1px solid var(--linea); border-radius: 2px;
-  padding: 1rem 1rem 2rem 2.4rem; line-height: var(--alto);
+  background-size: 100% 100%, 100% var(--alto); background-position: 0 0, 0 calc(1rem + 1.6rem);
 }
 .hoja p { margin: 0 0 var(--alto); }
 .hoja > :last-child { margin-bottom: 0; }
-.hoja .nota { font-style: italic; font-size: .9rem; color: var(--tinta-suave); }
-
-footer {
-  margin-top: 3rem; padding-top: 1.25rem; border-top: 3px double var(--tinta-suave);
-  font-size: .95rem; font-style: italic; color: var(--tinta-suave);
-}
-footer p { margin: 0 0 .6rem; }
-footer p:last-child { font-style: normal; }
+.hoja .nota { font-style: italic; font-size: .9375rem; color: #6A5F4E; }
+footer { padding: 2rem var(--lado) 4rem; color: var(--suave); font-size: .9375rem; }
+footer p { margin: 0 0 .7rem; max-width: 46rem; }
 
 @media print {
-  :root, :root[data-theme] {
-    --papel: #fff; --hoja: #fff; --tinta: #000; --tinta-suave: #444; --margen: #000; --renglon: #bbb; --linea: #bbb;
-  }
+  :root, :root[data-theme] { --fondo: #fff; --caja: #fff; --tinta: #000; --suave: #444; --linea: #bbb; --papel: #fff; --hoja: #fff; --lado: 0; }
   body { font-size: 10.5pt; line-height: 1.45; }
-  main { max-width: none; padding: 0; }
+  .cabeza { display: block; background: none; }
   .miga, .platillo, .porciones button, .aviso button { display: none; }
-  .porciones input { border: 0; width: 3rem; height: auto; background: none; }
-  h1 { font-size: 26pt; margin-bottom: 12pt; }
-  h2 { margin: 18pt 0 8pt; break-after: avoid; }
-  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
-  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt 24pt; }
+  .porciones { background: none; padding: 0; }
+  .titular { padding: 0 0 8pt; }
+  .titular h1 { font-size: 26pt; }
+  .banda { padding-top: 14pt; }
+  .banda h2 { font-size: 16pt; margin-bottom: 6pt; break-after: avoid; }
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grupos > div { padding: 0; }
   .grupos li { padding: 3pt 0; }
   .pasos { gap: 6pt; }
+  .pasos li { font-size: inherit; }
   .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   li, figure { break-inside: avoid; }
-  .original { break-before: page; }
-  .hoja { background-image: none; padding: 0; border: 0; line-height: 1.6; }
-  .hoja p { margin-bottom: 8pt; }
-  a { color: inherit; text-decoration: none; }
+  .original { break-before: page; margin: 0; }
+  .hoja { background-image: none; padding: 0; line-height: 1.6; }
 }
 </style>
 </head>
 <body>
 <main>
-  <p class="miga"><a href="../">Recetas de la familia</a></p>
-  <h1>Relleno Navideño</h1>
+<article class="receta">
+  <header class="cabeza">
+    <p class="miga"><a href="../">Todas las recetas</a></p>
+    <div class="titular">
+      <span class="tipo">Navidad</span>
+      <h1>Relleno Navideño</h1>
+      <p class="autor"><span class="cara" aria-hidden="true">GA</span><span><b>Doña Gloria Alanís Rodríguez</b><small>De El Cercado, Nuevo León. Abuela de Jorge Antonio Sanchez.</small></span></p>
+    </div>
+    <figure class="platillo"><a href="platillo.jpg"><img src="platillo.jpg" width="1932" height="2576" alt="Olla con el relleno navideño ya hecho: carne picada en salsa de tomate con ciruela pasa, aceitunas y morrón."></a></figure>
+  </header>
   <dl class="datos">
-    <div><dt>Autora</dt><dd>Doña Gloria Alanís Rodríguez <small>De El Cercado, Nuevo León. Abuela de Jorge Antonio Sanchez.</small></dd></div>
     <div><dt>Año</dt><dd>1945</dd></div>
     <div><dt>Rinde</dt><dd>25 personas</dd></div>
     <div><dt>Letra del cuaderno</dt><dd>Edith Codina</dd></div>
+    <div><dt>Foto</dt><dd>El relleno terminado. Diciembre de 2026.</dd></div>
   </dl>
-  <p class="historia">Doña Gloria lo hacía todas las Navidades. La receta se la pasó su mamá, Doña Genoveva Rodríguez. Es para rellenar el pavo, y al día siguiente se come en tortas.</p>
+  <section class="banda">
+    <p class="historia">Doña Gloria lo hacía todas las Navidades. La receta se la pasó su mamá, Doña Genoveva Rodríguez. Es para rellenar el pavo, y al día siguiente se come en tortas.</p>
+  </section>
 
-  <figure class="platillo">
-    <a href="platillo.jpg"><img src="platillo.jpg" width="1932" height="2576" alt="Olla con el relleno navideño ya hecho: carne picada en salsa de tomate con ciruela pasa, aceitunas y morrón."></a>
-    <figcaption>El relleno terminado. Diciembre de 2026.</figcaption>
-  </figure>
-
-  <section>
+  <section class="banda">
     <h2>Ingredientes</h2>
-    <div class="porciones" id="porciones" data-base="25" data-rinde="25 personas" data-uno="persona" data-varios="personas" hidden>
-      <label for="cuantos">Para</label>
-      <button type="button" id="menos" aria-label="Una menos">−</button>
-      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="25">
-      <button type="button" id="mas" aria-label="Una más">+</button>
-      <span id="unidad">personas</span>
+    <div class="porciones" data-base="25" data-rinde="25 personas" data-uno="persona" data-varios="personas" hidden>
+      <button type="button" class="menos" aria-label="Una menos">−</button>
+      <label for="cuantos-relleno-navideno">Para</label>
+      <input id="cuantos-relleno-navideno" type="number" inputmode="numeric" min="1" max="500" step="1" value="25">
+      <span class="unidad">personas</span>
+      <button type="button" class="mas" aria-label="Una más">+</button>
     </div>
-    <p class="aviso" id="aviso" aria-live="polite" hidden></p>
+    <p class="aviso" aria-live="polite" hidden></p>
     <div class="grupos">
       <div>
         <h3>Carnes</h3>
@@ -247,7 +238,7 @@ footer p:last-child { font-style: normal; }
     </div>
   </section>
 
-  <section>
+  <section class="banda">
     <h2>Preparación</h2>
     <ol class="pasos">
       <li><b>Cocer las carnes.</b> El puerco y la pulpa negra se cuecen por separado, cada uno en su olla, con sal, cebolla, ajo y consomé de pollo, en poca agua, como 2 horas. Se guarda el caldo. La cebolla no va al relleno.</li>
@@ -261,11 +252,11 @@ footer p:last-child { font-style: normal; }
     </ol>
   </section>
 
-  <section class="original">
+  <section class="banda original">
     <h2>El cuaderno original</h2>
     <div class="fotos">
       <figure>
-        <a href="cuaderno-1.jpg"><img src="cuaderno-1.jpg" width="1932" height="2576" alt="Primera página del cuaderno, escrita a mano: Relleno Navideño, lista de ingredientes, especias y los primeros pasos."></a>
+        <a href="cuaderno-1.jpg"><img src="cuaderno-1.jpg" width="1932" height="2576" loading="lazy" alt="Primera página del cuaderno, escrita a mano: Relleno Navideño, lista de ingredientes, especias y los primeros pasos."></a>
         <figcaption>Página 1. Ingredientes, especias y el cocimiento.</figcaption>
       </figure>
       <figure>
@@ -304,20 +295,21 @@ footer p:last-child { font-style: normal; }
     <p>El cuaderno también trae apuntes de gravy y de pavo que no son parte de esta receta.</p>
     <p><a href="receta.txt">La receta en texto plano</a></p>
   </footer>
+</article>
 
 </main>
 <script>
-(function () {
+Array.prototype.forEach.call(document.querySelectorAll('.receta'), function (receta) {
   // Ajusta las cantidades al número de personas. Cada cantidad trae su valor original en data-n.
-  var caja = document.getElementById('porciones');
+  var caja = receta.querySelector('.porciones');
   if (!caja) return;
   var BASE = parseInt(caja.getAttribute('data-base'), 10);
   var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
   var RINDE = caja.getAttribute('data-rinde');
-  var campo = document.getElementById('cuantos');
-  var unidad = document.getElementById('unidad');
-  var aviso = document.getElementById('aviso');
-  var piezas = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  var campo = caja.querySelector('input');
+  var unidad = caja.querySelector('.unidad');
+  var aviso = receta.querySelector('.aviso');
+  var piezas = Array.prototype.slice.call(receta.querySelectorAll('[data-n]'));
   piezas.forEach(function (el) { el.setAttribute('data-original', el.textContent); });
 
   var GLIFO = { 25: '\u00BC', 50: '\u00BD', 75: '\u00BE' };
@@ -395,17 +387,17 @@ footer p:last-child { font-style: normal; }
   }
   campo.addEventListener('input', function () { var n = leer(); if (n) poner(n); });
   campo.addEventListener('change', function () { var n = leer() || BASE; campo.value = n; poner(n); });
-  document.getElementById('menos').addEventListener('click', function () {
+  caja.querySelector('.menos').addEventListener('click', function () {
     var n = Math.max(1, (leer() || BASE) - 1); campo.value = n; poner(n);
   });
-  document.getElementById('mas').addEventListener('click', function () {
+  caja.querySelector('.mas').addEventListener('click', function () {
     var n = Math.min(500, (leer() || BASE) + 1); campo.value = n; poner(n);
   });
   campo.value = BASE;
   caja.hidden = false;
   aviso.hidden = false;
   poner(BASE);
-})();
+});
 </script>
 </body>
 </html>

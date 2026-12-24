@@ -12,6 +12,9 @@ Cada receta vive en su propia carpeta:
                    índice y cuando se comparte el link.
   index.html       la página. Se genera sola a partir de receta.txt.
 
+Los colores y las letras están en _estilo.py, y los dibujos de las recetas
+que todavía no tienen foto, en _dibujos.py. La letra vive en letras/.
+
 El programa recetas/_construir.py lee todos los receta.txt y escribe la
 página de cada receta y el índice general (recetas/index.html), con su
 buscador. Las páginas no cargan nada de fuera: ni fuentes, ni programas.
@@ -33,7 +36,7 @@ Cómo se escribe un receta.txt
 
   # Nombre de la receta
   Autora, Parentesco, Año, Rinde, Contada por, Letra del cuaderno, Tipo,
-  Platillo, Foto
+  Dibujo, Platillo, Foto
   ## Historia            unas líneas sobre la receta y quien la hacía
   ## Ingredientes        grupos con ### y un renglón por ingrediente con "- "
   ## Preparación         pasos numerados
@@ -45,7 +48,9 @@ Cómo se escribe un receta.txt
 Lo que no se sabe se deja sin poner. No se inventa.
 
 Los ingredientes que empiezan con número se ajustan al número de personas.
-"Tipo" y "Autora" son los dos modos de ordenar el índice.
+"Tipo" y "Autora" son los dos filtros del índice.
+"Dibujo" es el que sale mientras no hay foto: chile-ancho, calabacita, caldo,
+camaron, pan-de-elote o cazuela. Con foto del platillo, el dibujo ya no sale.
 
 Si algún día el sitio deja de existir, esta carpeta completa se puede
 copiar a cualquier computadora y abrirse sin internet.
