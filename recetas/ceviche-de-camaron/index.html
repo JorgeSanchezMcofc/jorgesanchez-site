@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceviche de Camarón de Jorge Antonio Sanchez</title>
+<meta name="description" content="Ceviche de Camarón, receta de Jorge Antonio Sanchez (2009). Con la foto del original y su transcripción.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ceviche de Camarón de Jorge Antonio Sanchez">
+<meta property="og:description" content="Ceviche de Camarón, receta de Jorge Antonio Sanchez (2009). Con la foto del original y su transcripción.">
+<meta property="og:url" content="https://jorgesanchez.me/recetas/ceviche-de-camaron/">
+<meta name="twitter:card" content="summary">
+<!-- Página generada desde receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
+<style>
+:root {
+  /* Cuaderno viejo: papel tibio, tinta café, y el margen rojo y los renglones azules de las hojas originales.
+     Una columna angosta, toda en letra serif del sistema. La página no carga nada de fuera. */
+  --papel: #F3ECDD;
+  --hoja: #FBF7EC;
+  --tinta: #231D15;
+  --tinta-suave: #6A5F4E;
+  --margen: #A63D32;
+  --renglon: #BFCBD8;
+  --linea: #D6C9AE;
+  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+    --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+  --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--letra); font-size: 1.125rem; line-height: 1.6;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+a { color: var(--margen); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--margen); outline-offset: 3px; }
+
+h1 {
+  font-size: clamp(2.5rem, 10vw, 3.75rem); line-height: 1.05; font-weight: 700;
+  letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance;
+}
+h2 {
+  font-size: 2rem; line-height: 1.2; font-weight: 400; font-style: italic;
+  margin: 3.25rem 0 1rem; text-wrap: balance;
+}
+h3 {
+  font-size: 1.15rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
+  color: var(--margen); margin: 0 0 .25rem;
+}
+
+.miga { font-size: 1rem; font-style: italic; margin: 0 0 2rem; }
+.miga a { text-decoration: none; }
+.miga a:hover { text-decoration: underline; }
+
+.datos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem;
+  margin: 0; padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
+}
+.datos div { min-width: 0; }
+.datos dt { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); line-height: 1.3; }
+.datos dd { margin: .1rem 0 0; font-weight: 700; }
+.datos dd small { display: block; font-weight: 400; font-style: italic; font-size: .95rem; color: var(--tinta-suave); line-height: 1.35; }
+@media (min-width: 40rem) {
+  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+}
+
+.historia { margin: 1.5rem 0 0; }
+.platillo { margin-top: 1.75rem; }
+.platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.secretos { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.secretos li::marker { color: var(--margen); }
+
+.pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
+.pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+.pendiente li { margin: .25rem 0; }
+
+.porciones { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.2rem; }
+.porciones button {
+  width: 2.75rem; height: 2.75rem; border: 1px solid var(--tinta); border-radius: 50%;
+  background: var(--hoja); color: var(--tinta); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.porciones input {
+  width: 4.75rem; height: 2.75rem; text-align: center; font: inherit; font-weight: 700; font-size: 1.35rem;
+  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.porciones input::-webkit-outer-spin-button, .porciones input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.aviso { font-size: 1rem; font-style: italic; color: var(--tinta-suave); margin: 0 0 1.75rem; }
+.aviso button {
+  font: inherit; font-style: normal; color: var(--margen); background: none; border: 0; padding: 0;
+  text-decoration: underline; cursor: pointer;
+}
+
+.grupos { display: grid; gap: 1.75rem 2.5rem; }
+@media (min-width: 40rem) {
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.grupos > div { min-width: 0; }
+.grupos .de-grupo { font-size: .95rem; font-style: italic; color: var(--tinta-suave); line-height: 1.4; margin: 0 0 .35rem; }
+.grupos ul { list-style: none; margin: 0; padding: 0; }
+.grupos li { padding: .45rem 0; border-bottom: 1px solid var(--renglon); }
+.grupos li b { font-variant-numeric: tabular-nums; }
+.grupos li small { color: var(--tinta-suave); font-size: .95rem; }
+.grupos li small.n { display: block; font-style: italic; line-height: 1.4; margin-top: .1rem; }
+
+.pasos { margin: 0; padding-left: 1.6rem; display: grid; gap: 1rem; }
+.pasos li { padding-left: .25rem; }
+.pasos li::marker { font-style: italic; font-weight: 700; color: var(--margen); }
+
+.fotos { display: grid; gap: 1.25rem; margin: 0 0 2rem; }
+@media (min-width: 40rem) {
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 2px; }
+figcaption { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin-top: .45rem; }
+
+/* La transcripción va en una hoja rayada: renglones azules y margen rojo, como el cuaderno. */
+.hoja {
+  --alto: 2rem;
+  background-color: var(--hoja);
+  background-image:
+    linear-gradient(to right, transparent 1.6rem, var(--margen) 1.6rem, var(--margen) calc(1.6rem + 1px), transparent calc(1.6rem + 1px)),
+    linear-gradient(to bottom, var(--renglon) 1px, transparent 1px);
+  background-size: 100% 100%, 100% var(--alto);
+  background-position: 0 0, 0 calc(1rem + 1.6rem);
+  border: 1px solid var(--linea); border-radius: 2px;
+  padding: 1rem 1rem 2rem 2.4rem; line-height: var(--alto);
+}
+.hoja p { margin: 0 0 var(--alto); }
+.hoja > :last-child { margin-bottom: 0; }
+.hoja .nota { font-style: italic; font-size: .9rem; color: var(--tinta-suave); }
+
+footer {
+  margin-top: 3rem; padding-top: 1.25rem; border-top: 3px double var(--tinta-suave);
+  font-size: .95rem; font-style: italic; color: var(--tinta-suave);
+}
+footer p { margin: 0 0 .6rem; }
+footer p:last-child { font-style: normal; }
+
+@media print {
+  :root, :root[data-theme] {
+    --papel: #fff; --hoja: #fff; --tinta: #000; --tinta-suave: #444; --margen: #000; --renglon: #bbb; --linea: #bbb;
+  }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  main { max-width: none; padding: 0; }
+  .miga, .platillo, .porciones button, .aviso button { display: none; }
+  .porciones input { border: 0; width: 3rem; height: auto; background: none; }
+  h1 { font-size: 26pt; margin-bottom: 12pt; }
+  h2 { margin: 18pt 0 8pt; break-after: avoid; }
+  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt 24pt; }
+  .grupos li { padding: 3pt 0; }
+  .pasos { gap: 6pt; }
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li, figure { break-inside: avoid; }
+  .original { break-before: page; }
+  .hoja { background-image: none; padding: 0; border: 0; line-height: 1.6; }
+  .hoja p { margin-bottom: 8pt; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="miga"><a href="../">Recetas de la familia</a></p>
+  <h1>Ceviche de Camarón</h1>
+  <dl class="datos">
+    <div><dt>Autor</dt><dd>Jorge Antonio Sanchez</dd></div>
+    <div><dt>Año</dt><dd>2009</dd></div>
+    <div><dt>Rinde</dt><dd>8 personas</dd></div>
+  </dl>
+
+  <section>
+    <h2>Ingredientes</h2>
+    <div class="porciones" id="porciones" data-base="8" data-rinde="8 personas" data-uno="persona" data-varios="personas" hidden>
+      <label for="cuantos">Para</label>
+      <button type="button" id="menos" aria-label="Una menos">−</button>
+      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="8">
+      <button type="button" id="mas" aria-label="Una más">+</button>
+      <span id="unidad">personas</span>
+    </div>
+    <p class="aviso" id="aviso" aria-live="polite" hidden></p>
+    <div class="grupos">
+      <div>
+        <h3>Para cocer el camarón</h3>
+        <ul>
+          <li><b data-t="g" data-n="1000">1 kg</b> de camarón <small data-t="us" data-n="1000">(2.2 lb)</small><small class="n">Mediano, fresco y crudo, con cáscara y con cabeza.</small></li>
+          <li><b data-t="cuenta" data-n="1" data-uno="cabeza" data-varios="cabezas" data-paso="0.25">1 cabeza</b> de ajo</li>
+          <li><b data-t="cuenta" data-n="0.25" data-uno="cebolla" data-varios="cebollas" data-paso="0.25">¼ cebolla</b></li>
+          <li><b data-t="cda" data-n="1.5">1½ cucharadas</b> de sal</li>
+          <li>Agua, para hervir</li>
+          <li>Agua fría con hielo, en una palangana</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para marinar</h3>
+        <ul>
+          <li><b data-t="cuenta" data-n="0.25" data-uno="cebolla morada" data-varios="cebollas moradas" data-paso="0.25">¼ cebolla morada</b><small class="n">Finamente picada.</small></li>
+          <li><b data-t="cuenta" data-n="5" data-uno="limón" data-varios="limones" data-paso="0.5">5 limones</b><small class="n">Chicos, mexicanos. El jugo.</small></li>
+          <li>Sal, al gusto</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Las verduras</h3>
+        <ul>
+          <li><b data-t="cuenta" data-n="4" data-uno="tomate" data-varios="tomates" data-paso="1">4 tomates</b><small class="n">Rojos, en cubos y sin semilla.</small></li>
+          <li><b data-t="cuenta" data-n="3" data-uno="pepino" data-varios="pepinos" data-paso="0.5">3 pepinos</b><small class="n">Pelados, en cubos y sin semilla.</small></li>
+          <li><b data-t="cuenta" data-n="2" data-uno="chile jalapeño" data-varios="chiles jalapeños" data-paso="0.5">2 chiles jalapeños</b><small class="n">Sin semilla y picados finos.</small></li>
+          <li><b data-t="cuenta" data-n="2" data-uno="varita" data-varios="varitas" data-paso="0.5">2 varitas</b> de apio<small class="n">Finamente picadas.</small></li>
+          <li>Cilantro, la pura hoja sin el tallo<small class="n">Picado grande: cada hoja en 2 o 3 partes. Falta confirmar si es medio manojo o un cuarto.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para sazonar</h3>
+        <ul>
+          <li>Sal de grano, al gusto</li>
+          <li>Tajín, al gusto</li>
+          <li><b data-t="cda" data-n="0.5">1½ cucharaditas</b> de aceite de oliva</li>
+          <li><b data-t="cda" data-n="4">4 cucharadas</b> de mayonesa<small class="n">Pueden ser 5. Marca Hellmann&#x27;s.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Al final</h3>
+        <ul>
+          <li><b data-t="cuenta" data-n="0.5" data-uno="naranja" data-varios="naranjas" data-paso="0.5">½ naranja</b><small class="n">Dulce. El jugo.</small></li>
+          <li><b data-t="cuenta" data-n="2" data-uno="aguacate" data-varios="aguacates" data-paso="0.5">2 aguacates</b><small class="n">En cubos grandes.</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preparación</h2>
+    <ol class="pasos">
+      <li><b>Hervir el agua.</b> Con el ajo, la cebolla y la sal. Se menea muy bien para que el agua quede salada. Una vez que hierve, se deja hervir 10 minutos.</li>
+      <li><b>Preparar el hielo.</b> Se deja lista la palangana con agua fría y hielo, y un colador.</li>
+      <li><b>Cocer el camarón.</b> El camarón se lava y se echa al agua hirviendo, con cáscara y con cabeza. Se cuentan 5 minutos. Queda completamente rojo.</li>
+      <li><b>Detener la cocción.</b> Se tira el agua caliente en el colador y el camarón se pasa de inmediato a la palangana con agua fría y hielo.</li>
+      <li><b>Pelar y cortar.</b> El camarón se pela y se parte en cubos grandes: cada camarón en 3 partes.</li>
+      <li><b>Marinar.</b> El camarón se pone con la cebolla morada, el jugo de los limones y sal al gusto, extendido en un tóper, en el congelador. Son 40 minutos, 50 como máximo, revolviendo cada 20.</li>
+      <li><b>Cortar las verduras.</b> Mientras tanto se cortan el tomate, el jalapeño, el pepino, el apio y el cilantro.</li>
+      <li><b>Sazonar las verduras.</b> Se les pone la sal de grano, el Tajín, el aceite de oliva y la mayonesa. Se revuelve hasta integrar y se rectifica la sal.</li>
+      <li><b>Escurrir.</b> Pasados los 40 minutos, el camarón y la cebolla morada se escurren muy bien. El jugo de limón se tira.</li>
+      <li><b>Integrar.</b> El camarón y la cebolla se integran a las verduras. Se agrega el jugo de naranja y se revuelve todo.</li>
+      <li><b>Enfriar.</b> Al refrigerador, por lo menos de 20 a 30 minutos, para que se integren los sabores.</li>
+      <li><b>Agregar el aguacate.</b> Hasta el momento de servir. Se parte a la mitad, se le quita el hueso, se corta en cubos grandes y se saca con una cuchara.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Secretos</h2>
+    <ul class="secretos">
+      <li>El camarón se cuece con cáscara y con cabeza. Eso es lo que le da el sabor.</li>
+      <li>El agua con hielo detiene la cocción. Si no, el camarón se sigue cociendo, queda aguado y no sabe igual.</li>
+      <li>La cebolla morada va con el camarón, el limón y la sal, para que se curta. No va con el resto de las verduras.</li>
+      <li>El camarón se escurre muy bien antes de juntarlo. Si se vacía con todo y limón, queda muy ácido.</li>
+      <li>La sal se reparte: en el agua donde se cuece, en el marinado y en las verduras. No se pone toda en un solo paso, porque es difícil calcular.</li>
+      <li>El aguacate se pone hasta servir, para que no se ponga negro tan rápido y dure más.</li>
+    </ul>
+  </section>
+
+  <aside class="pendiente">
+    <h3>Falta por anotar</h3>
+    <ul>
+      <li>Cuánto cilantro lleva. De palabra quedó entre medio manojo y un cuarto.</li>
+      <li>Con qué se sirve.</li>
+    </ul>
+  </aside>
+
+  <section class="original">
+    <h2>Las notas originales</h2>
+    <div class="fotos">
+      <figure>
+        <a href="nota-1.jpg"><img src="nota-1.jpg" width="956" height="1600" alt="Captura de una nota de celular con los ingredientes del ceviche de camarón y los primeros pasos."></a>
+        <figcaption>Nota 1. Los ingredientes y el marinado.</figcaption>
+      </figure>
+      <figure>
+        <a href="nota-2.jpg"><img src="nota-2.jpg" width="909" height="1600" loading="lazy" alt="Captura de una nota de celular con los pasos para cortar las verduras y armar el ceviche."></a>
+        <figcaption>Nota 2. Las verduras y el armado.</figcaption>
+      </figure>
+    </div>
+    <h3>Transcripción</h3>
+    <div class="hoja">
+      <p><b>Ceviche de Camarón</b></p>
+      <p><b>Ingredientes</b><br>
+        1. Un kilo de camarón<br>
+        2. 1/4 de cebolla morada<br>
+        3. Cuatro tomates rojos<br>
+        4. Tres pepinos<br>
+        5. Dos chiles jalapeños<br>
+        6. Dos varitas de apio<br>
+        7. Dos aguacates<br>
+        8. Cinco limones<br>
+        9. Cilantro<br>
+        10. Media naranja<br>
+        11. Sal<br>
+        12. Tajín<br>
+        13. Mayonesa<br>
+        14. Aceite de oliva</p>
+      <p>Cortar en cubos los camarones<br>
+        Cortar la cebolla morada<br>
+        Poner el jugo de limones en la cebolla y los camarones<br>
+        Agregar sal y ponerlos a marinar en un tóper extendido en el congelador y revolver cada 20 minutos</p>
+      <p><b>Cortar todo</b><br>
+        1. Tomates en cubos<br>
+        2. Chile jalapeño<br>
+        3. Pepino, en cubos sin semilla<br>
+        4. Apio, finamente picado<br>
+        5. Cilantro no muy picado<br>
+        6. Poner sal de grano<br>
+        7. Poner Tajín, no mucho<br>
+        8. Poco de aceite de oliva<br>
+        9. Agregar suficiente mayonesa<br>
+        10. Revolver y rectificar sabor por si le falta más sal<br>
+        11. Después de 40 minutos mínimo de tener los camarones en el frío marinando, integrar los camarones y cebolla morada con el resto de las verduras, pero antes de ponerlos hay que escurrir muy bien los camarones y la cebolla morada de limón, porque si no, después te quedan muy ácidos <span class="nota">La nota dice “las voy morada”.</span><br>
+        12. Revolver muy bien, agregar el aguacate en cubos y agregar el jugo de media naranja<br>
+        13. Volver a meter al refri por 20 minutos para que se integren todos los sabores</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Transcrita en diciembre de 2026 a partir de dos notas guardadas en el celular. La ortografía está corregida y las palabras son las de las notas. En la primera nota los pasos empiezan con &quot;0)&quot; y aquí se quitó.</p>
+    <p>La nota no dice cómo cocer el camarón. Ese paso, las cantidades que faltaban y los secretos los contó Jorge Antonio Sanchez de palabra en diciembre de 2026.</p>
+    <p>La nota dice &quot;40 minutos mínimo&quot; de marinado. De palabra quedó que son 40 y máximo 50.</p>
+    <p>La nota pone el aguacate antes del reposo en el refrigerador. De palabra quedó que es mejor ponerlo hasta servir.</p>
+    <p><a href="receta.txt">La receta en texto plano</a></p>
+  </footer>
+
+</main>
+<script>
+(function () {
+  // Ajusta las cantidades al número de personas. Cada cantidad trae su valor original en data-n.
+  var caja = document.getElementById('porciones');
+  if (!caja) return;
+  var BASE = parseInt(caja.getAttribute('data-base'), 10);
+  var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
+  var RINDE = caja.getAttribute('data-rinde');
+  var campo = document.getElementById('cuantos');
+  var unidad = document.getElementById('unidad');
+  var aviso = document.getElementById('aviso');
+  var piezas = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  piezas.forEach(function (el) { el.setAttribute('data-original', el.textContent); });
+
+  var GLIFO = { 25: '\u00BC', 50: '\u00BD', 75: '\u00BE' };
+
+  // Redondea a pasos de un cuarto, medio o uno, y lo escribe con fracciones: 1.5 queda como 1 y medio.
+  function mixto(valor, paso) {
+    var r = Math.max(paso, Math.round(valor / paso) * paso);
+    var entero = Math.floor(r + 1e-9);
+    var resto = Math.round((r - entero) * 100);
+    return { valor: r, texto: (entero || !resto ? String(entero) : '') + (GLIFO[resto] || '') };
+  }
+  function masa(g) {
+    if (g >= 970) {
+      var kg = g / 1000, cuarto = Math.round(kg * 4) / 4;
+      if (Math.abs(kg - cuarto) < 0.03) return mixto(cuarto, 0.25).texto + ' kg';
+      return (Math.round(kg * 10) / 10) + ' kg';
+    }
+    var exactos = { 250: '\u00BC kg', 500: '\u00BD kg', 750: '\u00BE kg' };
+    for (var k in exactos) { if (Math.abs(g - k) / k < 0.02) return exactos[k]; }
+    var paso = g >= 100 ? 10 : 5;
+    return Math.max(paso, Math.round(g / paso) * paso) + ' g';
+  }
+  function libras(g) {
+    var lb = g / 453.592;
+    if (lb >= 1) return '(' + (Math.round(lb * 10) / 10) + ' lb)';
+    var oz = g / 28.3495;
+    return '(' + (oz < 3 ? mixto(oz, 0.5).texto : Math.round(oz)) + ' oz)';
+  }
+  function tazas(t) {
+    if (t < 0.24) return cucharadas(t * 16);
+    var m = mixto(t, 0.25);
+    return m.texto + (m.valor > 1 ? ' tazas' : ' taza');
+  }
+  function cucharadas(c) {
+    if (c >= 16) return tazas(c / 16);
+    if (c >= 0.875) {
+      var m = mixto(c, 0.5);
+      return m.texto + (m.valor > 1 ? ' cucharadas soperas' : ' cucharada sopera');
+    }
+    var t = mixto(c * 3, 0.25);
+    return t.texto + (t.valor > 1 ? ' cucharaditas' : ' cucharadita');
+  }
+  function escribir(el, factor) {
+    var n = parseFloat(el.getAttribute('data-n')) * factor;
+    switch (el.getAttribute('data-t')) {
+      case 'g': return masa(n);
+      case 'us': return libras(n);
+      case 'taza': return tazas(n);
+      case 'cda': return cucharadas(n);
+      default:
+        var m = mixto(n, parseFloat(el.getAttribute('data-paso')) || 1);
+        return m.texto + ' ' + (m.valor > 1 ? el.getAttribute('data-varios') : el.getAttribute('data-uno'));
+    }
+  }
+  function poner(n) {
+    piezas.forEach(function (el) {
+      el.textContent = n === BASE ? el.getAttribute('data-original') : escribir(el, n / BASE);
+    });
+    unidad.textContent = n === 1 ? UNO : VARIOS;
+    if (n === BASE) {
+      aviso.textContent = 'La receta original es para ' + RINDE + '. Cambia el n\u00FAmero y las cantidades se ajustan solas.';
+    } else {
+      aviso.textContent = 'Cantidades calculadas para ' + n + ' ' + (n === 1 ? UNO : VARIOS) +
+        ' y redondeadas a medidas f\u00E1ciles de usar. La receta original es para ' + RINDE + '. ';
+      var volver = document.createElement('button');
+      volver.type = 'button';
+      volver.textContent = 'Volver a ' + BASE;
+      volver.addEventListener('click', function () { campo.value = BASE; poner(BASE); });
+      aviso.appendChild(volver);
+    }
+  }
+  function leer() {
+    var n = Math.round(parseFloat(campo.value));
+    return n >= 1 ? Math.min(n, 500) : null;
+  }
+  campo.addEventListener('input', function () { var n = leer(); if (n) poner(n); });
+  campo.addEventListener('change', function () { var n = leer() || BASE; campo.value = n; poner(n); });
+  document.getElementById('menos').addEventListener('click', function () {
+    var n = Math.max(1, (leer() || BASE) - 1); campo.value = n; poner(n);
+  });
+  document.getElementById('mas').addEventListener('click', function () {
+    var n = Math.min(500, (leer() || BASE) + 1); campo.value = n; poner(n);
+  });
+  campo.value = BASE;
+  caja.hidden = false;
+  aviso.hidden = false;
+  poner(BASE);
+})();
+</script>
+</body>
+</html>
