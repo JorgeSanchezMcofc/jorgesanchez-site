@@ -1240,13 +1240,15 @@ function ensureChamber(steps, pool){
   return steps;
 }
 
-// Returns up to 15 ranked keys, at most 2 per category and 2 lenders/grants
-function buildPool(prof, bundleKey){
+// Returns up to 15 ranked keys, at most 2 per category and 2 lenders/grants.
+// `skip`: keys to leave out (used to save what comes next for the day 30 email).
+function buildPool(prof, bundleKey, skip){
+  skip = skip || [];
   var bundleList = BUNDLE_PROGRAMS[bundleKey] || [];
   var ranked = Object.keys(PROGRAMS)
     .filter(function(k){
       // "directory-only" in Requires: listed in the directory, never a recommended step
-      return isRecommendable(PROGRAMS[k]) && isEligible(PROGRAMS[k], prof);
+      return skip.indexOf(k) === -1 && isRecommendable(PROGRAMS[k]) && isEligible(PROGRAMS[k], prof);
     })
     .map(function(k){ return {key:k, s:rankScore(k, PROGRAMS[k], prof, bundleList)}; })
     .sort(function(a, b){ return b.s - a.s; });
@@ -1267,6 +1269,14 @@ function buildPool(prof, bundleKey){
     if (pool.length < 15 && pool.indexOf(r.key) === -1) pool.push(r.key);
   });
   return pool;
+}
+
+// Day 30 email: two Chamber programs for every partner, each group in ranking order
+function mixForLater(keys){
+  var ch = keys.filter(function(k){ return PROGRAMS[k].org === 'ch'; });
+  var rest = keys.filter(function(k){ return PROGRAMS[k].org !== 'ch'; }), out = [];
+  while (ch.length || rest.length) out = out.concat(ch.splice(0, 2), rest.splice(0, 1));
+  return out;
 }
 
 // ── AI PLAN (via Apps Script; falls back to rules) ───────────────────────────
@@ -1408,6 +1418,7 @@ function goResults(){
     var extra = pickOptionOnly(prof);
     var moreKeys = pool.filter(function(k){ return used.indexOf(k) === -1; }).slice(0, extra ? 4 : 5);
     var more = sortByLevel(ruleSteps(extra ? moreKeys.concat(extra) : moreKeys));
+    nextKeys = mixForLater(buildPool(prof, key, used.concat(more.map(function(s){ return s.key; })))).slice(0, 12);
     stopLoading(function(){
       renderResults(bundle, steps, more, ai.steps ? 'AI' : 'Rules (' + ai.err + ')');
     });
@@ -1662,6 +1673,7 @@ function addBrowseLink(){
 }
 
 // ── INTAKE + EMAIL ───────────────────────────────────────────────────────────
+var nextKeys = []; // best programs they have not seen yet, saved for the day 30 email
 function buildPayload(bundle, steps, more, source){
   var c = ans.contact || {}, d = sortedDims();
   var names = function(arr){ return arr.map(function(s){ return PROGRAMS[s.key].name; }); };
@@ -1682,6 +1694,7 @@ function buildPayload(bundle, steps, more, source){
     more: names(more).join(', '),
     plan: steps.map(function(s){ return {key:s.key, action:s.action || '', why:s.why || ''}; }),
     moreKeys: more.map(function(s){ return s.key; }),
+    reserve: nextKeys,
     planSource: source,
     emailHtml: buildEmailReport(bundle, steps, more)
   };
