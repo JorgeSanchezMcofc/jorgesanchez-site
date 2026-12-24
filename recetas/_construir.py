@@ -52,7 +52,7 @@ CUENTAS = {
     'hoja': ('hojas', 1), 'rama': ('ramas', 1), 'ramita': ('ramitas', 1),
     'pieza': ('piezas', 1), 'papa': ('papas', 1), 'zanahoria': ('zanahorias', 1),
     'pizca': ('pizcas', 1), 'elote': ('elotes', .5), 'calabacita': ('calabacitas', .5),
-    'cuchara': ('cucharas', .5),
+    'cuchara': ('cucharas', .5), 'tapita': ('tapitas', .5),
 }
 PLURALES = {plural: singular for singular, (plural, _) in CUENTAS.items()}
 
