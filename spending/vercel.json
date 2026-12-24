@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://jorgesanchez-site.vercel.app/spending/",
+      "permanent": false
+    },
+    {
+      "source": "/((?!demo).*)",
+      "destination": "https://jorgesanchez-site.vercel.app/spending/",
+      "permanent": false
+    }
+  ]
+}
