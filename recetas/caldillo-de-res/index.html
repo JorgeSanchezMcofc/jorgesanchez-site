@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldillo de Res de Doña Gloria</title>
+<meta name="description" content="Caldillo de Res, receta de Doña Gloria (Hacia 1945). Con la foto del original y su transcripción.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Caldillo de Res de Doña Gloria">
+<meta property="og:description" content="Caldillo de Res, receta de Doña Gloria (Hacia 1945). Con la foto del original y su transcripción.">
+<meta property="og:url" content="https://jorgesanchez.me/recetas/caldillo-de-res/">
+<meta name="twitter:card" content="summary">
+<!-- Página generada desde receta.txt con recetas/_construir.py. Los cambios se hacen ahí, no aquí. -->
+<style>
+:root {
+  /* Cuaderno viejo: papel tibio, tinta café, y el margen rojo y los renglones azules de las hojas originales.
+     Una columna angosta, toda en letra serif del sistema. La página no carga nada de fuera. */
+  --papel: #F3ECDD;
+  --hoja: #FBF7EC;
+  --tinta: #231D15;
+  --tinta-suave: #6A5F4E;
+  --margen: #A63D32;
+  --renglon: #BFCBD8;
+  --linea: #D6C9AE;
+  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+    --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #1A1712; --hoja: #221E18; --tinta: #EEE5D2; --tinta-suave: #A99E8A;
+  --margen: #DE7F72; --renglon: #3A434D; --linea: #3D3629; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--letra); font-size: 1.125rem; line-height: 1.6;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+a { color: var(--margen); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--margen); outline-offset: 3px; }
+
+h1 {
+  font-size: clamp(2.5rem, 10vw, 3.75rem); line-height: 1.05; font-weight: 700;
+  letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance;
+}
+h2 {
+  font-size: 2rem; line-height: 1.2; font-weight: 400; font-style: italic;
+  margin: 3.25rem 0 1rem; text-wrap: balance;
+}
+h3 {
+  font-size: 1.15rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .07em;
+  color: var(--margen); margin: 0 0 .25rem;
+}
+
+.miga { font-size: 1rem; font-style: italic; margin: 0 0 2rem; }
+.miga a { text-decoration: none; }
+.miga a:hover { text-decoration: underline; }
+
+.datos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem;
+  margin: 0; padding: 1rem 0; border-top: 3px double var(--tinta-suave); border-bottom: 1px solid var(--tinta-suave);
+}
+.datos div { min-width: 0; }
+.datos dt { font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--tinta-suave); line-height: 1.3; }
+.datos dd { margin: .1rem 0 0; font-weight: 700; }
+.datos dd small { display: block; font-weight: 400; font-style: italic; font-size: .95rem; color: var(--tinta-suave); line-height: 1.35; }
+@media (min-width: 40rem) {
+  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+}
+
+.platillo { margin-top: 1.75rem; }
+.platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.secretos { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.secretos li::marker { color: var(--margen); }
+
+.pendiente { border-left: 3px solid var(--margen); padding: .1rem 0 .1rem 1rem; margin-top: 2.5rem; }
+.pendiente ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+.pendiente li { margin: .25rem 0; }
+
+.porciones { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.2rem; }
+.porciones button {
+  width: 2.75rem; height: 2.75rem; border: 1px solid var(--tinta); border-radius: 50%;
+  background: var(--hoja); color: var(--tinta); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.porciones input {
+  width: 4.75rem; height: 2.75rem; text-align: center; font: inherit; font-weight: 700; font-size: 1.35rem;
+  color: var(--tinta); background: var(--hoja); border: 1px solid var(--tinta); border-radius: 4px;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.porciones input::-webkit-outer-spin-button, .porciones input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.aviso { font-size: 1rem; font-style: italic; color: var(--tinta-suave); margin: 0 0 1.75rem; }
+.aviso button {
+  font: inherit; font-style: normal; color: var(--margen); background: none; border: 0; padding: 0;
+  text-decoration: underline; cursor: pointer;
+}
+
+.grupos { display: grid; gap: 1.75rem 2.5rem; }
+@media (min-width: 40rem) {
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.grupos > div { min-width: 0; }
+.grupos .de-grupo { font-size: .95rem; font-style: italic; color: var(--tinta-suave); line-height: 1.4; margin: 0 0 .35rem; }
+.grupos ul { list-style: none; margin: 0; padding: 0; }
+.grupos li { padding: .45rem 0; border-bottom: 1px solid var(--renglon); }
+.grupos li b { font-variant-numeric: tabular-nums; }
+.grupos li small { color: var(--tinta-suave); font-size: .95rem; }
+.grupos li small.n { display: block; font-style: italic; line-height: 1.4; margin-top: .1rem; }
+
+.pasos { margin: 0; padding-left: 1.6rem; display: grid; gap: 1rem; }
+.pasos li { padding-left: .25rem; }
+.pasos li::marker { font-style: italic; font-weight: 700; color: var(--margen); }
+
+.fotos { display: grid; gap: 1.25rem; margin: 0 0 2rem; }
+@media (min-width: 40rem) {
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 2px; }
+figcaption { font-size: .95rem; font-style: italic; color: var(--tinta-suave); margin-top: .45rem; }
+
+/* La transcripción va en una hoja rayada: renglones azules y margen rojo, como el cuaderno. */
+.hoja {
+  --alto: 2rem;
+  background-color: var(--hoja);
+  background-image:
+    linear-gradient(to right, transparent 1.6rem, var(--margen) 1.6rem, var(--margen) calc(1.6rem + 1px), transparent calc(1.6rem + 1px)),
+    linear-gradient(to bottom, var(--renglon) 1px, transparent 1px);
+  background-size: 100% 100%, 100% var(--alto);
+  background-position: 0 0, 0 calc(1rem + 1.6rem);
+  border: 1px solid var(--linea); border-radius: 2px;
+  padding: 1rem 1rem 2rem 2.4rem; line-height: var(--alto);
+}
+.hoja p { margin: 0 0 var(--alto); }
+.hoja > :last-child { margin-bottom: 0; }
+.hoja .nota { font-style: italic; font-size: .9rem; color: var(--tinta-suave); }
+
+footer {
+  margin-top: 3rem; padding-top: 1.25rem; border-top: 3px double var(--tinta-suave);
+  font-size: .95rem; font-style: italic; color: var(--tinta-suave);
+}
+footer p { margin: 0 0 .6rem; }
+footer p:last-child { font-style: normal; }
+
+@media print {
+  :root, :root[data-theme] {
+    --papel: #fff; --hoja: #fff; --tinta: #000; --tinta-suave: #444; --margen: #000; --renglon: #bbb; --linea: #bbb;
+  }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  main { max-width: none; padding: 0; }
+  .miga, .platillo, .porciones button, .aviso button { display: none; }
+  .porciones input { border: 0; width: 3rem; height: auto; background: none; }
+  h1 { font-size: 26pt; margin-bottom: 12pt; }
+  h2 { margin: 18pt 0 8pt; break-after: avoid; }
+  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt 24pt; }
+  .grupos li { padding: 3pt 0; }
+  .pasos { gap: 6pt; }
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li, figure { break-inside: avoid; }
+  .original { break-before: page; }
+  .hoja { background-image: none; padding: 0; border: 0; line-height: 1.6; }
+  .hoja p { margin-bottom: 8pt; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="miga"><a href="../">Recetas de la familia</a></p>
+  <h1>Caldillo de Res</h1>
+  <dl class="datos">
+    <div><dt>Autora</dt><dd>Doña Gloria <small>abuela de Jorge Antonio Sanchez</small></dd></div>
+    <div><dt>Año</dt><dd>Hacia 1945</dd></div>
+    <div><dt>Rinde</dt><dd>10 a 12 personas</dd></div>
+    <div><dt>Contada por</dt><dd>Jorge Antonio Sanchez</dd></div>
+  </dl>
+
+  <section>
+    <h2>Ingredientes</h2>
+    <div class="porciones" id="porciones" data-base="10" data-rinde="10 a 12 personas" data-uno="persona" data-varios="personas" hidden>
+      <label for="cuantos">Para</label>
+      <button type="button" id="menos" aria-label="Una menos">−</button>
+      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="10">
+      <button type="button" id="mas" aria-label="Una más">+</button>
+      <span id="unidad">personas</span>
+    </div>
+    <p class="aviso" id="aviso" aria-live="polite" hidden></p>
+    <div class="grupos">
+      <div>
+        <h3>Para la carne</h3>
+        <ul>
+          <li><b data-t="g" data-n="1000">1 kg</b> de arrachera <small data-t="us" data-n="1000">(2.2 lb)</small><small class="n">Asada al carbón, solo con sal, a término medio.</small></li>
+          <li>Sal</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para dorar</h3>
+        <ul>
+          <li><b data-t="cda" data-n="2">2 cucharadas soperas</b> de manteca de puerco</li>
+          <li><b data-t="cuenta" data-n="0.5" data-uno="cebolla" data-varios="cebollas" data-paso="0.25">½ cebolla</b><small class="n">Blanca, en julianas.</small></li>
+          <li>Tomates de fresadilla, en julianas<small class="n">Son aparte de los 5 de la salsa. Falta anotar cuántos.</small></li>
+          <li><b data-t="cda" data-n="0.3333">1 cucharadita</b> de Knorr Suiza<small class="n">El consomé de pollo en polvo.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para la salsa</h3>
+        <ul>
+          <li><b data-t="cuenta" data-n="4" data-uno="tomate" data-varios="tomates" data-paso="1">4 tomates</b><small class="n">Rojos y crudos.</small></li>
+          <li><b data-t="cuenta" data-n="5" data-uno="tomate" data-varios="tomates" data-paso="1">5 tomates</b> de fresadilla<small class="n">Crudos.</small></li>
+          <li><b data-t="cuenta" data-n="2" data-uno="chile jalapeño" data-varios="chiles jalapeños" data-paso="0.5">2 chiles jalapeños</b><small class="n">Crudos y con semilla.</small></li>
+          <li><b data-t="cuenta" data-n="4" data-uno="diente" data-varios="dientes" data-paso="1">4 dientes</b> de ajo</li>
+          <li><b data-t="cuenta" data-n="0.25" data-uno="cebolla" data-varios="cebollas" data-paso="0.25">¼ cebolla</b></li>
+          <li><b data-t="cda" data-n="1">1 cucharada sopera</b> de comino<small class="n">Entero, molido en el molcajete.</small></li>
+          <li>Sal, al gusto</li>
+          <li>Agua, la que llene el vaso de la licuadora</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para terminar</h3>
+        <ul>
+          <li>Sal de ajo, solo si hace falta</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para servir</h3>
+        <ul>
+          <li>Tortillas de maíz</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preparación</h2>
+    <ol class="pasos">
+      <li><b>Asar la carne.</b> La arrachera se asa al carbón, solo con sal, y se retira a término medio. Se deja enfriar.</li>
+      <li><b>Machacar y deshebrar.</b> Se machaca con un martillo de cocina sobre una tabla y luego se deshebra.</li>
+      <li><b>Dorar la carne.</b> En una cazuela, con la manteca de puerco, a tres cuartos de fuego. Va primero y sola, porque viene a término medio y tiene que quedar bien dorada.</li>
+      <li><b>Agregar la cebolla y el tomatillo.</b> Cuando la carne casi esté, se le ponen la cebolla y el tomate de fresadilla en julianas. Todo el dorado toma unos 15 minutos.</li>
+      <li><b>Sazonar.</b> Con el Knorr Suiza.</li>
+      <li><b>Hacer la salsa.</b> El comino se muele en el molcajete. En la licuadora va todo crudo: los tomates rojos, los de fresadilla, los jalapeños con semilla, el ajo, la cebolla, el comino y sal al gusto. El vaso se llena de agua. Se muele poco, para que quede quebradita.</li>
+      <li><b>Agregar la salsa.</b> Se le pone a la carne. No lleva más agua ni caldo: el líquido es el de la salsa.</li>
+      <li><b>Hervir.</b> Una vez que hierve se deja 20 minutos a fuego medio, tapado.</li>
+      <li><b>Rectificar.</b> Después del primer hervor se prueba. Si ya tiene suficiente sal, no se le pone nada. Si está bajo de sabor, se le agrega un poco de sal de ajo, se esperan 5 minutos y se vuelve a probar. Lo más seguro es que ya no necesite más.</li>
+      <li><b>Servir.</b> En plato hondo, con cuchara y tortillas de maíz.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Secretos</h2>
+    <ul class="secretos">
+      <li>La carne se dora primero y sola. Si la cebolla entra desde el principio, se quema.</li>
+      <li>El caldillo no lleva agua aparte. Por eso el vaso de la licuadora va lleno.</li>
+      <li>La carne ya asada, machacada y deshebrada se puede guardar en una bolsa Ziploc para hacer el caldillo después.</li>
+    </ul>
+  </section>
+
+  <aside class="pendiente">
+    <h3>Falta por anotar</h3>
+    <ul>
+      <li>Cuántos tomates de fresadilla van en julianas para dorar. Son aparte de los 5 de la salsa.</li>
+    </ul>
+  </aside>
+
+  <section class="original">
+    <h2>La nota original</h2>
+    <div class="fotos">
+      <figure>
+        <a href="nota.jpg"><img src="nota.jpg" width="1020" height="1600" alt="Captura de una nota de celular con la receta del caldillo."></a>
+        <figcaption>La nota original, guardada en el celular.</figcaption>
+      </figure>
+    </div>
+    <h3>Transcripción</h3>
+    <div class="hoja">
+      <p><b>Receta Caldillo</b></p>
+      <p>Asar arrachera, un kilo, y dejarla a 3/4. Machacar la carne asada y deshebrarla<br>
+        Cortar en julianas cebolla y tomatillo<br>
+        Moler una cucharada de comino en el molcajete<br>
+        Dorar en cazuela con dos cucharadas de manteca de puerco la carne con la cebolla y el tomatillo<br>
+        Sazonar con una cucharadita de nor Suiza <span class="nota">Es Knorr Suiza.</span><br>
+        Hacer salsa de cuatro tomates rojos y cinco fresadilla, dos chiles jalapeños, y agregar la salsa y dejarla quebradita, no muy molida<br>
+        Después del primer hervor, rectificar el sabor con sal de ajo</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Transcrita en diciembre de 2026 a partir de una nota guardada en el celular. La ortografía está corregida y las palabras son las de la nota. En la nota cada renglón empieza con &quot;0)&quot; y aquí se quitó.</p>
+    <p>Las cantidades que faltaban, los tiempos y los secretos los contó Jorge Antonio Sanchez de palabra en diciembre de 2026.</p>
+    <p>La nota dice dejar la carne a 3/4. De palabra quedó que es a término medio.</p>
+    <p>La nota muele el comino antes de dorar la carne. De palabra quedó que el comino va en la salsa.</p>
+    <p>La nota dora la carne junto con la cebolla y el tomatillo. De palabra quedó que la carne va primero.</p>
+    <p><a href="receta.txt">La receta en texto plano</a></p>
+  </footer>
+
+</main>
+<script>
+(function () {
+  // Ajusta las cantidades al número de personas. Cada cantidad trae su valor original en data-n.
+  var caja = document.getElementById('porciones');
+  if (!caja) return;
+  var BASE = parseInt(caja.getAttribute('data-base'), 10);
+  var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
+  var RINDE = caja.getAttribute('data-rinde');
+  var campo = document.getElementById('cuantos');
+  var unidad = document.getElementById('unidad');
+  var aviso = document.getElementById('aviso');
+  var piezas = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  piezas.forEach(function (el) { el.setAttribute('data-original', el.textContent); });
+
+  var GLIFO = { 25: '\u00BC', 50: '\u00BD', 75: '\u00BE' };
+
+  // Redondea a pasos de un cuarto, medio o uno, y lo escribe con fracciones: 1.5 queda como 1 y medio.
+  function mixto(valor, paso) {
+    var r = Math.max(paso, Math.round(valor / paso) * paso);
+    var entero = Math.floor(r + 1e-9);
+    var resto = Math.round((r - entero) * 100);
+    return { valor: r, texto: (entero || !resto ? String(entero) : '') + (GLIFO[resto] || '') };
+  }
+  function masa(g) {
+    if (g >= 970) {
+      var kg = g / 1000, cuarto = Math.round(kg * 4) / 4;
+      if (Math.abs(kg - cuarto) < 0.03) return mixto(cuarto, 0.25).texto + ' kg';
+      return (Math.round(kg * 10) / 10) + ' kg';
+    }
+    var exactos = { 250: '\u00BC kg', 500: '\u00BD kg', 750: '\u00BE kg' };
+    for (var k in exactos) { if (Math.abs(g - k) / k < 0.02) return exactos[k]; }
+    var paso = g >= 100 ? 10 : 5;
+    return Math.max(paso, Math.round(g / paso) * paso) + ' g';
+  }
+  function libras(g) {
+    var lb = g / 453.592;
+    if (lb >= 1) return '(' + (Math.round(lb * 10) / 10) + ' lb)';
+    var oz = g / 28.3495;
+    return '(' + (oz < 3 ? mixto(oz, 0.5).texto : Math.round(oz)) + ' oz)';
+  }
+  function tazas(t) {
+    if (t < 0.24) return cucharadas(t * 16);
+    var m = mixto(t, 0.25);
+    return m.texto + (m.valor > 1 ? ' tazas' : ' taza');
+  }
+  function cucharadas(c) {
+    if (c >= 16) return tazas(c / 16);
+    if (c >= 0.875) {
+      var m = mixto(c, 0.5);
+      return m.texto + (m.valor > 1 ? ' cucharadas soperas' : ' cucharada sopera');
+    }
+    var t = mixto(c * 3, 0.25);
+    return t.texto + (t.valor > 1 ? ' cucharaditas' : ' cucharadita');
+  }
+  function escribir(el, factor) {
+    var n = parseFloat(el.getAttribute('data-n')) * factor;
+    switch (el.getAttribute('data-t')) {
+      case 'g': return masa(n);
+      case 'us': return libras(n);
+      case 'taza': return tazas(n);
+      case 'cda': return cucharadas(n);
+      default:
+        var m = mixto(n, parseFloat(el.getAttribute('data-paso')) || 1);
+        return m.texto + ' ' + (m.valor > 1 ? el.getAttribute('data-varios') : el.getAttribute('data-uno'));
+    }
+  }
+  function poner(n) {
+    piezas.forEach(function (el) {
+      el.textContent = n === BASE ? el.getAttribute('data-original') : escribir(el, n / BASE);
+    });
+    unidad.textContent = n === 1 ? UNO : VARIOS;
+    if (n === BASE) {
+      aviso.textContent = 'La receta original es para ' + RINDE + '. Cambia el n\u00FAmero y las cantidades se ajustan solas.';
+    } else {
+      aviso.textContent = 'Cantidades calculadas para ' + n + ' ' + (n === 1 ? UNO : VARIOS) +
+        ' y redondeadas a medidas f\u00E1ciles de usar. La receta original es para ' + RINDE + '. ';
+      var volver = document.createElement('button');
+      volver.type = 'button';
+      volver.textContent = 'Volver a ' + BASE;
+      volver.addEventListener('click', function () { campo.value = BASE; poner(BASE); });
+      aviso.appendChild(volver);
+    }
+  }
+  function leer() {
+    var n = Math.round(parseFloat(campo.value));
+    return n >= 1 ? Math.min(n, 500) : null;
+  }
+  campo.addEventListener('input', function () { var n = leer(); if (n) poner(n); });
+  campo.addEventListener('change', function () { var n = leer() || BASE; campo.value = n; poner(n); });
+  document.getElementById('menos').addEventListener('click', function () {
+    var n = Math.max(1, (leer() || BASE) - 1); campo.value = n; poner(n);
+  });
+  document.getElementById('mas').addEventListener('click', function () {
+    var n = Math.min(500, (leer() || BASE) + 1); campo.value = n; poner(n);
+  });
+  campo.value = BASE;
+  caja.hidden = false;
+  aviso.hidden = false;
+  poner(BASE);
+})();
+</script>
+</body>
+</html>

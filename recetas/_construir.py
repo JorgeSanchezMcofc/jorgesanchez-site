@@ -220,7 +220,7 @@ def leer_receta(carpeta):
     if 'titulo' not in r:
         raise ErrorDeReceta('%s: falta el título (una línea que empiece con "# ").' % archivo)
     rinde = r['datos'].get('Rinde', '')
-    m = re.match(r'(\d+)\s*(.*)$', rinde)
+    m = re.match(r'(\d+)(?:\s*(?:a|o|-)\s*\d+)?\s*(.*)$', rinde)  # '25 personas' o '10 a 12 personas'
     r['base'] = int(m.group(1)) if m else None
     r['varios'] = (m.group(2).strip() if m else '') or 'porciones'
     r['uno'] = re.sub(r'(es|s)$', '', r['varios']) if r['varios'] != 'porciones' else 'porción'
@@ -299,7 +299,7 @@ CSS_RECETA = """
 .datos dd { margin: .1rem 0 0; font-weight: 700; }
 .datos dd small { display: block; font-weight: 400; font-style: italic; font-size: .95rem; color: var(--tinta-suave); line-height: 1.35; }
 @media (min-width: 40rem) {
-  .datos { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr) minmax(0, .9fr) minmax(0, 1.4fr); }
+  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
 }
 
 .platillo { margin-top: 1.75rem; }
@@ -386,7 +386,7 @@ footer p:last-child { font-style: normal; }
   .porciones input { border: 0; width: 3rem; height: auto; background: none; }
   h1 { font-size: 26pt; margin-bottom: 12pt; }
   h2 { margin: 18pt 0 8pt; break-after: avoid; }
-  .datos { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr) minmax(0, .9fr) minmax(0, 1.4fr); }
+  .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
   .grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt 24pt; }
   .grupos li { padding: 3pt 0; }
   .pasos { gap: 6pt; }
@@ -455,6 +455,7 @@ JS_PORCIONES = """
   if (!caja) return;
   var BASE = parseInt(caja.getAttribute('data-base'), 10);
   var UNO = caja.getAttribute('data-uno'), VARIOS = caja.getAttribute('data-varios');
+  var RINDE = caja.getAttribute('data-rinde');
   var campo = document.getElementById('cuantos');
   var unidad = document.getElementById('unidad');
   var aviso = document.getElementById('aviso');
@@ -519,10 +520,10 @@ JS_PORCIONES = """
     });
     unidad.textContent = n === 1 ? UNO : VARIOS;
     if (n === BASE) {
-      aviso.textContent = 'La receta original es para ' + BASE + ' ' + VARIOS + '. Cambia el n\\u00FAmero y las cantidades se ajustan solas.';
+      aviso.textContent = 'La receta original es para ' + RINDE + '. Cambia el n\\u00FAmero y las cantidades se ajustan solas.';
     } else {
       aviso.textContent = 'Cantidades calculadas para ' + n + ' ' + (n === 1 ? UNO : VARIOS) +
-        ' y redondeadas a medidas f\\u00E1ciles de usar. La receta original es para ' + BASE + '. ';
+        ' y redondeadas a medidas f\\u00E1ciles de usar. La receta original es para ' + RINDE + '. ';
       var volver = document.createElement('button');
       volver.type = 'button';
       volver.textContent = 'Volver a ' + BASE;
@@ -675,7 +676,7 @@ def pagina_receta(r):
         p.append('\n  <section>\n    <h2>Ingredientes</h2>\n')
         if r['base']:
             p.append(
-                '    <div class="porciones" id="porciones" data-base="%d" data-uno="%s" data-varios="%s" hidden>\n'
+                '    <div class="porciones" id="porciones" data-base="%d" data-rinde="%s" data-uno="%s" data-varios="%s" hidden>\n'
                 '      <label for="cuantos">Para</label>\n'
                 '      <button type="button" id="menos" aria-label="Una menos">\u2212</button>\n'
                 '      <input id="cuantos" type="number" inputmode="numeric" min="1" max="500" step="1" value="%d">\n'
@@ -683,7 +684,7 @@ def pagina_receta(r):
                 '      <span id="unidad">%s</span>\n'
                 '    </div>\n'
                 '    <p class="aviso" id="aviso" aria-live="polite" hidden></p>\n'
-                % (r['base'], esc(r['uno']), esc(r['varios']), r['base'], esc(r['varios'])))
+                % (r['base'], esc(d['Rinde']), esc(r['uno']), esc(r['varios']), r['base'], esc(r['varios'])))
         p.append('    <div class="grupos">\n')
         for g in r['grupos']:
             p.append('      <div>\n')
@@ -799,7 +800,7 @@ def pagina_indice(recetas):
             d = r['datos']
             dato = ' · '.join(x for x in (
                 r['autor'],
-                d.get('Año', ''),
+                d.get('Año', '')[:1].lower() + d.get('Año', '')[1:],
                 'rinde ' + d['Rinde'] if d.get('Rinde') else '') if x)
             buscar = ' '.join([r['titulo'], r['autor'], r['tipo'], d.get('Año', '')] + r['buscar'])
             if r['miniatura']:
