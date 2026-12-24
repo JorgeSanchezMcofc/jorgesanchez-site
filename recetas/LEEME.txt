@@ -34,6 +34,7 @@ Cómo se escribe un receta.txt
   # Nombre de la receta
   Autora, Parentesco, Año, Rinde, Contada por, Letra del cuaderno, Tipo,
   Platillo, Foto
+  ## Historia            unas líneas sobre la receta y quien la hacía
   ## Ingredientes        grupos con ### y un renglón por ingrediente con "- "
   ## Preparación         pasos numerados
   ## Secretos            consejos de quien la hace
