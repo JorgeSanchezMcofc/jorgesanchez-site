@@ -154,6 +154,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .cta-role{font-size:11px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
 .cta-name{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;color:#fff;margin-bottom:3px}
 .cta-email{font-size:14px;color:rgba(255,255,255,.9)}
+.cta-email a{color:inherit}
+.cta-team{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+@media(max-width:600px){.cta{padding:32px 16px}.cta-team{max-width:330px;margin:0 auto}.cta-person{width:100%;box-sizing:border-box;gap:10px;padding:14px 12px}.cta-av{width:38px;height:38px}.cta-info{min-width:0}.cta-email{font-size:13px}}
 .actrow{display:flex;gap:12px;justify-content:center;margin:24px 0}
 .btn-pr{background:var(--navy);color:#fff;border:none;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:14px 36px;cursor:pointer;transition:background .12s}
 .btn-pr:hover{background:var(--navy-dk)}
@@ -729,7 +732,7 @@ var SECS = [
     ]
   },
   { num:'Section 4 of 4', title:'One Last Step',
-    desc:'Enter your info below. Michelle Rodriguez will reach out to connect you with your next steps.',
+    desc:'Enter your info below and we\'ll email you your plan. If you need anything, Amy De la Hoz and Michelle Rodriguez are here to help.',
     qs:[{id:'cform',type:'contact'}]
   }
 ];
@@ -1348,7 +1351,7 @@ function ruleSteps(keys){
 function contactLine(p){
   var parts = [];
   if (p.org === 'ch') {
-    // nothing here: the tag already says McAllen Chamber, and Michelle's info shows once at the bottom
+    // nothing here: the tag already says McAllen Chamber, and the team's info shows once at the bottom
   } else {
     if (p.contact) parts.push(esc(p.contact));
     if (p.phone) parts.push(esc(p.phone));
@@ -1359,6 +1362,20 @@ function contactLine(p){
     }
   }
   return parts.join(' · ');
+}
+
+// Who to contact at the Chamber (results page and program list). They are there if someone
+// needs help; the page never promises that they will reach out.
+var TEAM = [
+  {ini:'AD', name:'Amy De la Hoz', email:'amy@mcallenchamber.com'},
+  {ini:'MR', name:'Michelle Rodriguez', email:'mrodriguez@mcallenchamber.com'}
+];
+function teamCards(){
+  return '<div class="cta-team">' + TEAM.map(function(t){
+    return '<div class="cta-person"><div class="cta-av">' + t.ini + '</div><div class="cta-info">' +
+      '<div class="cta-role">Economic Development Coordinator</div><div class="cta-name">' + t.name + '</div>' +
+      '<div class="cta-email"><a href="mailto:' + t.email + '">' + t.email + '</a></div></div></div>';
+  }).join('') + '</div>';
 }
 
 // Who the Chamber should connect them with (internal: email + Intake sheet)
@@ -1464,7 +1481,7 @@ function showPlanLoading(){
 }
 
 function renderResults(bundle, steps, more, source){
-  var c = ans.contact || {}, first = c.first || '', biz = c.biz || 'your business';
+  var c = ans.contact || {}, first = c.first || '';
   var dims = sortedDims();
   var h = '';
 
@@ -1494,10 +1511,7 @@ function renderResults(bundle, steps, more, source){
   h += '<div><button class="dir-link" id="btnDir">See all McAllen Chamber programs &#8594;</button></div>';
 
   h += '<div class="cta"><div class="cta-ttl">Ready to Take the Next Step?</div>';
-  h += '<div class="cta-sub">One person connects you to everything. Reach out to Michelle and she will help ' + esc(biz) + ' get started on these steps.</div>';
-  h += '<div class="cta-person"><div class="cta-av">MR</div><div class="cta-info">';
-  h += '<div class="cta-role">Economic Development Coordinator</div><div class="cta-name">Michelle Rodriguez</div>';
-  h += '<div class="cta-email">mrodriguez@mcallenchamber.com</div></div></div></div>';
+  h += '<div class="cta-sub">Start with step 1. If you need anything along the way, Amy and Michelle are here to help.</div>' + teamCards() + '</div>';
 
   h += '<div id="submitStatus" class="submit-status loading">Saving your results...</div>';
   h += '<div class="actrow"><button class="btn-pr" id="btnPrint">Print / Save as PDF</button>';
@@ -1564,7 +1578,7 @@ function renderDirectory(hasProfile){
   h += '<div class="sec-hd"><div class="sec-num">McAllen Chamber of Commerce</div>';
   h += '<div class="sec-ttl">Chamber Programs</div>';
   h += '<p class="sec-sub">' + keys.length + ' programs to help you start, grow, and connect. ';
-  h += 'Michelle Rodriguez can help you get started with any of them.</p></div>';
+  h += 'If you need help with any of them, Amy De la Hoz and Michelle Rodriguez are here.</p></div>';
   h += '<input class="dir-search" id="dirSearch" type="search" placeholder="Search programs" aria-label="Search programs">';
   h += '<div class="dir-chips" id="dirChips"><button class="dir-chip on" data-cat="all">All (' + keys.length + ')</button>';
   cats.forEach(function(c){
@@ -1576,10 +1590,7 @@ function renderDirectory(hasProfile){
   }
   h += '<div id="dirList"></div>';
   h += '<div class="cta"><div class="cta-ttl">Want help choosing?</div>';
-  h += '<div class="cta-sub">Michelle can walk you through any of these programs and get you started.</div>';
-  h += '<div class="cta-person"><div class="cta-av">MR</div><div class="cta-info">';
-  h += '<div class="cta-role">Economic Development Coordinator</div><div class="cta-name">Michelle Rodriguez</div>';
-  h += '<div class="cta-email">mrodriguez@mcallenchamber.com</div></div></div></div>';
+  h += '<div class="cta-sub">If you need anything, Amy and Michelle are here to help.</div>' + teamCards() + '</div>';
 
   var wrap = document.getElementById('dirWrap');
   var fresh = wrap.cloneNode(false);           // drop old listeners
@@ -1743,9 +1754,9 @@ function submitToSheets(payload){
     headers:{'Content-Type':'text/plain;charset=utf-8'},
     body: JSON.stringify(payload)
   }).then(function(){
-    if (statusEl) { statusEl.className = 'submit-status ok'; statusEl.textContent = 'Your results have been saved. Michelle will be in touch soon!'; }
+    if (statusEl) { statusEl.className = 'submit-status ok'; statusEl.textContent = 'Your plan is on its way to your email.'; }
   }).catch(function(){
-    if (statusEl) { statusEl.className = 'submit-status err'; statusEl.textContent = 'Could not save automatically. Please email mrodriguez@mcallenchamber.com directly.'; }
+    if (statusEl) { statusEl.className = 'submit-status err'; statusEl.textContent = 'We couldn\'t save your results, so your plan won\'t arrive by email. Save this page as a PDF, or write to amy@mcallenchamber.com or mrodriguez@mcallenchamber.com.'; }
   });
 }
 
