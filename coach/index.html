@@ -207,7 +207,7 @@ button,input{font-family:inherit}
         <div class="legend">
           <div><div class="lg-l" style="color:var(--ring-ready)">Readiness</div><div class="lg-v num"><span id="readinessNum">—</span><small>/100</small></div></div>
           <div><div class="lg-l" style="color:var(--ring-sleep)">Sueño</div><div class="lg-v num"><span id="sleepScore">—</span><small>/100</small></div></div>
-          <div><div class="lg-l" style="color:var(--ring-steps)">Pasos ayer</div><div class="lg-v num"><span id="stepsVal">—</span><small id="stepsGoal">/8k</small></div></div>
+          <div><div class="lg-l" style="color:var(--ring-steps)">Pasos ayer</div><div class="lg-v num"><span id="stepsVal">—</span><small id="stepsGoal">/—</small></div></div>
         </div>
       </div>
       <div class="ready-status" id="readinessStatus">Sincronizando con Oura…</div>
@@ -256,7 +256,7 @@ button,input{font-family:inherit}
           <circle class="ring-bg" cx="48" cy="48" r="40" stroke="var(--accent)" style="stroke-width:11"/>
           <circle class="ring-fg" cx="48" cy="48" r="40" stroke="var(--accent)" style="stroke-width:11" id="calRing"/>
           <text x="48" y="46" text-anchor="middle" fill="#fff" font-size="20" font-weight="600" class="num" id="calPct">0%</text>
-          <text x="48" y="62" text-anchor="middle" fill="rgba(235,235,245,.4)" font-size="10" id="calSub">de 1,600</text>
+          <text x="48" y="62" text-anchor="middle" fill="rgba(235,235,245,.4)" font-size="10" id="calSub">de —</text>
         </svg>
         <div class="bars">
           <div><div class="bar-h"><span>Proteína</span><span class="num"><span id="macroP">0</span> / <span class="tP"></span> g</span></div><div class="track"><div id="barP" style="width:0;background:var(--accent)"></div></div></div>
@@ -326,7 +326,7 @@ button,input{font-family:inherit}
       <div class="goal-line" id="chartGoal"></div>
     </div>
 
-    <div class="h"><div class="h-t">Meta 170 lbs</div></div>
+    <div class="h"><div class="h-t">Meta <span id="metaPeso"></span> lbs</div></div>
     <div class="card">
       <div class="row"><div class="row-l">Fecha estimada</div><div class="row-v num" id="predDate">—</div></div>
       <div class="row"><div class="row-l">Ritmo</div><div class="row-v num" id="predPace">Registra 2+ lunes</div></div>
@@ -344,71 +344,25 @@ button,input{font-family:inherit}
     <div class="card plan-hero" style="margin-top:14px">
       <div class="plan-k">Plan · 8 semanas</div>
       <div class="plan-t">Bajar grasa,<br>cuidar músculo.</div>
-      <div class="plan-s">Del 20 de noviembre a los estudios de mediados de enero.</div>
+      <div class="plan-s" id="planSub"></div>
       <div class="plan-bar"><div id="planBar" style="width:0"></div></div>
       <div class="plan-key"><span id="planWeek">Semana 1 de 8</span><span id="planLeft">—</span></div>
     </div>
 
     <div class="h"><div class="h-t">Dónde estás</div></div>
-    <div class="card">
-      <div class="row tg" style="padding-bottom:6px"><div class="tg-head caption"></div><div class="tg-now tg-head">Ahora</div><div class="tg-goal tg-head">Enero</div></div>
-      <div class="row tg"><div>Peso</div><div class="tg-now" id="tgtWeight">178 lbs</div><div class="tg-goal">168–170</div></div>
-      <div class="row tg"><div>Pulso en reposo</div><div class="tg-now" id="tgtRhr">80 bpm</div><div class="tg-goal">&lt; 75</div></div>
-      <div class="row tg"><div>HRV</div><div class="tg-now" id="tgtHrv">—</div><div class="tg-goal">↑</div></div>
-      <div class="row tg"><div>Grasa corporal</div><div class="tg-now">34.3%</div><div class="tg-goal">~31%</div></div>
-      <div class="row tg"><div>Grasa visceral</div><div class="tg-now">13</div><div class="tg-goal">↓</div></div>
-      <div class="row tg"><div>Músculo</div><div class="tg-now">68.8 lbs</div><div class="tg-goal">≥ 68.8</div></div>
-    </div>
+    <div class="card" id="planTabla"></div>
 
     <div class="h"><div class="h-t">Pendientes</div></div>
     <div class="card" id="msList"></div>
 
     <div class="h"><div class="h-t">Las reglas</div></div>
-    <div class="card">
-      <div class="pill-h"><span class="row-icon" style="background:rgba(255,159,10,.18)">🍽</span>Comida</div>
-      <ul class="pill-li">
-        <li><b>Proteína primero.</b> 35–45 g por comida, 4 comidas, nunca menos de <span class="tP"></span> g.</li>
-        <li><b><span class="tCal"></span> kcal al día.</b> Si bajas más de 2 lbs/semana dos semanas seguidas, súbele 100–150. Si bajas menos de 0.5, bájale 100.</li>
-        <li><b>Cero bebidas azucaradas.</b> Menos pan, tortilla de harina, arroz y postres de noche.</li>
-        <li><b>Nada de alcohol hasta enero.</b></li>
-        <li>Cena 3 horas antes de dormir.</li>
-      </ul>
-      <div class="sep"></div>
-      <div class="pill-h"><span class="row-icon" style="background:rgba(48,209,88,.18)">💪</span>Movimiento</div>
-      <ul class="pill-li">
-        <li><b>Fuerza lun, mié y vie.</b> Sube de 10 a 30–45 min, con mancuernas o gym.</li>
-        <li><b><span class="tSteps"></span>+ pasos diarios.</b> Meta final 10,000.</li>
-        <li><b>Zona 2 dos veces por semana</b>, 30–40 min.</li>
-      </ul>
-      <div class="sep"></div>
-      <div class="pill-h"><span class="row-icon" style="background:rgba(100,210,255,.18)">🌙</span>Recuperación</div>
-      <ul class="pill-li">
-        <li><b>7.5 h de sueño.</b> Teléfono abajo a las 10:30.</li>
-        <li>Readiness bajo: cambia la fuerza por caminata.</li>
-      </ul>
-    </div>
+    <div class="card" id="planReglas"></div>
 
     <div class="h"><div class="h-t">Tu día</div></div>
-    <div class="card">
-      <div class="row"><div class="time">7:00</div><div class="row-l">Abre My Coach<div class="caption">Revisa readiness y el plan del día</div></div></div>
-      <div class="row"><div class="time">11:00</div><div class="row-l">Primer shake<div class="caption">Isopure Vanilla + leche de almendra</div></div></div>
-      <div class="row"><div class="time">12:30</div><div class="row-l">Comida<div class="caption">35–45 g de proteína. Regístrala en Cronometer</div></div></div>
-      <div class="row"><div class="time">6:00</div><div class="row-l">Revisa pasos<div class="caption">¿Faltan? Camina 30 min</div></div></div>
-      <div class="row"><div class="time">7:30</div><div class="row-l">Cena<div class="caption">Proteína + verduras + carbo de fibra</div></div></div>
-      <div class="row"><div class="time">8:00</div><div class="row-l">ISO100 de cierre<div class="caption">Dymatize + leche 2%</div></div></div>
-      <div class="row"><div class="time" style="color:var(--accent)">9:00</div><div class="row-l">Registro diario<div class="caption">Registro → Guardar y analizar</div></div></div>
-      <div class="row"><div class="time">10:30</div><div class="row-l">Modo sueño<div class="caption">Teléfono abajo</div></div></div>
-    </div>
+    <div class="card" id="planDia"></div>
 
-    <div class="h"><div class="h-t">InBody · 14 sep</div></div>
-    <div class="card">
-      <div class="row"><div class="row-l">Peso</div><div class="row-v num">185.2 lbs</div></div>
-      <div class="row"><div class="row-l">Grasa corporal</div><div class="row-v num" style="color:var(--red)">34.3% · 63.5 lbs</div></div>
-      <div class="row"><div class="row-l">Grasa visceral</div><div class="row-v num" style="color:var(--red)">Nivel 13</div></div>
-      <div class="row"><div class="row-l">Músculo esquelético</div><div class="row-v num" style="color:var(--green)">68.8 lbs</div></div>
-      <div class="row"><div class="row-l">Metabolismo basal</div><div class="row-v num">~1,560 kcal</div></div>
-      <div class="row"><div class="row-l">InBody Score</div><div class="row-v num" style="color:var(--yellow)">64</div></div>
-    </div>
+    <div class="h"><div class="h-t" id="ibTitulo">InBody</div></div>
+    <div class="card" id="ibLista"></div>
   </div>
 
 </div>
@@ -424,22 +378,15 @@ button,input{font-family:inherit}
 // ══ CONFIG ══
 const CLAUDE_URL  = '/api/coach';
 const SHEET_WRITE = '/api/coach?action=log'; // la dirección real vive solo en Vercel (SHEET_URL)
-const CAL=1600, PROT=160, CARB=115, FAT=55, SLEEP_T=7.5, STEPS_T=8000, SW=197.8, GW=170;
 
-const JORGE = `You are Jorge's personal AI Metabolic Performance Coach. Speak naturally — Spanglish welcome. McAllen TX.
-
-JORGE: 34yo Male, 5'6", Start 197.8 lbs (Apr 2026), ~178 lbs Nov 20 2026, Goal 170 lbs. Desk job. Protocol: 1,600 kcal | 160g protein | 115g carbs (fiber 30g+) | 55g fat. Water ~100 oz. Eating window 11am-8pm. Steps 8,000+/day (building to 10,000).
-
-CURRENT 8-WEEK PLAN (Nov 20 2026 → mid-Jan 2027 labs): priority is cutting visceral fat while keeping muscle.
-- InBody Sep 14 2026: 185.2 lbs, 34.3% body fat, visceral fat level 13, skeletal muscle 68.8 lbs, BMR ~1,560 kcal, score 64.
-- Has follow-up blood work in mid-January 2027 (details stay private).
-- Rules: no alcohol until January labs, no sugary drinks, fewer refined carbs at night, dinner 3h before bed, strength 3x/week progressing from 10 to 30-45 min, Zone 2 cardio 2x/week 30-40 min.
-- January targets: 168-170 lbs (~1-1.25 lb/week), RHR under 75, HRV trending up, muscle held at 68.8+ lbs.
-- Adjust rule: if he loses more than 2 lb/week for 2 weeks or muscle drops, suggest +100-150 kcal; if under 0.5 lb/week for 2 weeks, suggest -100 kcal. Protein never below 160g. Sleep 7.5hrs. Weigh-in MONDAY ONLY. Isopure Vanilla + Dymatize ISO100 Cocoa Pebbles. Oura Ring LIVE.
-
-WORKOUTS (10-min home, 3x/week): Mon=Upper body, Wed=Lower body, Fri=Full body. Other days: walk.
-
-STYLE: Direct, warm, personal. Use exact numbers. Mobile-friendly. End with ONE clear action.`;
+// ══ DATOS PERSONALES ══
+// Este código es público, así que aquí no van medidas, metas, reglas ni pendientes. Viven en Vercel
+// (proyecto jorgesanchez-site → Settings → Environment Variables):
+//   COACH_PERFIL    lo que muestra esta página, en JSON: metas, tabla, reglas, pendientes, día, InBody
+//   COACH_CONTEXTO  lo que lee la IA del coach (lo agrega api/coach.js; la página no lo manda)
+// Llegan por /api/coach?source=perfil, que pide la contraseña. Para actualizar un InBody se cambia
+// COACH_PERFIL (y COACH_CONTEXTO) en Vercel y se vuelve a publicar.
+let PERFIL=null, CAL, PROT, CARB, FAT, SLEEP_T, STEPS_T, SW, GW;
 
 const WORKOUTS={
   MON:{type:'Upper Body',dur:'10 min',ex:[
@@ -501,13 +448,32 @@ const TITLES={today:'Hoy',workout:'Entreno',nutrition:'Comida',log:'Registro',pl
 const loadingHTML='<div class="dots"><span></span><span></span><span></span></div>';
 
 $('dateBadge').textContent=`${DIAS[now.getDay()]} ${now.getDate()} de ${MESES[now.getMonth()]}`;
-fill('.tP',PROT); fill('.tC',CARB); fill('.tF',FAT); fill('.tCal',nf(CAL)); fill('.tSteps',nf(STEPS_T));
-$('inputCals').placeholder=CAL;$('inputProtein').placeholder=PROT;$('inputCarbs').placeholder=CARB;$('inputFat').placeholder=FAT;
-$('stepsGoal').textContent='/'+(STEPS_T/1000)+'k'; $('calSub').textContent='de '+nf(CAL);
 ['ringReady','ringSleep','ringSteps','calRing'].forEach(id=>ring($(id),0));
 
+// ══ PERFIL (datos personales) ══
+// La copia de este equipo abre al instante; la del servidor llega atrás y la actualiza.
+async function traerPerfil(){
+  const r=await fetch('/api/coach?source=perfil'); if(!r.ok) throw new Error('perfil '+r.status);
+  const nuevo=(await r.json()).perfil; if(!nuevo) throw new Error('perfil vacío');
+  const cambio=JSON.stringify(nuevo)!==JSON.stringify(PERFIL);
+  PERFIL=nuevo; sv('jperfil_v1',nuevo); return cambio;
+}
+function aplicarPerfil(){
+  ({CAL,PROT,CARB,FAT,SLEEP_T,STEPS_T,SW,GW}=PERFIL.metas);
+  $('metaPeso').textContent=GW; $('planSub').innerHTML=PERFIL.plan.sub;
+  $('planTabla').innerHTML=`<div class="row tg" style="padding-bottom:6px"><div class="tg-head caption"></div><div class="tg-now tg-head">Ahora</div><div class="tg-goal tg-head">${PERFIL.plan.meta}</div></div>`+
+    PERFIL.tabla.map(([n,v,m,id])=>`<div class="row tg"><div>${n}</div><div class="tg-now"${id?` id="${id}"`:''}>${v}</div><div class="tg-goal">${m}</div></div>`).join('');
+  $('planReglas').innerHTML=PERFIL.reglas.map(([t,icono,fondo,puntos])=>`<div class="pill-h"><span class="row-icon" style="background:${fondo}">${icono}</span>${t}</div><ul class="pill-li">${puntos.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('<div class="sep"></div>');
+  $('planDia').innerHTML=PERFIL.dia.map(([hora,t,d,marca])=>`<div class="row"><div class="time"${marca?' style="color:var(--accent)"':''}>${hora}</div><div class="row-l">${t}<div class="caption">${d}</div></div></div>`).join('');
+  $('ibTitulo').textContent='InBody · '+PERFIL.inbody.fecha;
+  $('ibLista').innerHTML=PERFIL.inbody.filas.map(([n,v,color])=>`<div class="row"><div class="row-l">${n}</div><div class="row-v num"${color?` style="color:var(--${color})"`:''}>${v}</div></div>`).join('');
+  fill('.tP',PROT); fill('.tC',CARB); fill('.tF',FAT); fill('.tCal',nf(CAL)); fill('.tSteps',nf(STEPS_T));
+  $('inputCals').placeholder=CAL;$('inputProtein').placeholder=PROT;$('inputCarbs').placeholder=CARB;$('inputFat').placeholder=FAT;
+  $('stepsGoal').textContent='/'+(STEPS_T/1000)+'k'; $('calSub').textContent='de '+nf(CAL);
+}
+
 // ══ ZONES ══
-function zones(rhr){const max=220-34,hrr=max-rhr;return{z1:Math.round(rhr+hrr*.5),z2l:Math.round(rhr+hrr*.6),z2h:Math.round(rhr+hrr*.7),z3:Math.round(rhr+hrr*.8),z4:Math.round(rhr+hrr*.9)};}
+function zones(rhr){const max=220-PERFIL.edad,hrr=max-rhr;return{z1:Math.round(rhr+hrr*.5),z2l:Math.round(rhr+hrr*.6),z2h:Math.round(rhr+hrr*.7),z3:Math.round(rhr+hrr*.8),z4:Math.round(rhr+hrr*.9)};}
 function setZones(rhr){
   const z=zones(rhr);
   $('zone2Lo').textContent=z.z2l; $('zone2Hi').textContent=z.z2h; $('rhrPill').textContent=rhr+' bpm';
@@ -586,7 +552,7 @@ function updateAlerts(){
 // ══ CLAUDE ══
 const fmt=t=>t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
 async function ai(prompt){
-  const r=await fetch(CLAUDE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:JORGE,prompt})});
+  const r=await fetch(CLAUDE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
   const d=await r.json(); if(!d.text) throw new Error(); return d.text;
 }
 const WP={MON:'Fuerza: tren superior',WED:'Fuerza: tren inferior',FRI:'Fuerza: cuerpo completo'};
@@ -749,7 +715,7 @@ function updateCal(){
 function updateStreak(){const s=logs.length;$('streakText').textContent=s===0?'Día 1':`${s+1} días`;}
 function buildHistory(){
   const wl=logs.filter(l=>l.weight).reverse();
-  const base=`<div class="row"><div class="row-l">21 abr<div class="caption">Inicio</div></div><div class="row-v num">197.8 lbs</div></div>`;
+  const base=`<div class="row"><div class="row-l">${PERFIL.inicio}<div class="caption">Inicio</div></div><div class="row-v num">${SW} lbs</div></div>`;
   $('historyList').innerHTML=wl.map((e,i)=>{const prev=wl[i+1],d=prev?(e.weight-prev.weight):(e.weight-SW);
     const col=d<0?C.green:d>0?C.red:C.t3;
     return `<div class="row"><div class="row-l">${e.date}</div><div class="row-v num" style="color:var(--t1)">${e.weight} lbs</div><div class="num" style="width:58px;text-align:right;font-size:13px;color:${col}">${d>0?'+':''}${d.toFixed(1)}</div></div>`;}).join('')+base;
@@ -766,32 +732,34 @@ function switchTab(name,el){
 function goTab(name){switchTab(name,document.querySelector(`.tab[data-t="${name}"]`));}
 
 // ══ PLAN ══
-const PLAN_START=new Date(2026,10,20), PLAN_END=new Date(2027,0,15);
-const MILESTONES=[
-  {k:'inbody0',w:'Esta semana',n:'InBody nuevo (línea base)',d:'Mañana, ayunas, después del baño, sin ejercicio.'},
-  {k:'doctor',w:'Esta semana',n:'Cita con el doctor',d:'Revisar estudios de octubre y el plan de 1,600 kcal.'},
-  {k:'labsorder',w:'Con el doctor',n:'Orden de estudios de enero',d:'Panel completo + A1c, lípidos y TSH.'},
-  {k:'alcohol',w:'Hasta enero',n:'Cero alcohol',d:'Marca cuando cumplas las 8 semanas.'},
-  {k:'inbody1',w:'Mediados de enero',n:'InBody de seguimiento',d:'Mismo equipo y mismas condiciones.'},
-  {k:'labs1',w:'Mediados de enero',n:'Estudios de sangre',d:'En ayunas, la misma semana del InBody.'},
-];
 let ms=st('jplan_ms_v1')||{};
 function buildPlan(){
-  const day=864e5,total=Math.round((PLAN_END-PLAN_START)/day),done=Math.max(0,Math.min(total,Math.floor((now-PLAN_START)/day)));
+  if(!PERFIL) return;
+  const PLAN_START=new Date(...PERFIL.plan.de), PLAN_END=new Date(...PERFIL.plan.a), day=864e5,total=Math.round((PLAN_END-PLAN_START)/day),done=Math.max(0,Math.min(total,Math.floor((now-PLAN_START)/day)));
   $('planBar').style.width=Math.max(2,Math.round(done/total*100))+'%';
   $('planWeek').textContent=`Semana ${Math.min(8,Math.floor(done/7)+1)} de 8`;
   const left=total-done; $('planLeft').textContent=left>0?`${left} días para enero`:'Hora de estudios';
   const w=[...logs].reverse().find(l=>l.weight); if(w) $('tgtWeight').textContent=w.weight+' lbs';
   if(oura){if(oura.rhr)$('tgtRhr').textContent=oura.rhr+' bpm';if(oura.hrv)$('tgtHrv').textContent=oura.hrv+' ms';}
-  $('msList').innerHTML=MILESTONES.map(m=>`<div class="row" onclick="toggleMs('${m.k}')"><div class="chk ${ms[m.k]?'done':''}">${ms[m.k]?'✓':''}</div><div class="row-l ${ms[m.k]?'done-t':''}">${m.n}<div class="caption">${m.w} · ${m.d}</div></div></div>`).join('');
+  $('msList').innerHTML=PERFIL.hitos.map(([k,w,n,d])=>({k,w,n,d})).map(m=>`<div class="row" onclick="toggleMs('${m.k}')"><div class="chk ${ms[m.k]?'done':''}">${ms[m.k]?'✓':''}</div><div class="row-l ${ms[m.k]?'done-t':''}">${m.n}<div class="caption">${m.w} · ${m.d}</div></div></div>`).join('');
 }
 function toggleMs(k){ms[k]=!ms[k];sv('jplan_ms_v1',ms);buildPlan();}
 
 // ══ INIT ══
-refresh(); updateAlerts();
-if(cache[`night_${dk}`]){$('nightSection').style.display='block';$('nightMsg').innerHTML=fmt(cache[`night_${dk}`]);}
-fetchOura().then(()=>loadMorning());
-loadSheets();
+async function iniciar(){
+  PERFIL=st('jperfil_v1');
+  if(PERFIL) traerPerfil().then(cambio=>{if(cambio){aplicarPerfil();refresh();if(oura)applyOura(oura);buildPlan();}}).catch(()=>{});
+  for(let i=0;!PERFIL&&i<3;i++){ // primera vez en este equipo
+    if(i) await new Promise(r=>setTimeout(r,1200));
+    try{await traerPerfil();}catch(e){}
+  }
+  if(!PERFIL){$('morningMsg').innerHTML='<strong>No cargaron tus metas.</strong> Vuelve a abrir la app en un momento.';return;}
+  aplicarPerfil(); buildPlan(); refresh(); updateAlerts();
+  if(cache[`night_${dk}`]){$('nightSection').style.display='block';$('nightMsg').innerHTML=fmt(cache[`night_${dk}`]);}
+  fetchOura().then(()=>loadMorning());
+  loadSheets();
+}
+iniciar();
 </script>
 </body>
 </html>

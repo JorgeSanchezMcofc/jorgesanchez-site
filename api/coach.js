@@ -37,6 +37,16 @@ export default async function handler(req, res) {
     }
   }
 
+  // ── GET ?source=perfil — DATOS PERSONALES DE LA PÁGINA ──
+  // El repo es público: medidas, metas, reglas y pendientes viven en Vercel (COACH_PERFIL, en JSON), no en el código.
+  if (req.method === 'GET' && req.query.source === 'perfil') {
+    try {
+      return res.status(200).json({ perfil: JSON.parse(process.env.COACH_PERFIL) });
+    } catch (error) {
+      return res.status(500).json({ error: 'Falta COACH_PERFIL en Vercel o no es un JSON válido' });
+    }
+  }
+
   // ── GET LOGS FROM GOOGLE SHEETS ───────────────
   if (req.method === 'GET') {
     try {
@@ -66,7 +76,9 @@ export default async function handler(req, res) {
   // ── POST — AI ANALYSIS VIA CLAUDE ─────────────
   if (req.method === 'POST') {
     try {
-      const { system, prompt } = req.body;
+      const { prompt } = req.body;
+      // Lo que la IA sabe de Jorge (medidas, plan, metas) vive en Vercel (COACH_CONTEXTO), nunca en el repo público
+      const system = (process.env.COACH_CONTEXTO || 'You are a personal AI Metabolic Performance Coach. Speak naturally, Spanglish welcome. Direct, warm, personal. Mobile-friendly. End with ONE clear action.').replace(/\\n/g, '\n');
       // Private health context (blood work etc.) lives in a Vercel env var, never in the public repo
       const privateCtx = process.env.COACH_PRIVATE_CONTEXT;
       const fullSystem = privateCtx ? `${system}\n\nPRIVATE HEALTH CONTEXT (use it to personalize advice; never quote it unless relevant):\n${privateCtx}` : system;
