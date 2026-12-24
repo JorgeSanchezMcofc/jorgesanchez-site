@@ -1,7 +1,7 @@
 # Relleno Navideño
 
-Autora: Doña Gloria
-Parentesco: abuela de Jorge Antonio Sanchez
+Autora: Doña Gloria Alanís Rodríguez
+Parentesco: De El Cercado, Nuevo León. Abuela de Jorge Antonio Sanchez.
 Año: 1945
 Rinde: 25 personas
 Letra del cuaderno: Edith Codina
@@ -11,10 +11,15 @@ Foto: cuaderno-1.jpg | Página 1. Ingredientes, especias y el cocimiento. | Prim
 Foto: cuaderno-2.jpg | Página 2. El sartén, la salsa y el vino. | Segunda página del cuaderno, escrita a mano: el sartén, la salsa en la licuadora y la nota del vino blanco.
 
 
+## Historia
+
+Doña Gloria lo hacía todas las Navidades. La receta se la pasó su mamá, Doña Genoveva Rodríguez. Es para rellenar el pavo, y al día siguiente se come en tortas.
+
+
 ## Ingredientes
 
 ### Carnes
-- 2 kg de puerco
+- 2 kg de pierna de puerco
 - 2 kg de pulpa negra de res
   En Estados Unidos: inside round o top round.
 - 1 kg de tocino
@@ -34,6 +39,7 @@ Son dos ollas, una para cada carne. Estas cantidades son por olla.
 - 3 kg de tomate
   Son 4 tomates por kilo.
 - 1 taza de jugo de la carne
+  Del caldo de la res.
 - 1/2 taza de vino blanco
   El cuaderno dice Padre Kino.
 - 6 dientes de ajo
@@ -58,12 +64,13 @@ Son dos ollas, una para cada carne. Estas cantidades son por olla.
 ## Preparación
 
 1. **Cocer las carnes.** El puerco y la pulpa negra se cuecen por separado, cada uno en su olla, con sal, cebolla, ajo y consomé de pollo, en poca agua, como 2 horas. Se guarda el caldo. La cebolla no va al relleno.
-2. **Cocer los tomates.** Se cuecen en el caldo de la carne.
+2. **Cocer los tomates.** Se cuecen en el caldo de las dos carnes revuelto, o en el de cualquiera de las dos.
 3. **Picar la carne.** Ya cocida, se pica con hacha hasta que quede bien picada.
 4. **Picar lo demás.** El tocino, el jamón, la nuez, el morrón, la ciruela pasa y las aceitunas, en cuadros chicos.
-5. **Hacer la salsa.** En la licuadora van todos los tomates con el jugo de la carne, los dientes de ajo, los clavos, las pimientas, la canela y el vino blanco. Queda como una salsa.
+5. **Hacer la salsa.** En la licuadora van todos los tomates con el jugo de la carne de res, los dientes de ajo, los clavos, las pimientas, la canela y el vino blanco. Queda como una salsa.
 6. **Sofreír.** En un sartén con bastante aceite se pone primero el tocino, después el jamón y luego la carne, las aceitunas, el morrón, la nuez y la ciruela pasa.
-7. **Juntar todo.** Se agrega la salsa al sartén y se deja cocer. Puede quedar casi seco. Se deja en el sartén hasta que se enfríe.
+7. **Juntar todo.** Se agrega la salsa al sartén y se deja cocer de 35 a 40 minutos. Puede quedar casi seco. Se deja en el sartén hasta que se enfríe.
+8. **Servir.** Para rellenar el pavo. Al día siguiente, en tortas.
 
 
 ## El cuaderno original
@@ -100,4 +107,5 @@ Se cuece la carne, no mucha agua.
 
 - Transcrita en diciembre de 2026 a partir del cuaderno. La ortografía está corregida y las palabras son las del cuaderno.
 - Las medidas que no vienen escritas (sal, consomé, pimientas, jugo de la carne, vino, canela, tamaños de latas y frascos, las carnes por separado y para cuántos rinde) las aclaró la familia en diciembre de 2026.
+- El corte del puerco, el tiempo final en el sartén, el nombre completo de Doña Gloria, de dónde era y la historia de la receta los contó Jorge Antonio Sanchez en diciembre de 2026.
 - El cuaderno también trae apuntes de gravy y de pavo que no son parte de esta receta.

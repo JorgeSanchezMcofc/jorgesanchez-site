@@ -139,7 +139,7 @@ def leer_receta(carpeta):
     archivo = carpeta / 'receta.txt'
     lineas = archivo.read_text(encoding='utf-8').splitlines()
     r = {'carpeta': carpeta.name, 'datos': {}, 'fotos': [], 'platillo': None, 'grupos': [], 'pasos': [],
-         'faltan': [], 'secretos': [], 'titulo_secretos': 'Secretos', 'cuaderno': [],
+         'faltan': [], 'secretos': [], 'titulo_secretos': 'Secretos', 'historia': [], 'cuaderno': [],
          'titulo_original': 'El original', 'notas': [], 'buscar': []}
     seccion = None
     grupo = None
@@ -201,6 +201,9 @@ def leer_receta(carpeta):
             m = re.match(r'^\d+\.\s+(.*)$', linea)
             if m:
                 r['pasos'].append(m.group(1))
+        elif seccion == 'historia':
+            if linea.strip():
+                r['historia'].append(linea.strip())
         elif seccion == 'secretos':
             if linea.startswith('- '):
                 r['secretos'].append(linea[2:].strip())
@@ -302,6 +305,7 @@ CSS_RECETA = """
   .datos { grid-template-columns: repeat(4, auto); justify-content: space-between; }
 }
 
+.historia { margin: 1.5rem 0 0; }
 .platillo { margin-top: 1.75rem; }
 .platillo img { aspect-ratio: 4 / 3; object-fit: cover; }
 
@@ -661,6 +665,9 @@ def pagina_receta(r):
         for clave, valor in filas:
             p.append('    <div><dt>%s</dt><dd>%s</dd></div>\n' % (esc(clave), valor.strip()))
         p.append('  </dl>\n')
+
+    for parrafo in r['historia']:
+        p.append('  <p class="historia">%s</p>\n' % en_linea(parrafo))
 
     if r['platillo']:
         f = r['platillo']
