@@ -7,6 +7,7 @@ Rinde: 10 a 12 personas
 Contada por: Jorge Antonio Sanchez
 Tipo: Caldos
 Dibujo: caldo
+Platillo: platillo.jpg | La carne dorándose con la cebolla y el tomate de fresadilla, antes de ponerle la salsa. | Cazuela con carne de res deshebrada, cebolla en julianas y tomate de fresadilla en rebanadas.
 Foto: nota.jpg | La nota original, guardada en el celular. | Captura de una nota de celular con la receta del caldillo.
 
 

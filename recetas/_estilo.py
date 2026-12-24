@@ -80,6 +80,7 @@ CSS_INDICE = """
 @media (min-width: 46rem) { #lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } }
 #lista a { display: block; text-decoration: none; }
 .foto { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 1.25rem; overflow: hidden; }
+.foto .tipo { box-shadow: 0 1px 6px rgb(0 0 0 / .28); }
 .foto > img, .foto > svg { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 #lista a:hover .foto > img, #lista a:hover .foto > svg { transform: scale(1.05); }
 .foto .tipo { position: absolute; left: .6rem; top: .6rem; }
