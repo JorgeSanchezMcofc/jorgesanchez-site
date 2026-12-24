@@ -48,7 +48,7 @@ CUENTAS = {
     'diente': ('dientes', 1), 'clavo': ('clavos', 1), 'pimienta': ('pimientas', 1),
     'tomate': ('tomates', 1), 'huevo': ('huevos', 1), 'chile': ('chiles', .5),
     'chile poblano': ('chiles poblanos', .5), 'chile jalapeño': ('chiles jalapeños', .5),
-    'chile ancho': ('chiles anchos', .5),
+    'chile ancho': ('chiles anchos', .5), 'chile cascabel': ('chiles cascabel', .5),
     'hoja': ('hojas', 1), 'rama': ('ramas', 1), 'ramita': ('ramitas', 1),
     'pieza': ('piezas', 1), 'papa': ('papas', 1), 'zanahoria': ('zanahorias', 1),
     'pizca': ('pizcas', 1), 'elote': ('elotes', .5), 'calabacita': ('calabacitas', .5),
