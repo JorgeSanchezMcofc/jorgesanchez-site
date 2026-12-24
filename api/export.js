@@ -2,6 +2,7 @@
 //   /api/export?from=2026-08-28&to=2026-11-06
 
 import { getOuraDays, chicagoToday, addDays } from './_oura.js';
+import { coachAllowed } from './_auth.js';
 
 export const config = { maxDuration: 30 };
 
@@ -10,6 +11,8 @@ const COLS = ['steps','totalSleep','hrv','readinessScore','sleepScore','activity
               'deepSleep','remSleep','sleepEfficiency','bodyTemp','activeCalories'];
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!coachAllowed(req)) return res.status(401).send('Entra primero en https://coach.jorgesanchez.me con tu contraseña.');
   try {
     const q = req.query || {};
     const to = ISO.test(q.to || '') ? q.to : addDays(chicagoToday(), -1);

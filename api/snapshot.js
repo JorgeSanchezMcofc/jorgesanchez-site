@@ -5,6 +5,8 @@
 //   /api/snapshot                                  → today (America/Chicago)
 //   /api/snapshot?date=2026-11-01                  → one day
 //   /api/snapshot?from=2026-07-06&to=2026-11-06    → backfill a range
+//
+// Sin contraseña a propósito: la corrida automática no la tiene. Solo escribe, nunca regresa datos de salud.
 
 import { getOuraDays, toSheetRow, chicagoToday } from './_oura.js';
 
@@ -46,7 +48,7 @@ export default async function handler(req, res) {
       }));
     }
 
-    return res.status(200).json({ success: failed.length === 0, from, to, written: written.length, failed, sample: days[dates[dates.length - 1]] });
+    return res.status(200).json({ success: failed.length === 0, from, to, written: written.length, failed });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }

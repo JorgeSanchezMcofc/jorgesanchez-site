@@ -1,11 +1,9 @@
 import { getOuraDays, chicagoToday, addDays } from './_oura.js';
+import { coachAllowed } from './_auth.js';
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  res.setHeader('Cache-Control', 'no-store');
+  if (!coachAllowed(req)) return res.status(401).json({ error: 'Falta la contraseña' });
 
   // ── GET OURA DATA ─────────────────────────────
   if (req.method === 'GET' && req.query.source === 'oura') {
@@ -47,6 +45,21 @@ export default async function handler(req, res) {
       return res.status(200).json(data);
     } catch (error) {
       return res.status(500).json({ error: 'Could not read from Sheets' });
+    }
+  }
+
+  // ── POST ?action=log — GUARDAR EL REGISTRO DEL DÍA ──
+  // Antes el navegador escribía directo al Apps Script y su dirección quedaba en el código público.
+  if (req.method === 'POST' && req.query.action === 'log') {
+    try {
+      const r = await fetch(process.env.SHEET_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body || {}),
+      });
+      return res.status(r.ok ? 200 : 502).json({ ok: r.ok });
+    } catch (error) {
+      return res.status(502).json({ error: 'Could not write to Sheets' });
     }
   }
 

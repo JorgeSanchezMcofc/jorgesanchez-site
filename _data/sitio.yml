@@ -14,7 +14,7 @@ paginas:
   "/1mcpresenter/": { n: "1MC Presentation Builder", g: "1MC West" }
   "/eso/": { n: "ESO Mapping Project", g: "1MC West" }
   "/energycheck/": { n: "Energy Check", g: "1MC West" }
-  "/coach/": { n: "My Coach (real)", g: "Personal" }
+  "/coach/": { n: "My Coach (real, con contraseña)", g: "Personal", lock: true }
   "/coach/demo/": { n: "My Coach (demo)", g: "Personal" }
   "/spending/": { n: "Spending Tracker (real, con contraseña)", g: "Personal", lock: true }
   "/spending/demo/": { n: "Spending Tracker (demo)", g: "Personal" }

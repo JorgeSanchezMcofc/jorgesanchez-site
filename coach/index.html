@@ -423,7 +423,7 @@ button,input{font-family:inherit}
 <script>
 // ══ CONFIG ══
 const CLAUDE_URL  = '/api/coach';
-const SHEET_WRITE = 'https://script.google.com/macros/s/AKfycbxB6ZbHO03tcyAIUE9iHQPEGWe6tx-JMVuQ7fxlitglASveoJNeIw3aWfL6tZBEAdlf/exec';
+const SHEET_WRITE = '/api/coach?action=log'; // la dirección real vive solo en Vercel (SHEET_URL)
 const CAL=1600, PROT=160, CARB=115, FAT=55, SLEEP_T=7.5, STEPS_T=8000, SW=197.8, GW=170;
 
 const JORGE = `You are Jorge's personal AI Metabolic Performance Coach. Speak naturally — Spanglish welcome. McAllen TX.
@@ -706,7 +706,7 @@ function buildChart(){
 
 // ══ SHEETS ══
 async function sendSheets(entry){
-  try{await fetch(SHEET_WRITE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:entry.date,day:entry.day,weight:entry.weight||'',calories:entry.cals,protein:entry.prot,carbs:entry.carb,fat:entry.fat,steps:oura?.steps||'',sleep:oura?.totalSleep||'',hrv:oura?.hrv||'',readiness:oura?.readinessScore||'',sleepScore:oura?.sleepScore||'',activityScore:oura?.activityScore||'',rhr:oura?.rhr||'',merge:true,source:'manual'})});}catch(e){}
+  try{await fetch(SHEET_WRITE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:entry.date,day:entry.day,weight:entry.weight||'',calories:entry.cals,protein:entry.prot,carbs:entry.carb,fat:entry.fat,steps:oura?.steps||'',sleep:oura?.totalSleep||'',hrv:oura?.hrv||'',readiness:oura?.readinessScore||'',sleepScore:oura?.sleepScore||'',activityScore:oura?.activityScore||'',rhr:oura?.rhr||'',merge:true,source:'manual'})});}catch(e){}
 }
 async function loadSheets(){
   try{

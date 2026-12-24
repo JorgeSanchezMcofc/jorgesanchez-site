@@ -1,13 +1,14 @@
 // Protege jorgesanchez.me/subastas y jorgesanchez.me/spending con contraseña (sin usuario).
 // Las contraseñas viven en Vercel: Settings → Environment Variables →
-//   SUBASTAS_PASSWORD (para /subastas) y SPENDING_PASSWORD (para /spending).
+//   SUBASTAS_PASSWORD (para /subastas), SPENDING_PASSWORD (para /spending) y COACH_PASSWORD (para la app de coach;
+//   si no existe, usa la de /spending).
 // /spending/demo queda abierto: usa datos inventados y lo enlaza el portafolio.
 // Ojo: jorgesanchez.me corre en GitHub Pages (redeploy 12-18); este candado solo corre en jorgesanchez-site.vercel.app (las páginas de jorgesanchez.me redirigen ahí).
 
 // También: energycheck.jorgesanchez.me → jorgesanchez.me/energycheck/ (y /host → pantalla del host).
 
 export const config = {
-  matcher: ['/', '/host', '/subastas', '/subastas/:path*', '/spending', '/spending/:path*'],
+  matcher: ['/', '/index', '/index.html', '/entrar', '/salir', '/host', '/subastas', '/subastas/:path*', '/spending', '/spending/:path*'],
 };
 
 const LOCKS = [
@@ -15,6 +16,9 @@ const LOCKS = [
     title: 'Subastas RGV', heading: 'Subastas <span>RGV</span>' },
   { base: '/spending', env: 'SPENDING_PASSWORD', cookie: 'spending_auth', salt: 'spending-v1',
     title: 'Spending Tracker', heading: 'Spending <span>Tracker</span>', open: ['/spending/demo'], api: '/api/spending' },
+  // La app de coach vive en la raíz de este proyecto (coach.jorgesanchez.me). /demo queda abierto.
+  { base: '', paths: ['/', '/index', '/index.html', '/entrar', '/salir'], env: 'COACH_PASSWORD', fallback: 'SPENDING_PASSWORD',
+    cookie: 'coach_auth', salt: 'coach-v1', title: 'My Coach', heading: 'My <span>Coach</span>' },
 ];
 
 async function token(salt, password) {
@@ -66,11 +70,11 @@ export default async function middleware(request) {
   }
   const url = new URL(request.url);
   const path = url.pathname;
-  const lock = LOCKS.find(l => path === l.base || path.startsWith(l.base + '/'));
+  const lock = LOCKS.find(l => l.paths ? l.paths.includes(path) : path === l.base || path.startsWith(l.base + '/'));
   if (!lock) return; // resto del sitio: sin cambios
   if ((lock.open || []).some(o => path === o || path.startsWith(o + '/'))) return; // demo: abierto
 
-  const password = process.env[lock.env];
+  const password = process.env[lock.env] || (lock.fallback && process.env[lock.fallback]);
   if (!password) {
     return new Response(`Falta configurar ${lock.env} en Vercel.`, { status: 503 });
   }
@@ -83,7 +87,7 @@ export default async function middleware(request) {
         status: 303,
         headers: {
           location: `${lock.base}/`,
-          'set-cookie': `${lock.cookie}=${valid}; Path=${lock.base}; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`,
+          'set-cookie': `${lock.cookie}=${valid}; Path=${lock.base || '/'}; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`,
         },
       });
     }
@@ -93,7 +97,7 @@ export default async function middleware(request) {
   if (path === `${lock.base}/salir`) {
     return new Response(null, {
       status: 303,
-      headers: { location: `${lock.base}/`, 'set-cookie': `${lock.cookie}=; Path=${lock.base}; Max-Age=0` },
+      headers: { location: `${lock.base}/`, 'set-cookie': `${lock.cookie}=; Path=${lock.base || '/'}; Max-Age=0` },
     });
   }
 
