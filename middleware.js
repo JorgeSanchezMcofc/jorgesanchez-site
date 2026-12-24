@@ -12,13 +12,13 @@ export const config = {
 };
 
 const LOCKS = [
-  { base: '/subastas', env: 'SUBASTAS_PASSWORD', cookie: 'subastas_auth', salt: 'subastas-v1',
+  { base: '/subastas', env: 'SUBASTAS_PASSWORD', cookie: 'subastas_auth', user: 'subastas', salt: 'subastas-v1',
     title: 'Subastas RGV', heading: 'Subastas <span>RGV</span>' },
-  { base: '/spending', env: 'SPENDING_PASSWORD', cookie: 'spending_auth', salt: 'spending-v1',
+  { base: '/spending', env: 'SPENDING_PASSWORD', cookie: 'spending_auth', user: 'spending', salt: 'spending-v1',
     title: 'Spending Tracker', heading: 'Spending <span>Tracker</span>', open: ['/spending/demo'], api: '/api/spending' },
   // La app de coach vive en la raíz de este proyecto (coach.jorgesanchez.me). /demo queda abierto.
   { base: '', paths: ['/', '/index', '/index.html', '/entrar', '/salir'], env: 'COACH_PASSWORD', fallback: 'SPENDING_PASSWORD',
-    cookie: 'coach_auth', salt: 'coach-v1', title: 'My Coach', heading: 'My <span>Coach</span>' },
+    cookie: 'coach_auth', user: 'coach', salt: 'coach-v1', title: 'My Coach', heading: 'My <span>Coach</span>' },
 ];
 
 async function token(salt, password) {
@@ -46,10 +46,12 @@ function page(lock, error = '') {
         background:#1f1f1f;color:#F5F4F0;font-size:16px;text-align:center}
   button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;background:#D4A843;
          color:#141414;font-size:16px;font-weight:600;cursor:pointer}
+  .u{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none} /* para que el cel guarde la contraseña */
   p{color:#E5675B;font-size:14px;min-height:20px;margin:12px 0 0}
 </style></head><body>
 <form method="POST" action="${lock.base}/entrar">
   <h1>${lock.heading}</h1>
+  <input class="u" type="text" name="username" value="${lock.user}" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
   <input type="password" name="password" placeholder="Contraseña" autofocus autocomplete="current-password" required>
   <button type="submit">Entrar</button>
   <p>${error}</p>
