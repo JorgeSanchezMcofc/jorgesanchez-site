@@ -7,6 +7,7 @@ Rinde: 30 personas
 Contada por: Jorge Antonio Sanchez
 Tipo: Guisados
 Dibujo: chile-ancho
+Platillo: platillo.jpg | El asado en su salsa de chile. | Olla con trozos de carne de puerco en salsa roja de chile, hirviendo.
 Foto: nota.jpg | La nota original, guardada en el celular. | Captura de una nota de celular con la receta del asado de puerco.
 
 

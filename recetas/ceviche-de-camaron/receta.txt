@@ -5,6 +5,7 @@ Año: 2009
 Rinde: 8 personas
 Tipo: Mariscos
 Dibujo: camaron
+Platillo: platillo.jpg | El ceviche ya servido en tostadas. | Tres tostadas con ceviche de camarón, pepino, tomate y aguacate en un plato blanco.
 Foto: nota-1.jpg | Nota 1. Los ingredientes y el marinado. | Captura de una nota de celular con los ingredientes del ceviche de camarón y los primeros pasos.
 Foto: nota-2.jpg | Nota 2. Las verduras y el armado. | Captura de una nota de celular con los pasos para cortar las verduras y armar el ceviche.
 

@@ -7,6 +7,7 @@ Rinde: 15 personas
 Contada por: Jorge Antonio Sanchez
 Tipo: Guisados
 Dibujo: calabacita
+Platillo: platillo.jpg | La calabacita con carne de puerco y elote, en la cazuela. | Cazuela con calabacita, trozos de puerco y granos de elote en caldo de tomate, con un sartén de arroz atrás.
 Foto: nota.png | La nota original, guardada en el celular. | Captura de una nota de celular con la receta de calabacita con carne de puerco y elote.
 
 
