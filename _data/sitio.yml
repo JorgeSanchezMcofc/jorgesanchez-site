@@ -27,6 +27,7 @@ paginas:
   "/recetas/relleno-navideno/": { n: "Receta: Relleno Navideño (Doña Gloria, 1945)", g: "Personal" }
   "/recetas/calabacita-con-carne-de-puerco-y-elote/": { n: "Receta: Calabacita con Carne de Puerco y Elote", g: "Personal" }
   "/recetas/caldillo-de-res/": { n: "Receta: Caldillo de Res", g: "Personal" }
+  "/recetas/asado-de-puerco/": { n: "Receta: Asado de Puerco", g: "Personal" }
   "/recetas/pan-de-elote/": { n: "Receta: Pan de Elote", g: "Personal" }
   "/trading/": { n: "Smart Money Trading Dashboard", g: "Personal" }
   "/portfolio/work/eso-directory/": { n: "1MC ESO Directory", g: "Piezas del portafolio" }

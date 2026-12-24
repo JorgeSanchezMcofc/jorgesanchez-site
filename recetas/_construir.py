@@ -44,7 +44,7 @@ CUENTAS = {
     'paquete': ('paquetes', .25), 'barra': ('barras', .25),
     'cabeza': ('cabezas', .25), 'cebolla': ('cebollas', .25),
     'rajita': ('rajitas', .25), 'raja': ('rajas', .25),
-    'limón': ('limones', .5), 'naranja': ('naranjas', .5),
+    'limón': ('limones', .5), 'naranja': ('naranjas', .5), 'naranja agria': ('naranjas agrias', .5),
     'diente': ('dientes', 1), 'clavo': ('clavos', 1), 'pimienta': ('pimientas', 1),
     'tomate': ('tomates', 1), 'huevo': ('huevos', 1), 'chile': ('chiles', .5),
     'chile poblano': ('chiles poblanos', .5), 'chile jalapeño': ('chiles jalapeños', .5),
