@@ -790,7 +790,7 @@ var FALLBACK = {
     latinaHope:{name:'Latina Hope',cat:'Economic Dev / Small Business',desc:'Workshops, product-skills training, and pitch funding for women entrepreneurs.',dims:['cap','vis','inno'],stages:'all',requires:'woman'},
     sizeup:{name:'SizeUp Business Intelligence',cat:'Economic Dev / Small Business',desc:'Data platform with competitive analysis and market research.',dims:['intel','vis'],stages:'all'},
     linkup:{name:'Link-Up: Speed Networking',cat:'Membership',desc:'Monthly speed networking with 55-75 local business professionals.',dims:['vis','intel'],stages:'new,growing,established'},
-    goodMorning:{name:'Good Morning McAllen Breakfast',cat:'Signature Events',desc:'Quarterly breakfast for networking, idea sharing, and collaboration.',dims:['vis'],stages:'all'}
+    goodDay:{name:'Good Day McAllen Luncheon',cat:'Signature Events',desc:'Quarterly luncheon that welcomes new members and connects current ones.',dims:['vis'],stages:'new,growing,established'}
   },
   ut: {
     sbdc:{name:'UTRGV SBDC',cat:'UTRGV',desc:'Free one-on-one business advising, financial analysis, business plan development, and loan packaging support.',phone:'(956) 665-7535',dims:['cap','intel','ops'],stages:'all'},
@@ -855,7 +855,8 @@ function loadSheetData(onComplete) {
     else rows.forEach(function(r){
       if (!r['Key'] || !isActive(r['Active'])) return;
       PROGRAMS[r['Key']] = {org:'ch', name:r['Name'], cat:r['Category'], desc:r['Description'],
-        dims:list(r['Dimensions']), stages:r['Stages'], industries:r['Industries'], requires:r['Requires']};
+        dims:list(r['Dimensions']), stages:r['Stages'], industries:r['Industries'], requires:r['Requires'],
+        months:r['Months']};
     });
     done();
   });
@@ -1124,7 +1125,15 @@ function getProfile(){
   };
 }
 
+// "Months" in the sheet (Jan,Feb,...): the program only comes up in those months. Empty = all year.
+var MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function inSeason(p){
+  var m = list(p.months), now = MONTHS[new Date().getMonth()];
+  return !m.length || m.some(function(x){ return x.slice(0, 3) === now; });
+}
+
 function isEligible(p, prof){
+  if (!inSeason(p)) return false;
   var st = list(p.stages);
   if (st.indexOf('none') > -1) return false;
   if (st.length && st.indexOf('all') === -1 && st.indexOf(prof.stage) === -1) return false;
@@ -1132,7 +1141,7 @@ function isEligible(p, prof){
   if (ind.length && ind.indexOf(prof.industry) === -1) return false;
   var req = list(p.requires);
   for (var i = 0; i < req.length; i++) {
-    if (req[i] === 'directory-only') continue; // handled in buildPool
+    if (req[i] === 'directory-only' || req[i] === 'option-only') continue; // handled in isRecommendable
     if (!prof.flags[req[i]]) return false;
   }
   var ar = list(p.area);
@@ -1181,9 +1190,29 @@ function rankScore(key, p, prof, bundleList){
 // Chamber programs, UTRGV, and partners marked Tier = "Referral" in the sheet.
 // Everything else stays in the sheet but is never a step.
 function isRecommendable(p){
-  if (list(p.requires).indexOf('directory-only') > -1) return false;
+  if (list(p.requires).indexOf('directory-only') > -1 || isOptionOnly(p)) return false;
   if (p.org === 'ch' || p.org === 'ut') return true;
   return String(p.tier || '').trim().toLowerCase() === 'referral';
+}
+
+// "option-only" in Requires: never one of the 5 steps and never sent to the AI. At most one of them
+// shows up under "More options", when stage, industry, season and one of the top 2 needs match.
+// Dated events go first, then the ones made for that industry. Ties take turns by day.
+function isOptionOnly(p){ return list(p.requires).indexOf('option-only') > -1; }
+function pickOptionOnly(prof){
+  var top = sortedDims().slice(0, 2);
+  var tier = function(k){
+    var p = PROGRAMS[k];
+    return list(p.months).length ? 0 : list(p.industries).length ? 1 : 2;
+  };
+  var fits = Object.keys(PROGRAMS).filter(function(k){
+    var p = PROGRAMS[k];
+    return isOptionOnly(p) && isEligible(p, prof) && (p.dims || []).some(function(d){ return top.indexOf(d) > -1; });
+  });
+  if (!fits.length) return null;
+  var best = Math.min.apply(null, fits.map(tier));
+  fits = fits.filter(function(k){ return tier(k) === best; });
+  return fits[new Date().getDate() % fits.length];
 }
 
 // Make sure at least `min` of the 5 steps are Chamber programs when we have them
@@ -1376,7 +1405,9 @@ function goResults(){
   requestAIPlan(prof, bundle, pool).then(function(ai){
     var steps = sortByLevel(ensureChamber(ai.steps || ruleSteps(pool.slice(0, 5)), pool));
     var used = steps.map(function(s){ return s.key; });
-    var more = sortByLevel(ruleSteps(pool.filter(function(k){ return used.indexOf(k) === -1; }).slice(0, 5)));
+    var extra = pickOptionOnly(prof);
+    var moreKeys = pool.filter(function(k){ return used.indexOf(k) === -1; }).slice(0, extra ? 4 : 5);
+    var more = sortByLevel(ruleSteps(extra ? moreKeys.concat(extra) : moreKeys));
     stopLoading(function(){
       renderResults(bundle, steps, more, ai.steps ? 'AI' : 'Rules (' + ai.err + ')');
     });
@@ -1649,6 +1680,8 @@ function buildPayload(bundle, steps, more, source){
         (s.why ? '\n   Why: ' + s.why : '') + '\n   Connect with: ' + referralText(p);
     }).join('\n\n'),
     more: names(more).join(', '),
+    plan: steps.map(function(s){ return {key:s.key, why:s.why || ''}; }),
+    moreKeys: more.map(function(s){ return s.key; }),
     planSource: source,
     emailHtml: buildEmailReport(bundle, steps, more)
   };
