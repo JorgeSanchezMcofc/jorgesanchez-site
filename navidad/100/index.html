@@ -53,11 +53,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .pick small{display:block;font-size:15.5px;font-weight:700;margin-top:4px;color:#fff}
 
 /* ---------- botón de cada equipo ---------- */
-.bp{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .25s}
+.bp{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .25s}
 .marc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .marc div{border-radius:16px;background:var(--c);color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
 .marc b{font:600 26px/1 Fredoka,sans-serif}
-.dome{align-self:center;justify-self:center;position:relative;width:min(84vw,52vh);height:min(84vw,52vh);border:0;border-radius:50%;background:var(--c);color:#fff;box-shadow:inset 0 10px 0 rgba(255,255,255,.22),inset 0 -14px 0 rgba(0,0,0,.18),0 3.2vh 0 #4a0d10;transition:transform .07s,box-shadow .07s,opacity .25s,filter .25s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;touch-action:none;margin-bottom:3vh}
+.pq{font:600 19px/1.2 Fredoka,Nunito,sans-serif;padding:12px 4px 0;text-wrap:balance}
+.dome{align-self:center;justify-self:center;position:relative;width:min(82vw,45vh);height:min(82vw,45vh);border:0;border-radius:50%;background:var(--c);color:#fff;box-shadow:inset 0 10px 0 rgba(255,255,255,.22),inset 0 -14px 0 rgba(0,0,0,.18),0 3.2vh 0 #4a0d10;transition:transform .07s,box-shadow .07s,opacity .25s,filter .25s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;touch-action:none;margin-bottom:3vh}
 .bp.h .dome{box-shadow:inset 0 10px 0 rgba(255,255,255,.22),inset 0 -14px 0 rgba(0,0,0,.18),0 3.2vh 0 #0b3a22}
 .av{overflow:visible}
 .dome svg{width:42%;height:42%;display:block;pointer-events:none}
@@ -152,8 +153,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .uno .vn .nu{width:calc(var(--u)*7.6);height:calc(var(--u)*7.6);margin:calc(var(--u)*-3.8)}.uno .vn .nu b{font-size:calc(var(--u)*4.4)}
 .uno .vn .in{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;font-size:calc(var(--u)*4.4)}.uno .vn .in.lar{font-size:calc(var(--u)*3.5)}.uno .vn .n,.uno .vn .p{display:none}
 .vn.op .nu{opacity:0;transform:scale(1.7)}
-.est{display:grid;grid-template-columns:calc(var(--u)*20) minmax(0,1fr) calc(var(--u)*20);align-items:center;min-height:calc(var(--u)*5)}
-.est .ms{padding:0 calc(var(--u)*1);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);font:600 calc(var(--u)*2.5)/1.1 Fredoka,Nunito,sans-serif;text-align:center}
+.vn.tarde .sh,.vn.tarde .nu{transition-delay:calc(var(--i)*.3s)}.vn .in{transition:none}
+.est{display:grid;grid-template-columns:calc(var(--u)*20) minmax(0,1fr) calc(var(--u)*20);align-items:center;min-height:calc(var(--u)*6)}
+.est .ms{padding:0 calc(var(--u)*1);display:flex;align-items:center;justify-content:center;justify-self:center;min-height:calc(var(--u)*5.8);border-radius:calc(var(--u)*2.9);gap:calc(var(--u)*1.4);font:600 calc(var(--u)*2.7)/1.08 Fredoka,Nunito,sans-serif;text-align:center}
+.tv[data-act=h] .ms{background:var(--h);padding:0 calc(var(--u)*2.4)}.tv[data-act=m] .ms{background:var(--m);padding:0 calc(var(--u)*2.4)}.tv[data-act] .ms .rel:not([hidden]){margin-right:calc(var(--u)*-1.9)}
 .rel{flex:none;min-width:calc(var(--u)*5);height:calc(var(--u)*5);padding:0 calc(var(--u)*1);border-radius:calc(var(--u)*2.5);background:var(--gold);color:#3a2a00;font:700 calc(var(--u)*3)/1 Fredoka,Nunito,sans-serif;display:grid;place-items:center}
 .rel.ya{background:#ff5a55;color:#fff;font-size:calc(var(--u)*2.1)}
 .cod{color:var(--mut);font-weight:800;font-size:max(13px,calc(var(--u)*1.35))}
@@ -192,7 +195,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #fx .quien{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);color:#fff;font:700 calc(var(--u)*13)/1 Fredoka,Nunito,sans-serif;animation:entra 1.25s both}
 #fx .quien svg{width:calc(var(--u)*17);height:calc(var(--u)*17)}
 @keyframes entra{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
-#fx .carb{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);animation:cae 1.35s both}
+#fx .carb,#fx .sale{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);animation:cae 1.5s both}
+#fx .carb>div{display:flex;gap:calc(var(--u)*2)}
+#fx .carb strong{background:#c2282d;color:#fff;border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*.8) calc(var(--u)*3.4);font:700 calc(var(--u)*6)/1.1 Fredoka,Nunito,sans-serif}
+#fx .sale{animation-duration:1.7s}
+#fx .sale>div{background:var(--luz);color:var(--cafe);border:calc(var(--u)*.8) solid #fff;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*2) calc(var(--u)*5) calc(var(--u)*2.4);max-width:calc(var(--u)*88);text-align:center;font-family:Fredoka,Nunito,sans-serif;font-weight:700;box-shadow:0 calc(var(--u)*1.6) calc(var(--u)*5) rgba(0,0,0,.55)}
+#fx .sale small{display:block;color:var(--h);font-size:calc(var(--u)*3);line-height:1.1}
+#fx .sale b{display:block;font-size:calc(var(--u)*7.4);line-height:1.05;margin:calc(var(--u)*.6) 0}
+#fx .sale span{display:block;color:#b3201f;font-size:calc(var(--u)*8.4);line-height:1}
 #fx .carb svg{width:calc(var(--u)*25);height:calc(var(--u)*25)}
 @keyframes cae{0%{opacity:0;transform:translateY(-30%) scale(1.3)}14%{opacity:1;transform:none}20%{transform:translateY(2%)}26%,80%{opacity:1;transform:none}100%{opacity:0}}
 
@@ -206,7 +216,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   .est{grid-template-columns:1fr auto}.est .ms{grid-column:1/3;grid-row:1;min-height:calc(var(--u)*7)}
   .lob{grid-template-columns:1fr;padding:calc(var(--u)*4)}.fin .dosm{grid-template-columns:1fr 1fr;width:100%}
 }
-@media (prefers-reduced-motion:reduce){.dome,.vn .sh,.vn .nu,.eq{transition:none!important}.bp[data-e=listo] .dome{animation:none!important;box-shadow:0 0 0 12px var(--gold)}#fx .quien,#fx .carb{animation-timing-function:step-end}}
+@media (prefers-reduced-motion:reduce){.dome,.vn .sh,.vn .nu,.eq{transition:none!important}.bp[data-e=listo] .dome{animation:none!important;box-shadow:0 0 0 12px var(--gold)}#fx .quien,#fx .carb,#fx .sale{animation-timing-function:step-end}}
 </style>
 </head>
 <body>
@@ -348,6 +358,7 @@ const AD = [
 ];
 /*REGLAS*/
 /* Las reglas, sin pantalla: paso(estado, acción, valor, equipo que contesta, hora) regresa el estado nuevo, o null si no aplica. */
+const VER = 3;      /* subir este número cuando cambien las preguntas o las reglas: las pantallas viejas se recargan solas */
 const TRV = 25, SEG = 10, SEGR = 20;
 const PLAN = {1: 'sstttd', 2: 'sstttsdtttr', 3: 'sstttsstttsdtttr'};      /* s tablero, d vale doble, r vale triple, t trivia */
 const otro = t => t === 'h' ? 'm' : 'h';
@@ -356,11 +367,11 @@ const items = g => g.list ? g.list.split(',') : [];
 const esT = c => c[0] === 't' || c[0] === 'T', esX = c => c[0] >= 'A' && c[0] <= 'Z', caja = (t, x) => t ? (x ? AD : TR) : (x ? PV : SV);
 const pregunta = c => { if (!c) return null; const x = esX(c), k = c[0].toLowerCase(), e = caja(k === 't', x)[+c.slice(1)]; return k === 't' ? {t: true, x: x, q: x ? e[0] + '. ¿Qué es?' : e[0], a: [[e[1], TRV, e[2]]], m: 1} : {t: false, x: x, q: e[0], a: e[1], m: k === 'd' ? 2 : k === 'r' ? 3 : 1}; };
 const cur = g => pregunta(items(g)[g.i]);
-const nuevo = () => ({n: 1, ph: 'lobby', len: 2, tri: 1, pk: 0, list: '', i: 0, bz: 0, turn: '', hit: -1, by: '', tries: 0, open: '', late: '', x: 0, pot: 0, sh: 0, sm: 0, win: '', miss: 0, clk: 0, cs: SEG});
+const nuevo = () => ({n: 1, v: VER, ph: 'lobby', len: 2, tri: 1, pk: 0, list: '', i: 0, bz: 0, turn: '', hit: -1, by: '', tries: 0, open: '', late: '', x: 0, pot: 0, sh: 0, sm: 0, win: '', miss: 0, clk: 0, cs: SEG});
 const turno = (g, b) => !g ? '' : g.ph === 'face' ? g.turn || (b && b.k === g.bz ? b.t : '') : g.ph === 'play' || g.ph === 'steal' ? g.turn : '';
 function carga(g, i) { return Object.assign(g, {i: i, ph: 'ready', turn: '', hit: -1, by: '', tries: 0, open: '', late: '', x: 0, pot: 0, win: '', clk: 0, cs: SEG}); }
 function paso(g0, a, v, act, now) {
-  const g = Object.assign({}, g0), q = cur(g); g.n = g0.n + 1;
+  const g = Object.assign({}, g0), q = cur(g); g.n = g0.n + 1; g.v = VER;
   const lleno = () => g.open.length >= q.a.length;
   const fin = t => { g.ph = 'end'; g.win = t; g.turn = ''; g.clk = 0; if (t) g['s' + t] += g.pot; };
   const manda = t => { g.turn = t; g.ph = 'play'; g.x = 0; g.clk = 0; g.tries = 0; if (lleno()) fin(t); };
@@ -406,7 +417,7 @@ function lee(r) {
   if (!r || typeof r !== 'object') return null;
   const N = (k, d) => { const x = Number(r[k]); return isFinite(x) ? x : d; }, T = k => r[k] === 'h' || r[k] === 'm' ? r[k] : '', D = k => String(r[k] || '').replace(/[^0-7]/g, '').slice(0, 8);
   const list = String(r.list || '').split(',').filter(c => /^[sdrt]\d+$/i.test(c) && +c.slice(1) < caja(esT(c), esX(c)).length).join(',');
-  const g = {n: N('n', 0), ph: ['lobby', 'ready', 'face', 'play', 'steal', 'end', 'final'].indexOf(r.ph) < 0 ? 'lobby' : r.ph, len: N('len', 2), tri: N('tri', 1), pk: N('pk', 0) ? 1 : 0, list: list, i: N('i', 0), bz: N('bz', 0), turn: T('turn'), hit: N('hit', -1), by: T('by'), tries: N('tries', 0), open: D('open'), late: D('late'), x: Math.min(3, N('x', 0)), pot: N('pot', 0), sh: N('sh', 0), sm: N('sm', 0), win: T('win'), miss: N('miss', 0), clk: N('clk', 0), cs: N('cs', SEG)};
+  const g = {n: N('n', 0), v: N('v', 0), ph: ['lobby', 'ready', 'face', 'play', 'steal', 'end', 'final'].indexOf(r.ph) < 0 ? 'lobby' : r.ph, len: N('len', 2), tri: N('tri', 1), pk: N('pk', 0) ? 1 : 0, list: list, i: N('i', 0), bz: N('bz', 0), turn: T('turn'), hit: N('hit', -1), by: T('by'), tries: N('tries', 0), open: D('open'), late: D('late'), x: Math.min(3, N('x', 0)), pot: N('pot', 0), sh: N('sh', 0), sm: N('sm', 0), win: T('win'), miss: N('miss', 0), clk: N('clk', 0), cs: N('cs', SEG)};
   if (g.ph !== 'lobby' && !cur(g)) g.ph = 'lobby';
   return g;
 }
@@ -518,16 +529,16 @@ async function abreCuarto(code) {
     on: (p, f) => sub(base.child(p), f),
     /* gana el primero que llega a la base: si ya hay alguien en esta vuelta, el segundo no entra */
     pica: (k, t) => base.child('buzz').transaction(c => c && c.k === k ? undefined : {k: k, t: t, at: S.now()}, undefined, false),
-    aqui(rol, red) { aqui = base.child('on/' + yo); sub(db.ref('.info/connected'), c => { if (c) { aqui.onDisconnect().remove(); aqui.set(rol); } red(!!c); }); },
-    cierra() { usados.splice(0).forEach(f => f()); if (aqui) { aqui.onDisconnect().cancel(); aqui.remove(); aqui = null; } }
+    aqui(rol, red) { aqui = [base.child('ver/' + yo), base.child('on/' + yo)]; sub(db.ref('.info/connected'), c => { if (c) aqui.forEach((r, i) => { r.onDisconnect().remove(); r.set(i ? rol : VER); }); red(!!c); }); },
+    cierra() { usados.splice(0).forEach(f => f()); if (aqui) { aqui.forEach(r => { r.onDisconnect().cancel(); r.remove(); }); aqui = null; } }
   };
   return S;
 }
 
 /* ---------- estado de este aparato ---------- */
-const A = {S: null, code: '', rol: '', g: null, b: null, on: {}, red: true, key: '', visto: 0, frio: 0, mando: 0, hist: [], vez: 0};
+const A = {S: null, code: '', rol: '', g: null, b: null, on: {}, ver: {}, auto: 0, red: true, key: '', visto: 0, frio: 0, mando: 0, hist: [], vez: 0};
 const hay = r => Object.keys(A.on).filter(k => A.on[k] === r).length;
-function sal() { if (A.S) A.S.cierra(); Musica.pon(null); A.S = A.g = A.b = null; A.on = {}; A.key = ''; A.rol = ''; A.code = ''; A.hist = []; A.mando = A.frio = A.visto = 0; fx.innerHTML = ''; fiesta = false; soltar(); }
+function sal() { if (A.S) A.S.cierra(); Musica.pon(null); A.S = A.g = A.b = null; A.on = {}; A.ver = {}; clearTimeout(A.auto); A.key = ''; A.rol = ''; A.code = ''; A.hist = []; A.mando = A.frio = A.visto = 0; fx.innerHTML = ''; fiesta = false; soltar(); }
 let candado = null;
 async function despierto() { if (!A.rol || document.hidden || candado) return; try { candado = await navigator.wakeLock.request('screen'); candado.addEventListener('release', () => { candado = null; }); } catch (e) { candado = null; } }
 function soltar() { try { if (candado) candado.release(); } catch (e) {} candado = null; }
@@ -538,12 +549,16 @@ function entra(code, rol, S) {
   A.S = S; A.code = code; A.rol = rol; A.red = true; const t = ++A.vez; let habia = false;
   if (rol !== 'tv') guarda('cien-soy', {code: code, rol: rol, t: Date.now()});
   mudo = rol === 'c' || (rol === 'tv' && saca('cien-snd') === 0); app.innerHTML = ''; A.key = '';
+  if (rol === 'c') S.on('ver', v => { if (t !== A.vez) return; A.ver = v && typeof v === 'object' ? v : {}; if (A.g) pinta(); });
   S.on('buzz', v => { if (t !== A.vez) return; const b = v && typeof v === 'object' && (v.t === 'h' || v.t === 'm') ? {k: Number(v.k) || 0, t: v.t, at: Number(v.at) || 0} : null; A.b = b; if (A.g) { quien(); pinta(); } });
   S.on('on', v => { if (t !== A.vez) return; const n = Object.keys(A.on).length; A.on = v && typeof v === 'object' ? v : {}; if (rol === 'tv' && A.g && A.g.ph === 'lobby' && Object.keys(A.on).length > n && n) sfx.entra(); if (A.g) pinta(); });
   if (rol === 'tv') { let uno = false; S.on('prueba', v => { if (t !== A.vez) return; const e = v && (v.t === 'h' || v.t === 'm') ? v.t : ''; if (uno && e && A.g && A.g.ph === 'lobby') { sfx.pica(e); const c = $('.rol .' + e); if (c) { c.classList.remove('toque'); void c.offsetWidth; c.classList.add('toque'); } } uno = true; }); }
   S.on('g', v => {
     if (t !== A.vez) return; const p = A.g, g = lee(v); if (!g) { if (habia) cerrado(); return; }
+    if (g.v > VER && location.search.indexOf('r=' + g.v + '.') < 0) { location.replace(location.pathname + '?r=' + g.v + '.' + Date.now() % 1e6 + location.hash); return; }
     A.g = g; if (!habia) { habia = true; A.visto = A.b ? A.b.k : 0; } else if (rol === 'tv') efectos(p, g);
+    /* acabando la ronda se abren solas las que faltan, para que todos las vean */
+    if (rol === 'c') { const q = cur(g); clearTimeout(A.auto); if (g.ph === 'end' && !q.t && g.open.length + g.late.length < q.a.length) A.auto = setTimeout(() => { const n = A.g === g && paso(g, 'todas', 0, '', 0); if (n) S.set('g', n).catch(() => {}); }, 2600); }
     quien(); pinta();
   });
   S.aqui(rol, ok => { if (t !== A.vez) return; A.red = ok; if (A.g) pinta(); });
@@ -608,8 +623,8 @@ function quien() {
 }
 function efectos(p, g) {
   if (!p || g.n <= p.n) return;
-  if (g.miss > p.miss) { const x = p.ph === 'play' ? Math.max(1, g.ph === 'steal' ? 3 : g.x) : 1; sfx.no(); letrero('<div class="carb">' + new Array(x + 1).join(CARBON) + '</div>', 1350); if (g.ph === 'steal') sfx.robo(); }
-  else if (g.open.length > p.open.length) sfx.abre(); else if (g.late.length > p.late.length) sfx.tarde();
+  if (g.miss > p.miss) { const x = p.ph === 'play' ? Math.max(1, g.ph === 'steal' ? 3 : g.x) : 1; sfx.no(); letrero('<div class="carb"><div>' + new Array(x + 1).join(CARBON) + '</div><strong>' + (cur(g).t ? '¡No es!' : '¡No está!') + '</strong></div>', 1500); if (g.ph === 'steal') sfx.robo(); }
+  else if (g.open.length > p.open.length) { sfx.abre(); const q = cur(g), r = q.a[+g.open.slice(-1)]; if (!q.t && r) letrero('<div class="sale"><div><small>¡Sí está!</small><b>' + r[0] + '</b><span>' + r[1] * q.m + '</span></div></div>', 1700); } else if (g.late.length > p.late.length) sfx.tarde();
   if (g.ph === 'face' && p.ph === 'ready') sfx.arma();
   if (g.ph === 'end' && p.ph !== 'end' && g.win) sfx.gana();
   if (g.ph === 'final' && p.ph !== 'final') sfx.fanfarria();
@@ -633,17 +648,18 @@ function tvPinta() {
   if (A.key !== key) {
     A.key = key; const k = n > 4 ? 2 : 1;
     app.innerHTML = '<main class="tv"><header class="ask"><p></p><h1></h1></header><div class="mid">' + panel('h', g) + '<section class="casa' + (q.t ? ' uno' : '') + '"><div class="techo">' + TECHO + '<div class="pot"><small>En juego</small><b data-v="' + pozo(g, q) + '">' + pozo(g, q) + '</b></div></div><ol class="vent" style="--k:' + k + ';--r:' + Math.ceil(n / k) + (Math.ceil(n / k) > 3 ? ';--al:5;row-gap:calc(var(--u)*.8)' : '') + '">'
-      + q.a.map((_, i) => '<li class="vn"><div class="in"><span class="n">' + (i + 1) + '</span><span class="t"></span><span class="p"></span></div><i class="sh l"></i><i class="sh r"></i><div class="nu">' + MENTA + '<b>' + (q.t ? '?' : i + 1) + '</b></div></li>').join('')
+      + q.a.map((_, i) => '<li class="vn" style="--i:' + i + '"><div class="in"><span class="n">' + (i + 1) + '</span><span class="t"></span><span class="p"></span></div><i class="sh l"></i><i class="sh r"></i><div class="nu">' + MENTA + '<b>' + (q.t ? '?' : i + 1) + '</b></div></li>').join('')
       + '</ol></section>' + panel('m', g) + '</div><footer class="est"><span class="cod"></span><div class="ms"><span></span><b class="rel" hidden></b></div>' + botones() + '</footer></main>'; sonidos();
   }
   const r = $('.tv'), H = $('.ask h1', r), pide = g.ph === 'ready'; txt($('.ask p', r), etiqueta(g, q)); txt(H, pide ? '¡Uno de cada equipo al botón!' : q.q); H.className = !pide && q.q.length > 40 ? 'lar' : '';
+  const de = a || (g.ph === 'end' ? g.win : ''); if (de) r.dataset.act = de; else r.removeAttribute('data-act');
   ['h', 'm'].forEach(t => { const e = $('.eq.' + t, r); e.classList.toggle('on', a === t || (g.ph === 'end' && g.win === t)); cuenta($('.pts', e), g['s' + t]); const x = q.t ? -1 : g.ph === 'play' && a === t ? g.x : g.ph === 'steal' && a !== t ? 3 : -1, cb = $('.cb', e); if (cb.dataset.x !== String(x)) { cb.dataset.x = x; cb.innerHTML = x < 0 ? '' : carbones(x); } });
   cuenta($('.pot b', r), pozo(g, q));
   [].forEach.call(r.querySelectorAll('.vn'), (e, i) => { const k = String(i), si = g.open.indexOf(k) >= 0, ta = g.late.indexOf(k) >= 0; if (si || ta) { txt($('.t', e), q.a[i][0]); txt($('.p', e), String(q.a[i][1] * q.m)); $('.in', e).classList.toggle('lar', q.a[i][0].length > (q.t ? 18 : 15)); } e.classList.toggle('op', si || ta); e.classList.toggle('tarde', ta); });
   txt($('.ms span', r), tvDice(g, a, q)); txt($('.cod', r), A.red ? 'Código ' + A.code : 'Sin señal, reconectando…'); reloj();
 }
 function tvDice(g, a, q) {
-  if (g.ph === 'ready') return q.m > 1 ? 'Este tablero vale ' + (q.m === 2 ? 'doble' : 'triple') : 'El primero que le pica, contesta';
+  if (g.ph === 'ready') return 'Falta que el conductor enseñe la pregunta';
   if (g.ph === 'face') { if (!a) return '¡Píquenle!'; if (!g.tries) return 'Contestan ' + EQ[a].los; return g.hit >= 0 ? 'Ahora ' + EQ[a].los + ': ganan el tablero si dicen una más alta que la ' + (g.hit + 1) : 'Ahora contestan ' + EQ[a].los; }
   if (g.ph === 'play') return 'Juegan ' + EQ[a].los; if (g.ph === 'steal') return '¡Robo! ' + EQ[a].Los + ': una sola respuesta';
   return g.win ? g.pot + ' puntos para ' + EQ[g.win].los : 'Nadie le atinó';
@@ -685,8 +701,8 @@ function bPinta() {
   else if (g.ph === 'end') { if (g.win === t) { e = 'gano'; big = '+' + g.pot; sub = '¡Puntos para ' + EQ[t].los + '!'; } else { e = 'perdio'; big = g.win ? 'Ni modo' : 'Nadie'; sub = g.win ? EQ[o].Los + ' se llevan ' + g.pot + '.' : 'Esta no se la llevó nadie.'; } }
   else { const w = ganador(g); if (w === t) { e = 'gano'; big = '¡Ganaron!'; sub = 'Que ' + EQ[o].los + ' cumplan su castigo.'; } else { e = 'perdio'; big = w ? 'Perdieron' : 'Empate'; sub = w ? 'Vean su castigo en la pantalla.' : 'Viene el desempate.'; } }
   if (A.frio > Date.now()) { e = 'frio'; big = '¡Muy pronto!'; sub = 'Suelta el botón un segundo.'; }
-  if (A.key !== 'b' + t) { A.key = 'b' + t; app.innerHTML = '<main class="bp ' + t + '"><div class="marc"><div class="h">Hombres <b></b></div><div class="m">Mujeres <b></b></div></div><button class="dome">' + cara(t) + '<strong></strong></button><p class="sub"></p><div class="pie"><span></span><button data-a="cambia">Cambiar de equipo</button></div></main>'; }
-  const r = $('.bp'); r.dataset.e = e; r.classList.toggle('down', A.mando === g.bz && g.ph === 'face' && !a); txt($('.dome strong', r), big); txt($('.sub', r), sub); txt($('.marc .h b', r), String(g.sh)); txt($('.marc .m b', r), String(g.sm)); txt($('.pie span', r), A.red ? 'Juego ' + A.code : 'Sin señal, reconectando…');
+  if (A.key !== 'b' + t) { A.key = 'b' + t; app.innerHTML = '<main class="bp ' + t + '"><div class="marc"><div class="h">Hombres <b></b></div><div class="m">Mujeres <b></b></div></div><p class="pq"></p><button class="dome">' + cara(t) + '<strong></strong></button><p class="sub"></p><div class="pie"><span></span><button data-a="cambia">Cambiar de equipo</button></div></main>'; }
+  const r = $('.bp'); r.dataset.e = e; r.classList.toggle('down', A.mando === g.bz && g.ph === 'face' && !a); txt($('.pq', r), q && ['face', 'play', 'steal', 'end'].indexOf(g.ph) >= 0 ? q.q : ''); txt($('.dome strong', r), big); txt($('.sub', r), sub); txt($('.marc .h b', r), String(g.sh)); txt($('.marc .m b', r), String(g.sm)); txt($('.pie span', r), A.red ? 'Juego ' + A.code : 'Sin señal, reconectando…');
 }
 function apretar(ev) {
   if ((A.rol !== 'h' && A.rol !== 'm') || !A.g || ev.target.closest('.pie')) return; if (ev.cancelable) ev.preventDefault();
@@ -714,6 +730,8 @@ function haz(a, v) {
   else if (a === 'mas') { const t = g.sh === g.sm, x = !!g.pk; v = letra(t ? 't' : 's', x) + escoge(t, x, 1, usadas(g, t, x))[0]; }
   const n = paso(g, a, v, turno(g, A.b), Math.round(A.S.now())); if (!n) return; ultimo = now; A.hist.push(g); if (A.hist.length > 40) A.hist.shift(); A.S.set('g', n).catch(() => {});
 }
+const QUE = {tv: 'la pantalla grande', h: 'el celular de los hombres', m: 'el celular de las mujeres'};
+const viejos = () => ['tv', 'h', 'm'].filter(r => Object.keys(A.on).some(k => A.on[k] === r && !(Number(A.ver[k]) >= VER))).map(r => QUE[r]);
 const plan = l => { const p = PLAN[l]; return p.replace(/t/g, '').length; };
 function cPinta() {
   const g = A.g, q = cur(g), a = turno(g, A.b), ph = g.ph; let c = '', f = '';
@@ -733,12 +751,12 @@ function cPinta() {
     f = no(q.t ? 'Incorrecta' : 'No está') + (ph === 'play' && !g.x && g.open.length < 3 ? '<div class="mini"><button data-c="pasan">Pasan: que jueguen ' + EQ[otro(a)].los + '</button></div>' : '');
   } else if (ph === 'end') {
     const falta = !q.t && g.open.length + g.late.length < q.a.length, ult = g.i + 1 >= items(g).length;
-    c = '<div class="ban ' + g.win + '">' + (g.win ? g.pot + ' puntos para ' + EQ[g.win].los : 'Nadie se llevó los puntos') + '</div>' + cab + (falta ? '<p class="nota">Toca las que faltan para enseñarlas, ya sin puntos.</p>' : '') + lista(falta);
-    f = (falta ? b('Enseñar todas', 'todas') : '') + b(ult ? 'Ver quién ganó' : 'Siguiente', 'sigue', 1);
+    c = '<div class="ban ' + g.win + '">' + (g.win ? g.pot + ' puntos para ' + EQ[g.win].los : 'Nadie se llevó los puntos') + '</div>' + cab + (falta ? '<p class="nota">En un momento se abren solas las que faltan, ya sin puntos.</p>' : '') + lista(false);
+    f = b(ult ? 'Ver quién ganó' : 'Siguiente', 'sigue', 1);
   } else { const w = ganador(g); c = '<div class="ban ' + w + '">' + (w ? '¡Ganaron ' + EQ[w].los + '!' : '¡Empate!') + '</div><p class="nota">La siguiente partida trae preguntas nuevas.</p>'; f = b(w ? 'Un tablero más' : (g.pk ? 'Adivinanza' : 'Trivia') + ' de desempate', 'mas', !w) + b('Otra partida', 'empieza', !!w) + (g.pk ? '<button class="btn" data-c="empieza" data-v="0">Otra partida, versión familiar</button>' : '<button class="btn" data-seg="pesada" data-q="¿Ya se durmieron los niños? Toca otra vez">Otra partida, versión pesada</button>'); }
   const pie = '<div class="mini"><button data-c="deshacer"' + (A.hist.length ? '' : ' disabled') + '>Deshacer</button>' + (a ? '<button data-c="reloj">Reloj de ' + SEG + ' s</button>' : '') + (ph === 'ready' || (ph === 'face' && !a) ? '<button data-c="cambia">Cambiar pregunta</button>' : '') + (ph !== 'lobby' && ph !== 'final' ? '<button data-seg="fin">Terminar ya</button>' : '<button data-seg="cerrar">Cerrar juego</button>') + (ph === 'lobby' ? '<button data-a="cambia">Cambiar papel</button>' : '') + '</div>';
   const key = ph + g.i + a; if (A.key !== key) { A.key = key; scrollTo(0, 0); }
-  app.innerHTML = '<main class="co">' + marc + '<div class="cu">' + (A.red ? '' : '<div class="ban" style="background:#7a2a1a">Sin señal, reconectando…</div>') + c + '</div><div class="acc">' + f + pie + '</div></main>';
+  app.innerHTML = '<main class="co">' + marc + '<div class="cu">' + (A.red ? '' : '<div class="ban" style="background:#7a2a1a">Sin señal, reconectando…</div>') + (viejos().length ? '<div class="ban" style="background:#8a4b00">Recarga ' + viejos().join(' y ') + ' para que salga la versión nueva.</div>' : '') + (ph !== 'lobby' && !hay('tv') ? '<div class="ban" style="background:#8a4b00">La pantalla grande no está conectada.</div>' : '') + c + '</div><div class="acc">' + f + pie + '</div></main>';
 }
 
 /* ---------- toques ---------- */
