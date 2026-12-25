@@ -70,11 +70,23 @@ h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;letter-spacing:-.01em;m
   .codein{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--ink);color:#0b1f1a;font:600 22px Fredoka,Nunito,sans-serif;text-align:center;letter-spacing:.18em;padding:0 12px}
   .codein::placeholder{color:#5d6f68;letter-spacing:0;font-size:17px}
   .solo{font-size:clamp(24px,3vw,30px);margin:34px 0 14px}
+  .duelo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 26px;align-items:center;background:#7c3f1c;border-radius:26px;padding:clamp(16px,2.4vw,26px);margin:14px 0 0;color:#fff;text-decoration:none}
+  @media(min-width:860px){.duelo{grid-template-columns:auto minmax(0,1fr) auto}}
+  @media(max-width:859px){.duelo .btn{grid-column:1/-1}}
+  .duelo svg{width:clamp(92px,14vw,164px);border-radius:16px;display:block}
+  .duelo h2{font-size:clamp(25px,3.2vw,36px);line-height:1.05}
+  .duelo p{margin:8px 0 0;font-size:17px;max-width:58ch}
+  .duelo .btn{display:grid;place-items:center;min-height:56px;padding:0 34px;font-size:18px;background:var(--gold);border-color:var(--gold);color:#3a2a00}
+  .duelo:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   </style>
   <section class="fiesta" aria-label="Fiesta en vivo">
     <div><h2 data-en="Live party">Fiesta en vivo</h2><p data-en="Up to 30 people, each on their own phone. They scan the QR or type the code, everyone plays at once and the leaderboard moves live on the big screen.">Hasta 30 personas, cada quien en su celular. Escanean el QR o ponen el código, todos juegan al mismo tiempo y la tabla se mueve en vivo en la pantalla grande.</p></div>
     <div class="fdo" id="fdo"></div>
   </section>
+  <a class="duelo" href="100/"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#0d2b22"/><path d="M0 108Q80 98 160 108V120H0Z" fill="#e8f1f5"/><rect x="28" y="52" width="104" height="58" rx="4" fill="#a35c2a" stroke="#fff" stroke-width="3"/><path d="M18 54L80 16L142 54Z" fill="#8a4a20"/><path d="M18 54L80 16L142 54" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 47v7M50 37v9M110 37v9M126 47v7" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g><rect x="36" y="62" width="40" height="18" rx="3" fill="#fff3cf"/><rect x="84" y="62" width="40" height="18" rx="3" fill="#4f2510"/><rect x="36" y="86" width="40" height="18" rx="3" fill="#4f2510"/><rect x="84" y="86" width="40" height="18" rx="3" fill="#fff3cf"/></g><g font-family="Fredoka,sans-serif" font-weight="700" font-size="13" text-anchor="middle"><text x="56" y="75.500" fill="#b3201f">31</text><text x="104" y="99.500" fill="#b3201f">12</text></g><g><circle cx="104" cy="71" r="7" fill="#fff"/><circle cx="56" cy="95" r="7" fill="#fff"/><circle cx="104" cy="71" r="6" fill="none" stroke="#d42a2f" stroke-width="2.200" stroke-dasharray="3 3.200"/><circle cx="56" cy="95" r="6" fill="none" stroke="#d42a2f" stroke-width="2.200" stroke-dasharray="3 3.200"/></g><g><circle cx="14" cy="96" r="12" fill="#1a7a4a"/><circle cx="146" cy="96" r="12" fill="#c2282d"/><circle cx="14" cy="93" r="7.500" fill="#2fae66"/><circle cx="146" cy="93" r="7.500" fill="#ee5a55"/></g></svg>
+    <div><h2 data-en="Men vs. women">Hombres contra mujeres</h2><p data-en="“100 elves said”, in Spanish. Each team has a phone as its buzzer. Whoever hits it first, answers.">En “100 duendes dijeron” cada equipo tiene un celular como botón. El primero que le pica, contesta.</p></div>
+    <span class="btn" data-en="Play">Jugar</span>
+  </a>
   <svg class="garland" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 6 Q125 40 250 10 T500 10 T750 10 T1000 6" fill="none" stroke="#2c5a48" stroke-width="3"/>
     <g id="bulbs"></g>

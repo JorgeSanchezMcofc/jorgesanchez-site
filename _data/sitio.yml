@@ -23,6 +23,7 @@ paginas:
   "/tesla/": { n: "Tesla Charge Lounge", g: "Personal" }
   "/juegos/": { n: "Juegos de fila", g: "Personal" }
   "/navidad/": { n: "North Pole Arcade (juegos navideños, fiesta en vivo)", g: "Personal" }
+  "/navidad/100/": { n: "100 duendes dijeron (hombres contra mujeres)", g: "Personal" }
   "/recetas/": { n: "Recetas de la familia", g: "Personal" }
   "/recetas/relleno-navideno/": { n: "Receta: Relleno Navideño (Doña Gloria, 1945)", g: "Personal" }
   "/recetas/calabacita-con-carne-de-puerco-y-elote/": { n: "Receta: Calabacita con Carne de Puerco y Elote", g: "Personal" }
