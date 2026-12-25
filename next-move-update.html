@@ -154,7 +154,8 @@ footer{background:var(--navy-dk);color:#c9d2ee;text-align:center;padding:20px;fo
       b.disabled = true; b.textContent = 'Sending...';
       call('help', {reason:pick ? pick.value : '', text:text}).then(function(d){
         var who = name(d);
-        show('Got it' + (who ? ', ' + who : ''), 'Amy De la Hoz from the McAllen Chamber will reach out to you. If you\'d rather not wait, contact her directly.', ['contacto'], true);
+        $('contacto').firstChild.textContent = 'You can also email her at ';
+        show('Thanks for telling us' + (who ? ', ' + who : ''), 'We shared your message with Amy De la Hoz at the McAllen Chamber, and she\'s happy to help you work through it.', ['contacto'], true);
       }).catch(function(){
         b.disabled = false; b.textContent = 'Send';
         $('h-err').textContent = 'We couldn\'t send it.' + CONTACT; $('h-err').hidden = false;
