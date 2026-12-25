@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>100 duendes dijeron</title>
 <meta name="description" content="Juego navideño de hombres contra mujeres: adivinen qué contestaron 100 duendes del Polo Norte. Cada equipo tiene un celular como botón y el primero que le pica, contesta.">
+<meta name="robots" content="noindex">
 <meta property="og:title" content="100 duendes dijeron">
 <meta property="og:description" content="Hombres contra mujeres. El primero que le pica, contesta.">
 <meta name="theme-color" content="#0b1f1a">
@@ -100,6 +101,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .mini button{background:none;border:0;min-height:44px;color:var(--mut);font-weight:800;font-size:15.5px;text-decoration:underline;text-underline-offset:4px}
 .mini button[disabled]{opacity:.4;cursor:default}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg.par{grid-template-columns:1fr 1fr}
 .seg button{min-height:62px;border-radius:16px;border:2px solid var(--line);background:var(--pan);font-weight:800;font-size:17px;line-height:1.15}
 .seg button small{display:block;color:var(--mut);font-weight:700;font-size:14px}
 .seg button[aria-pressed=true]{border-color:var(--gold);background:var(--pan2)}
@@ -292,15 +294,69 @@ const TR = [
   ['En el desfile navideño de McAllen, ¿qué gritan para que giren los globos?', '¡Vuelta!', ''],
   ['¿Cuántos días hay del 25 de diciembre al 6 de enero?', 'Doce', '']
 ];
+/* Versión pesada, solo adultos. La escoge el conductor; nunca sale sola. */
+const COCH = 'cualquier cochinada';
+const PV = [
+  ['Dime algo que te chupas en Navidad', [['El bastón de dulce', 29, 'el caramelo'], ['Los dedos', 24, 'con el mole'], ['El tequila', 18, 'la cerveza, el trago'], ['Eso que estás pensando', 13, COCH], ['El hueso de la pierna', 10, 'del pavo'], ['La caña del ponche', 6, 'el tejocote']]],
+  ['Dime algo que se pone duro con el frío', [['El pan', 26, 'el bolillo'], ['Los pezones', 23, ''], ['La manteca', 17, 'la mantequilla, la masa'], ['El tamal', 14, 'el recalentado'], ['Las manos', 11, 'los dedos'], ['La ropa tendida', 9, 'las toallas']]],
+  ['Dime algo que se encoge con el frío', [['Eso que estás pensando', 41, COCH], ['El suéter', 19, 'la ropa de lana'], ['Uno mismo', 14, 'te haces bolita'], ['El perro', 11, 'el chihuahua'], ['El aguinaldo', 9, 'el dinero'], ['Un globo', 6, '']]],
+  ['¿Qué haces para curarte la cruda del 25?', [['Menudo', 29, 'pozole, caldo'], ['Otra cerveza', 24, 'michelada, clamato'], ['Dormir todo el día', 17, ''], ['Tomar suero', 13, 'electrolitos, agua'], ['Jurar que ya no tomas', 10, 'rezar'], ['Tacos', 7, 'algo picoso, recalentado']]],
+  ['¿Qué hace el borracho de la fiesta?', [['Llorar', 24, ''], ['Hablarle a su ex', 22, 'mandarle mensajes'], ['Decir “te quiero, compadre”', 18, 'abrazar a todos'], ['Vomitar', 14, 'guacarear'], ['Querer pelearse', 12, 'echar bronca'], ['Dormirse en el baño', 10, 'quedarse dormido']]],
+  ['¿Qué le regalarías a tu ex en Navidad?', [['Ni madres', 29, 'nada, una chingada'], ['Carbón', 23, ''], ['Una patada en el culo', 19, 'en las nalgas'], ['Terapia', 12, 'un psicólogo'], ['Sus cosas en una bolsa', 10, 'sus chivas'], ['Una noche más', 7, 'el recalentado']]],
+  ['¿Qué gritas cuando te quemas con el ponche?', [['¡Ay, cabrón!', 28, ''], ['¡Puta madre!', 24, '¡en la madre!'], ['¡Ay, güey!', 19, ''], ['¡No mames!', 13, '¡no manches!'], ['¡Me lleva la chingada!', 10, '¡chingado!'], ['¡Está bien bueno!', 6, 'está calientito']]],
+  ['¿A dónde se escapa una pareja en plena fiesta?', [['Al baño', 31, ''], ['Al carro', 25, 'a la troca'], ['Al cuarto de las chamarras', 17, 'la recámara'], ['Al patio', 12, 'atrás de la casa, la azotea'], ['Al cuarto de lavado', 9, 'la bodega, el garaje'], ['“Por hielo”', 6, 'a la tienda']]],
+  ['¿Qué se te sale sin querer en la cena?', [['Un pedo', 39, 'un gas'], ['Un eructo', 22, ''], ['Una grosería', 14, ''], ['Un secreto', 11, 'un chisme'], ['Una lágrima', 8, 'llorar'], ['El botón del pantalón', 6, 'se revienta']]],
+  ['Dime algo que se calienta en Navidad', [['El recalentado', 27, 'los tamales'], ['Eso que estás pensando', 23, COCH], ['El ponche', 18, ''], ['El horno', 14, 'el comal'], ['La plática de política', 11, 'el pleito'], ['El asiento del baño', 7, 'el excusado']]],
+  ['Dime algo que metes a escondidas a la fiesta', [['La botella', 33, 'alcohol'], ['El tóper vacío', 24, 'para llevarte comida'], ['A tu ligue', 17, 'al novio, a la novia'], ['Comida de otro lado', 12, 'tacos, pizza'], ['Eso que estás pensando', 9, COCH], ['Un cigarro', 5, '']]],
+  ['¿Qué haces si la cena sabe a madres?', [['Decir que está rica', 32, 'mentir'], ['Dársela al perro', 21, ''], ['Echarle mucha salsa', 17, 'limón, sal, chile'], ['Esconderla en la servilleta', 13, 'tirarla'], ['Llenarte de pan', 10, 'tortillas'], ['Irte por unos tacos', 7, 'pedir pizza']]],
+  ['¿Qué es lo peor que te puedes hallar en el baño?', [['No hay papel', 30, ''], ['Un regalito flotando', 23, 'está tapado, caca'], ['Una pareja ocupada', 17, 'a los novios'], ['Un borracho dormido', 13, ''], ['La puerta sin seguro', 10, 'no cierra'], ['Tu jefe', 7, 'tu suegra']]],
+  ['¿Qué dices si te cachan con alguien en el baño?', [['No es lo que parece', 34, ''], ['¡Está ocupado!', 24, ''], ['Se sentía mal', 16, 'le estaba ayudando'], ['Se le atoró el cierre', 12, 'el zíper'], ['¿No sabes tocar?', 9, ''], ['Cierra la puerta', 5, 'pásale']]],
+  ['Dime algo que te quitas cuando se van las visitas', [['El brasier', 33, ''], ['Los zapatos', 24, 'los tacones, las botas'], ['El pantalón', 18, 'la faja, el cinturón'], ['La sonrisa', 12, 'lo amable'], ['Todo', 8, 'andar encuerado'], ['El maquillaje', 5, 'las pestañas']]],
+  ['¿Qué borras del celular después de la fiesta?', [['Los mensajes a tu ex', 31, ''], ['Tus fotos bien pedo', 25, 'videos'], ['El audio de diez minutos', 15, 'notas de voz'], ['El video del karaoke', 12, 'bailando'], ['El historial', 9, ''], ['El grupo de la familia', 8, '']]],
+  ['¿A quién le escribes a las 3 a.m., ya bien pedo?', [['A tu ex', 44, ''], ['Al casi algo', 19, 'al ligue, al crush'], ['Al compadre', 14, 'a tu amigo'], ['Al de los tacos', 12, 'pedir comida'], ['A tu mamá', 7, ''], ['Al Uber', 4, '']]],
+  ['Dime algo que prefieres grande', [['El aguinaldo', 32, 'el cheque, el bono'], ['Eso que estás pensando', 26, COCH], ['La rebanada de pastel', 15, 'la porción'], ['El pavo', 12, ''], ['La tele', 9, ''], ['La cama', 6, '']]],
+  ['Dime algo que dura bien poquito', [['El aguinaldo', 28, 'el dinero, la quincena'], ['El compadre en la cama', 24, COCH], ['El hielo', 17, ''], ['La dieta', 14, ''], ['El juguete nuevo', 10, 'las pilas'], ['La paz en la familia', 7, '']]],
+  ['¿Qué escondes en tu cuarto cuando hay visitas?', [['Los calzones sucios', 31, 'la ropa sucia'], ['El juguetito', 24, 'el vibrador'], ['Los regalos', 16, ''], ['El dinero', 12, ''], ['El tequila bueno', 10, 'la botella'], ['Los condones', 7, '']]],
+  ['Otra forma de decir que alguien está borracho', [['Pedo', 38, 'bien pedo'], ['Hasta las chanclas', 20, 'hasta atrás, hasta las manitas'], ['Cuete', 15, ''], ['Ahogado', 12, ''], ['Briago', 9, 'servido'], ['Alegre', 6, 'entonado, happy']]],
+  ['¿Qué le pides a Santa ya de adulto?', [['Dinero', 31, 'pagar las deudas'], ['Dormir ocho horas', 22, 'descansar'], ['Una buena revolcada', 18, 'sexo, acción'], ['Paz y silencio', 13, ''], ['Unas vacaciones', 10, ''], ['Que no regrese el ex', 6, '']]],
+  ['¿Por qué se arma el pleito en la cena?', [['La herencia', 26, 'el terreno, la casa'], ['La política', 21, ''], ['Un chisme', 18, ''], ['Una deuda', 14, 'dinero prestado'], ['El pasado de copas', 12, 'el borracho'], ['Quién lava los trastes', 9, '']]]
+];
+/* Adivinanzas de doble sentido con respuesta inocente. El juego les agrega “¿Qué es?”. */
+const AD = [
+  ['Se para en la sala, le cuelgan las bolas y en enero ya nadie lo pela', 'El arbolito', 'el pino de Navidad'],
+  ['Lo encueras calientito y sabe mejor con crema', 'El tamal', ''],
+  ['Con los ojos vendados le das con el palo hasta que se le sale todo', 'La piñata', ''],
+  ['Entra una vez al año por el agujero: llega cargado y se va vacío', 'Santa Claus', 'por la chimenea'],
+  ['A las doce te las metes a la boca, una por una, hasta que ya no te caben', 'Las uvas', ''],
+  ['Mientras más lo chupas, más flaquito y puntiagudo se pone', 'El bastón de dulce', 'el caramelo'],
+  ['Está dura, la metes en la leche y se te deshace en la boca', 'La galleta', ''],
+  ['La sobas con las dos manos, la embarras en la hoja y la pones a sudar', 'La masa de los tamales', 'la masa'],
+  ['Lo abres con ganas, metes la mano y a veces te decepciona el tamaño', 'El regalo', ''],
+  ['Le prendes la punta, te haces para atrás y en dos segundos ya tronó', 'El cohete', 'el cuete, la paloma'],
+  ['Lo jalas hasta abajo y la bolita te queda colgando', 'El gorro de Santa', ''],
+  ['Le metes la mano por atrás y lo rellenas hasta que ya no le cabe más', 'El pavo', 'el guajolote'],
+  ['Te lo echas bien caliente y al final te quedas chupando la caña', 'El ponche', ''],
+  ['Tiene un hoyo en medio y todos quieren un pedazo, pero al que le toca premio, paga', 'La rosca de Reyes', 'la rosca'],
+  ['Cuelga, y mientras más la meneas, más fuerte suena', 'La campana', 'el cascabel'],
+  ['La sacas una vez al año, la sacudes y rezas para que todavía prenda', 'La serie de luces', 'las luces del árbol'],
+  ['La agitas, truena y el chorro moja a todos', 'La champaña', 'la sidra'],
+  ['Al otro día sigue ahí, medio frío, y como quiera te lo vuelves a echar', 'El recalentado', ''],
+  ['Te la dejan colgada toda la noche y amanece bien llena', 'La bota navideña', 'el calcetín, la media'],
+  ['Lo estiras, lo metes en aceite caliente y acabas todo pegajoso', 'El buñuelo', ''],
+  ['Entra apretado, sale sudado y huele a madres', 'El pie', 'en la bota'],
+  ['Te aprieta, te da comezón y nomás te lo pones para la foto', 'El suéter navideño', 'el suéter feo']
+];
 /*REGLAS*/
 /* Las reglas, sin pantalla: paso(estado, acción, valor, equipo que contesta, hora) regresa el estado nuevo, o null si no aplica. */
 const TRV = 25, SEG = 10, SEGR = 20;
 const PLAN = {1: 'sstttd', 2: 'sstttsdtttr', 3: 'sstttsstttsdtttr'};      /* s tablero, d vale doble, r vale triple, t trivia */
 const otro = t => t === 'h' ? 'm' : 'h';
 const items = g => g.list ? g.list.split(',') : [];
-const pregunta = c => { if (!c) return null; const i = +c.slice(1); return c[0] === 't' ? {t: true, q: TR[i][0], a: [[TR[i][1], TRV, TR[i][2]]], m: 1} : {t: false, q: SV[i][0], a: SV[i][1], m: c[0] === 'd' ? 2 : c[0] === 'r' ? 3 : 1}; };
+/* la letra dice qué es: s, d, r tableros; t trivia. En mayúscula es de la versión pesada. */
+const esT = c => c[0] === 't' || c[0] === 'T', esX = c => c[0] >= 'A' && c[0] <= 'Z', caja = (t, x) => t ? (x ? AD : TR) : (x ? PV : SV);
+const pregunta = c => { if (!c) return null; const x = esX(c), k = c[0].toLowerCase(), e = caja(k === 't', x)[+c.slice(1)]; return k === 't' ? {t: true, x: x, q: x ? e[0] + '. ¿Qué es?' : e[0], a: [[e[1], TRV, e[2]]], m: 1} : {t: false, x: x, q: e[0], a: e[1], m: k === 'd' ? 2 : k === 'r' ? 3 : 1}; };
 const cur = g => pregunta(items(g)[g.i]);
-const nuevo = () => ({n: 1, ph: 'lobby', len: 2, tri: 1, list: '', i: 0, bz: 0, turn: '', hit: -1, by: '', tries: 0, open: '', late: '', x: 0, pot: 0, sh: 0, sm: 0, win: '', miss: 0, clk: 0, cs: SEG});
+const nuevo = () => ({n: 1, ph: 'lobby', len: 2, tri: 1, pk: 0, list: '', i: 0, bz: 0, turn: '', hit: -1, by: '', tries: 0, open: '', late: '', x: 0, pot: 0, sh: 0, sm: 0, win: '', miss: 0, clk: 0, cs: SEG});
 const turno = (g, b) => !g ? '' : g.ph === 'face' ? g.turn || (b && b.k === g.bz ? b.t : '') : g.ph === 'play' || g.ph === 'steal' ? g.turn : '';
 function carga(g, i) { return Object.assign(g, {i: i, ph: 'ready', turn: '', hit: -1, by: '', tries: 0, open: '', late: '', x: 0, pot: 0, win: '', clk: 0, cs: SEG}); }
 function paso(g0, a, v, act, now) {
@@ -311,10 +367,11 @@ function paso(g0, a, v, act, now) {
   const pasa = () => { g.tries = 1; g.turn = otro(act); g.clk = now; g.cs = SEG; };
   if (a === 'len') { if (g.ph !== 'lobby') return null; g.len = v; return g; }
   if (a === 'tri') { if (g.ph !== 'lobby') return null; g.tri = v; return g; }
-  if (a === 'empieza') { if (!v || (g.ph !== 'lobby' && g.ph !== 'final')) return null; g.list = v; g.sh = g.sm = 0; return carga(g, 0); }
+  if (a === 'pk') { if (g.ph !== 'lobby') return null; g.pk = v ? 1 : 0; return g; }
+  if (a === 'empieza') { if (!v || (g.ph !== 'lobby' && g.ph !== 'final')) return null; g.list = v; g.pk = esX(v) ? 1 : 0; g.sh = g.sm = 0; return carga(g, 0); }
   if (a === 'mas') { if (g.ph !== 'final' || !v) return null; g.list += ',' + v; return carga(g, items(g).length - 1); }
   if (a === 'fin') { if (g.ph === 'lobby' || g.ph === 'final') return null; g.ph = 'final'; g.turn = ''; g.clk = 0; return g; }
-  if (a === 'lobby') { if (g.ph !== 'final') return null; const f = nuevo(); f.n = g.n; f.len = g.len; f.tri = g.tri; return f; }
+  if (a === 'lobby') { if (g.ph !== 'final') return null; const f = nuevo(); f.n = g.n; f.len = g.len; f.tri = g.tri; f.pk = g.pk; return f; }
   if (!q) return null;
   if (a === 'cambia') { if (!v || (g.ph !== 'ready' && g.ph !== 'face')) return null; const l = items(g); l[g.i] = v; g.list = l.join(','); return carga(g, g.i); }
   if (a === 'muestra') { if (g.ph !== 'ready') return null; g.ph = 'face'; g.bz = now; return g; }
@@ -348,8 +405,8 @@ function paso(g0, a, v, act, now) {
 function lee(r) {
   if (!r || typeof r !== 'object') return null;
   const N = (k, d) => { const x = Number(r[k]); return isFinite(x) ? x : d; }, T = k => r[k] === 'h' || r[k] === 'm' ? r[k] : '', D = k => String(r[k] || '').replace(/[^0-7]/g, '').slice(0, 8);
-  const list = String(r.list || '').split(',').filter(c => /^[sdrt]\d+$/.test(c) && +c.slice(1) < (c[0] === 't' ? TR : SV).length).join(',');
-  const g = {n: N('n', 0), ph: ['lobby', 'ready', 'face', 'play', 'steal', 'end', 'final'].indexOf(r.ph) < 0 ? 'lobby' : r.ph, len: N('len', 2), tri: N('tri', 1), list: list, i: N('i', 0), bz: N('bz', 0), turn: T('turn'), hit: N('hit', -1), by: T('by'), tries: N('tries', 0), open: D('open'), late: D('late'), x: Math.min(3, N('x', 0)), pot: N('pot', 0), sh: N('sh', 0), sm: N('sm', 0), win: T('win'), miss: N('miss', 0), clk: N('clk', 0), cs: N('cs', SEG)};
+  const list = String(r.list || '').split(',').filter(c => /^[sdrt]\d+$/i.test(c) && +c.slice(1) < caja(esT(c), esX(c)).length).join(',');
+  const g = {n: N('n', 0), ph: ['lobby', 'ready', 'face', 'play', 'steal', 'end', 'final'].indexOf(r.ph) < 0 ? 'lobby' : r.ph, len: N('len', 2), tri: N('tri', 1), pk: N('pk', 0) ? 1 : 0, list: list, i: N('i', 0), bz: N('bz', 0), turn: T('turn'), hit: N('hit', -1), by: T('by'), tries: N('tries', 0), open: D('open'), late: D('late'), x: Math.min(3, N('x', 0)), pot: N('pot', 0), sh: N('sh', 0), sm: N('sm', 0), win: T('win'), miss: N('miss', 0), clk: N('clk', 0), cs: N('cs', SEG)};
   if (g.ph !== 'lobby' && !cur(g)) g.ph = 'lobby';
   return g;
 }
@@ -557,7 +614,7 @@ function efectos(p, g) {
   if (g.ph === 'end' && p.ph !== 'end' && g.win) sfx.gana();
   if (g.ph === 'final' && p.ph !== 'final') sfx.fanfarria();
 }
-const etiqueta = (g, q) => { const l = items(g); if (q.t) return 'Trivia rápida · ' + TRV + ' puntos'; const n = l.filter(c => c[0] !== 't').length, k = l.slice(0, g.i + 1).filter(c => c[0] !== 't').length; return 'Tablero ' + k + ' de ' + n + (q.m > 1 ? ' · vale ' + (q.m === 2 ? 'doble' : 'triple') : ''); };
+const etiqueta = (g, q) => { const l = items(g); if (q.t) return (q.x ? 'Adivinanza · ' : 'Trivia rápida · ') + TRV + ' puntos'; const n = l.filter(c => !esT(c)).length, k = l.slice(0, g.i + 1).filter(c => !esT(c)).length; return 'Tablero ' + k + ' de ' + n + (q.m > 1 ? ' · vale ' + (q.m === 2 ? 'doble' : 'triple') : ''); };
 const botones = () => '<div class="hb"><button data-a="snd"></button><button data-a="mus"></button>' + (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen ? '<button data-a="full">Pantalla completa</button>' : '') + '</div>';
 function sonidos() {
   const ok = AC && AC.state === 'running', s = $('[data-a=snd]'), m = $('[data-a=mus]'); if (!s) return;
@@ -606,13 +663,14 @@ function tvLobby() {
     A.key = 'lobby'; app.innerHTML = '<main class="lob"><section class="qrc"><div id="qr"></div><p>o entra a ' + (location.host + location.pathname).replace(/\/(index\.html)?$/, '') + '<br>con el código</p><strong>' + A.code + '</strong></section><section><h1>100 duendes <span>dijeron</span></h1><p class="lead">Hombres contra mujeres</p><ul class="rol"></ul><ol class="reg"><li>Sale la pregunta y el primero que le pica, contesta.</li><li>La respuesta más alta se queda con el tablero.</li><li>Tres carbones y el otro equipo puede robar los puntos.</li></ol>' + botones() + '</section></main>'; sonidos();
     const q = $('#qr'), pon = n => { if (window.QRCode) new QRCode(q, {text: u, width: 640, height: 640, colorDark: '#0b1f1a', colorLight: '#fdf8ef', correctLevel: QRCode.CorrectLevel.M}); else if (n) setTimeout(() => pon(n - 1), 300); else q.hidden = true; }; pon(30);
   }
+  txt($('.lob .lead'), 'Hombres contra mujeres' + (A.g.pk ? ' · solo adultos' : ''));
   const roles = ['c', 'h', 'm'].map(r => { const n = hay(r); return '<li class="' + (r === 'c' ? '' : r) + (n ? ' si' : '') + '">' + cara(r) + '<b>' + (r === 'c' ? 'Conductor' : EQ[r].n) + '</b>' + (n ? n > 1 ? n + ' celulares' : 'Listo' : 'Falta su celular') + '</li>'; }).join(''), ul = $('.rol'); if (ul.dataset.v !== roles) { ul.dataset.v = roles; ul.innerHTML = roles; }
 }
-const CASTIGO = ['lavar los trastes', 'recoger la mesa', 'servir el recalentado', 'cantar un villancico completo', 'hacer el café', 'sacar la basura'];
+const CASTIGO = [['lavar los trastes', 'recoger la mesa', 'servir el recalentado', 'cantar un villancico completo', 'hacer el café', 'sacar la basura'], ['perrear un villancico completo', 'bailar pegadito con la escoba', 'contar su peor borrachera', 'echarle un piropo al pavo', 'servir la siguiente ronda', 'lavar los trastes en pijama']];
 const ganador = g => g.sh === g.sm ? '' : g.sh > g.sm ? 'h' : 'm';
 function tvFinal(g) {
   const w = ganador(g), key = 'fin' + g.sh + '-' + g.sm; if (A.key === key) return; A.key = key;
-  app.innerHTML = '<main class="fin"><h1>' + (w ? '¡Ganaron ' + EQ[w].los + '!' : '¡Empate!') + '</h1><div class="dosm">' + panel('h', g) + panel('m', g) + '</div><p class="cas">' + (w ? EQ[otro(w)].a.replace('a l', 'A l') + ' les toca ' + CASTIGO[(g.sh + g.sm) % CASTIGO.length] + '.' : 'Falta el desempate.') + '</p>' + botones() + '</main>'; sonidos(); if (w) $('.eq.' + w).classList.add('on');
+  app.innerHTML = '<main class="fin"><h1>' + (w ? '¡Ganaron ' + EQ[w].los + '!' : '¡Empate!') + '</h1><div class="dosm">' + panel('h', g) + panel('m', g) + '</div><p class="cas">' + (w ? EQ[otro(w)].a.replace('a l', 'A l') + ' les toca ' + CASTIGO[g.pk][(g.sh + g.sm) % 6] + '.' : 'Falta el desempate.') + '</p>' + botones() + '</main>'; sonidos(); if (w) $('.eq.' + w).classList.add('on');
 }
 
 /* ---------- botón de cada equipo ---------- */
@@ -642,18 +700,18 @@ app.addEventListener('pointerdown', apretar);
 app.addEventListener('contextmenu', e => { if (A.rol === 'h' || A.rol === 'm') e.preventDefault(); });
 
 /* ---------- conductor ---------- */
-function escoge(tipo, n, fuera) {
-  const tot = tipo === 't' ? TR.length : SV.length, clave = 'cien-vistas-' + tipo, todas = []; for (let i = 0; i < tot; i++) if (fuera.indexOf(i) < 0) todas.push(i);
+function escoge(t, x, n, fuera) {
+  const tot = caja(t, x).length, clave = 'cien-vistas-' + (t ? 't' : 's') + (x ? 'x' : ''), todas = []; for (let i = 0; i < tot; i++) if (fuera.indexOf(i) < 0) todas.push(i);
   let ya = saca(clave); if (!Array.isArray(ya)) ya = []; let l = todas.filter(i => ya.indexOf(i) < 0); if (l.length < n) { ya = []; l = todas; }
   for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } l = l.slice(0, n); guarda(clave, ya.concat(l)); return l;
 }
-const usadas = (g, t) => items(g).filter(c => (c[0] === 't') === t).map(c => +c.slice(1));
-function baraja(g) { const p = (PLAN[g.len] || PLAN[2]).split('').filter(c => c !== 't' || g.tri), s = escoge('s', p.filter(c => c !== 't').length, []), t = escoge('t', p.filter(c => c === 't').length, []); return p.map(c => c + (c === 't' ? t : s).shift()).join(','); }
+const usadas = (g, t, x) => items(g).filter(c => esT(c) === t && esX(c) === x).map(c => +c.slice(1)), letra = (c, x) => x ? c.toUpperCase() : c;
+function baraja(g, x) { const p = (PLAN[g.len] || PLAN[2]).split('').filter(c => c !== 't' || g.tri), s = escoge(false, x, p.filter(c => c !== 't').length, []), t = escoge(true, x, p.filter(c => c === 't').length, []); return p.map(c => letra(c, x) + (c === 't' ? t : s).shift()).join(','); }
 let ultimo = 0;
 function haz(a, v) {
   const g = A.g, now = Date.now(); if (!g || A.rol !== 'c' || now - ultimo < 320) return;
-  if (a === 'empieza') v = baraja(g); else if (a === 'cambia') { const c = items(g)[g.i], t = c[0] === 't'; v = c[0] + escoge(t ? 't' : 's', 1, usadas(g, t))[0]; }
-  else if (a === 'mas') { const t = g.sh === g.sm; v = (t ? 't' : 's') + escoge(t ? 't' : 's', 1, usadas(g, t))[0]; }
+  if (a === 'empieza') v = baraja(g, !!(v == null ? g.pk : v)); else if (a === 'cambia') { const c = items(g)[g.i], t = esT(c), x = esX(c); v = c[0] + escoge(t, x, 1, usadas(g, t, x))[0]; }
+  else if (a === 'mas') { const t = g.sh === g.sm, x = !!g.pk; v = letra(t ? 't' : 's', x) + escoge(t, x, 1, usadas(g, t, x))[0]; }
   const n = paso(g, a, v, turno(g, A.b), Math.round(A.S.now())); if (!n) return; ultimo = now; A.hist.push(g); if (A.hist.length > 40) A.hist.shift(); A.S.set('g', n).catch(() => {});
 }
 const plan = l => { const p = PLAN[l]; return p.replace(/t/g, '').length; };
@@ -665,7 +723,7 @@ function cPinta() {
   const cab = q ? '<p class="tag">' + etiqueta(g, q) + '</p><h2>' + q.q + '</h2>' : '';
   if (ph === 'lobby') {
     const li = (r, n) => { const k = hay(r); return '<li class="' + (k ? 'si' : '') + '">' + n + '<span>' + (k ? 'Listo' : 'Falta') + '</span></li>'; };
-    c = '<h2>Tú llevas el juego</h2><p class="nota">En este celular salen las respuestas. No lo enseñes y no juegues.</p><ul class="con">' + li('tv', 'Pantalla grande') + li('h', 'Botón de los hombres') + li('m', 'Botón de las mujeres') + '</ul><div class="seg">' + [[1, 'Corto'], [2, 'Normal'], [3, 'Largo']].map(x => '<button data-c="len" data-v="' + x[0] + '" aria-pressed="' + (g.len === x[0]) + '">' + x[1] + '<small>' + plan(x[0]) + ' tableros</small></button>').join('') + '</div><label class="chk"><input type="checkbox" data-c="tri"' + (g.tri ? ' checked' : '') + '>Trivia rápida entre tableros</label>';
+    c = '<h2>Tú llevas el juego</h2><p class="nota">En este celular salen las respuestas. No lo enseñes y no juegues.</p><ul class="con">' + li('tv', 'Pantalla grande') + li('h', 'Botón de los hombres') + li('m', 'Botón de las mujeres') + '</ul><div class="seg">' + [[1, 'Corto'], [2, 'Normal'], [3, 'Largo']].map(x => '<button data-c="len" data-v="' + x[0] + '" aria-pressed="' + (g.len === x[0]) + '">' + x[1] + '<small>' + plan(x[0]) + ' tableros</small></button>').join('') + '</div><div class="seg par"><button data-c="pk" data-v="0" aria-pressed="' + !g.pk + '">Familiar<small>Para todos</small></button>' + (g.pk ? '<button aria-pressed="true">' : '<button data-seg="pk" data-q="¿Ya se durmieron los niños?<small>Toca otra vez</small>" aria-pressed="false">') + 'Pesada<small>Solo adultos</small></button></div><label class="chk"><input type="checkbox" data-c="tri"' + (g.tri ? ' checked' : '') + '>' + (g.pk ? 'Adivinanzas' : 'Trivia rápida') + ' entre tableros</label>';
     f = b('Empezar', 'empieza', 1) + (hay('h') && hay('m') ? '' : '<p class="nota">Puedes empezar aunque falte un botón: tú marcas quién picó primero.</p>');
   } else if (ph === 'ready') { c = cab + '<p class="nota">Esto solo lo ves tú. Cuando los dos estén listos, muéstrala: ahí se prenden los botones.</p>' + lista(false); f = b('Mostrar pregunta', 'muestra', 1); }
   else if (ph === 'face' && !a) { c = '<div class="ban">Botones prendidos. Lee la pregunta.</div>' + cab + lista(false); f = '<p class="nota">¿Falló un celular? Marca quién fue primero:</p><div class="dos"><button class="btn h" data-p="h">Hombres</button><button class="btn m" data-p="m">Mujeres</button></div>' + b(q.t ? 'Nadie sabe, enseñar respuesta' : 'Nadie le atina, saltarla', 'nadie'); }
@@ -677,7 +735,7 @@ function cPinta() {
     const falta = !q.t && g.open.length + g.late.length < q.a.length, ult = g.i + 1 >= items(g).length;
     c = '<div class="ban ' + g.win + '">' + (g.win ? g.pot + ' puntos para ' + EQ[g.win].los : 'Nadie se llevó los puntos') + '</div>' + cab + (falta ? '<p class="nota">Toca las que faltan para enseñarlas, ya sin puntos.</p>' : '') + lista(falta);
     f = (falta ? b('Enseñar todas', 'todas') : '') + b(ult ? 'Ver quién ganó' : 'Siguiente', 'sigue', 1);
-  } else { const w = ganador(g); c = '<div class="ban ' + w + '">' + (w ? '¡Ganaron ' + EQ[w].los + '!' : '¡Empate!') + '</div><p class="nota">La siguiente partida trae preguntas nuevas.</p>'; f = b(w ? 'Un tablero más' : 'Trivia de desempate', 'mas', !w) + b('Otra partida', 'empieza', !!w); }
+  } else { const w = ganador(g); c = '<div class="ban ' + w + '">' + (w ? '¡Ganaron ' + EQ[w].los + '!' : '¡Empate!') + '</div><p class="nota">La siguiente partida trae preguntas nuevas.</p>'; f = b(w ? 'Un tablero más' : (g.pk ? 'Adivinanza' : 'Trivia') + ' de desempate', 'mas', !w) + b('Otra partida', 'empieza', !!w) + (g.pk ? '<button class="btn" data-c="empieza" data-v="0">Otra partida, versión familiar</button>' : '<button class="btn" data-seg="pesada" data-q="¿Ya se durmieron los niños? Toca otra vez">Otra partida, versión pesada</button>'); }
   const pie = '<div class="mini"><button data-c="deshacer"' + (A.hist.length ? '' : ' disabled') + '>Deshacer</button>' + (a ? '<button data-c="reloj">Reloj de ' + SEG + ' s</button>' : '') + (ph === 'ready' || (ph === 'face' && !a) ? '<button data-c="cambia">Cambiar pregunta</button>' : '') + (ph !== 'lobby' && ph !== 'final' ? '<button data-seg="fin">Terminar ya</button>' : '<button data-seg="cerrar">Cerrar juego</button>') + (ph === 'lobby' ? '<button data-a="cambia">Cambiar papel</button>' : '') + '</div>';
   const key = ph + g.i + a; if (A.key !== key) { A.key = key; scrollTo(0, 0); }
   app.innerHTML = '<main class="co">' + marc + '<div class="cu">' + (A.red ? '' : '<div class="ban" style="background:#7a2a1a">Sin señal, reconectando…</div>') + c + '</div><div class="acc">' + f + pie + '</div></main>';
@@ -688,7 +746,7 @@ app.addEventListener('click', e => {
   const c = e.target.closest('[data-c]'), p = e.target.closest('[data-p]'), s = e.target.closest('[data-seg]'), n = e.target.closest('[data-a]');
   if (c && A.rol === 'c') { const a = c.dataset.c, v = c.dataset.v; if (a === 'deshacer') { const g = A.hist.pop(); if (g) A.S.set('g', g); } else if (a === 'tri') haz('tri', c.checked ? 1 : 0); else haz(a, v == null ? undefined : +v); return; }
   if (p && A.rol === 'c' && A.g) { A.S.pica(A.g.bz, p.dataset.p); return; }
-  if (s && A.rol === 'c') { if (!s.dataset.ok) { const t = s.textContent; s.dataset.ok = 1; s.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (s.isConnected) { delete s.dataset.ok; s.textContent = t; } }, 3000); } else if (s.dataset.seg === 'fin') haz('fin'); else { const S = A.S; guarda('cien-soy', null); S.todo(null).catch(() => {}); } return; }
+  if (s && A.rol === 'c') { if (!s.dataset.ok) { const t = s.innerHTML; s.dataset.ok = 1; s.innerHTML = s.dataset.q || '¿Seguro? Toca otra vez'; setTimeout(() => { if (s.isConnected) { delete s.dataset.ok; s.innerHTML = t; } }, 3500); } else if (s.dataset.seg === 'fin') haz('fin'); else if (s.dataset.seg === 'pk') haz('pk', 1); else if (s.dataset.seg === 'pesada') haz('empieza', 1); else { const S = A.S; guarda('cien-soy', null); S.todo(null).catch(() => {}); } return; }
   if (!n) return; const a = n.dataset.a, v = n.dataset.v;
   if (a === 'inicio') { if (location.hash) location.hash = ''; else inicio(); } else if (a === 'otravez') { if (location.hash.length > 1) ruta(); else crea(); } else if (a === 'crea') crea(); else if (a === 'regresa') location.hash = v;
   else if (a === 'soy') { if (v === 'c' && +n.dataset.ya) { n.dataset.ya = 0; $('.err').textContent = 'Ya hay un conductor conectado. Si vas a tomar su lugar, toca otra vez.'; return; } const S = A.S, k = A.code; A.S = null; entra(k, v, S); }
