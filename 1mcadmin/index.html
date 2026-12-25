@@ -27,17 +27,19 @@
 </form>
 <script>
 // La clave nunca vive en este archivo: se escribe una vez y se guarda solo en este dispositivo.
+// Cada vez que cambie la clave, cambia KEY y pon el nombre anterior en VIEJA: así cada dispositivo olvida la clave anterior y pide la nueva.
 (function(){
   var BASE='https://script.google.com/a/macros/1millioncups.com/s/AKfycbwFrAKKardQaTURhDG2XC_gp80l5tzNp4T0Pw8q7c6hMImBHAldnEH0f80hBE7fBJZbog/exec';
-  var KEY='1mcadmin-clave',f=document.getElementById('f'),saved=null;
+  var KEY='1mcadmin-clave-2',VIEJA='1mcadmin-clave',f=document.getElementById('f'),saved=null,cambio=false;
   function go(k){location.replace(BASE+'?admin='+encodeURIComponent(k))}
-  if(location.hash==='#olvidar'){try{localStorage.removeItem(KEY)}catch(e){}document.getElementById('m').textContent='Listo, este dispositivo ya no recuerda la clave.'}
-  else{try{saved=localStorage.getItem(KEY)}catch(e){}}
+  if(location.hash==='#olvidar'){try{localStorage.removeItem(KEY);localStorage.removeItem(VIEJA)}catch(e){}document.getElementById('m').textContent='Listo, este dispositivo ya no recuerda la clave.'}
+  else{try{saved=localStorage.getItem(KEY);cambio=!saved&&!!localStorage.getItem(VIEJA)}catch(e){}}
   if(saved){go(saved);return}
   f.hidden=false;document.getElementById('k').focus();
+  if(cambio)document.getElementById('m').textContent='La clave cambió. Pega la nueva: está en tu correo de 1MC.';
   if(!document.getElementById('m').textContent)document.getElementById('m').innerHTML='¿Clave equivocada? Abre <a href="#olvidar" onclick="setTimeout(function(){location.reload()},0)">/1mcadmin#olvidar</a> para escribirla de nuevo.';
   f.addEventListener('submit',function(e){e.preventDefault();var k=document.getElementById('k').value.trim();if(!k)return;
-    if(document.getElementById('r').checked){try{localStorage.setItem(KEY,k)}catch(e){}}go(k)});
+    if(document.getElementById('r').checked){try{localStorage.setItem(KEY,k);localStorage.removeItem(VIEJA)}catch(e){}}go(k)});
 })();
 </script>
 </body>
