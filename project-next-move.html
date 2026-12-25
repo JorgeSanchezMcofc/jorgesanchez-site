@@ -806,8 +806,8 @@ var FALLBACK = {
   },
   eco: {
     liftfund:{name:'LiftFund',cat:'Capital Access',desc:"Small business loans from $500 to $1M for businesses that don't qualify for traditional bank financing.",website:'liftfund.com',email:'mrodriguez@liftfund.com',contact:'Marlene R. Rodriguez',phone:'(956) 299-2551',dims:['cap'],area:'rgv',stages:'new,growing,established',requires:'capital',tier:'Referral'},
-    kiva:{name:'Kiva U.S. Small Business Loan',cat:'Capital Access',desc:'0% interest, no-fee crowdfunded loans from $1,000 to $15,000. No minimum credit score.',website:'kiva.org/borrow',dims:['cap'],area:'national',stages:'idea,new,growing',requires:'capital'},
-    score:{name:'SCORE South Texas',cat:'Knowledge & Education',desc:'Free mentorship from experienced executives and business owners.',website:'score.org/riograndevalley',dims:['intel','ops'],area:'rgv',stages:'all'},
+    kiva:{name:'Kiva U.S. Small Business Loan',cat:'Capital Access',desc:'0% interest, crowdfunded small business loans with no fees. Right now it only takes repeat borrowers and people referred by a Kiva partner.',website:'kiva.org/borrow',dims:['cap'],area:'national',stages:'idea,new,growing',requires:'capital'},
+    score:{name:'SCORE Southwest Texas',cat:'Knowledge & Education',desc:'Free mentorship from experienced executives and business owners.',website:'score.org/riograndevalley',dims:['intel','ops'],area:'rgv',stages:'all'},
     txwbc:{name:"Texas Women's Business Center",cat:'Knowledge & Education',desc:'Business training, advising, and access to capital for women entrepreneurs in Texas.',website:'texaswbc.org',dims:['intel','cap'],area:'texas',stages:'all',requires:'woman'}
   }
 };
@@ -886,7 +886,7 @@ function loadSheetData(onComplete) {
       PROGRAMS[r['Key']] = {org:'eco', name:r['Name'], cat:r['Category'], desc:r['Description'],
         website:r['Website'], email:r['Contact Email'], contact:r['Contact Name'], phone:r['Phone'],
         tier:r['Tier'], dims:list(r['Dimensions']), area:r['Area'], stages:r['Stages'],
-        industries:r['Industries'], requires:r['Requires']};
+        industries:r['Industries'], requires:r['Requires'], months:r['Months']};
     });
     done();
   });
@@ -1132,7 +1132,8 @@ function getProfile(){
   };
 }
 
-// "Months" in the sheet (Jan,Feb,...): the program only comes up in those months. Empty = all year.
+// "Months" in the sheet (Jan,Feb,...), for Chamber programs and partners: the program only comes up
+// in those months. Empty = all year.
 var MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function inSeason(p){
   var m = list(p.months), now = MONTHS[new Date().getMonth()];
@@ -1306,10 +1307,11 @@ function buildPool(prof, bundleKey, skip){
   return pool;
 }
 
-// Day 30 email: two Chamber programs for every partner, each group in ranking order
+// Day 30 email: two Chamber programs for every partner, each group in ranking order.
+// Partners that only open some months stay out: a month later they may be closed.
 function mixForLater(keys){
   var ch = keys.filter(function(k){ return PROGRAMS[k].org === 'ch'; });
-  var rest = keys.filter(function(k){ return PROGRAMS[k].org !== 'ch'; }), out = [];
+  var rest = keys.filter(function(k){ return PROGRAMS[k].org !== 'ch' && !list(PROGRAMS[k].months).length; }), out = [];
   while (ch.length || rest.length) out = out.concat(ch.splice(0, 2), rest.splice(0, 1));
   return out;
 }
