@@ -1179,6 +1179,13 @@ var BROAD_AREAS = ['rgv','texas','national','hidalgo','cameron'];
 // Chamber flagship programs: extra ranking points, always kept in the AI's candidate list
 // when eligible, and labeled as flagship so the AI favors them.
 var FLAGSHIP = {itx: 40};
+// Partners that fit about the same take turns: each one goes up or down as much as 6 points, and it
+// changes every day. That is less than the gap between local and state, so local still goes first.
+function turn(key){
+  var d = new Date(), h = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+  for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 100003;
+  return h % 13 - 6;
+}
 function rankScore(key, p, prof, bundleList){
   var fits = (p.dims || []).map(function(d){ return norm[d] || 0; }).sort(function(a, b){ return b - a; });
   var s = (fits[0] || 0) + 0.25 * fits.slice(1).reduce(function(x, y){ return x + y; }, 0);
@@ -1190,16 +1197,30 @@ function rankScore(key, p, prof, bundleList){
   s += LEVEL_BONUS[levelOf(p)];
   if (String(p.tier).toLowerCase() === 'referral') s += 5;
   s += FLAGSHIP[key] || 0;
+  if (p.org === 'eco') s += turn(key);
   return s;
 }
 
-// Only programs the Chamber can stand behind get recommended:
-// Chamber programs, UTRGV, and partners marked Tier = "Referral" in the sheet.
-// Everything else stays in the sheet but is never a step.
+// Chamber programs, UTRGV, and every partner whose Tier in the sheet is "Referral" or "Public Resource"
+// can be recommended. The Chamber still goes first: see MIN_CHAMBER and itxFirst. City programs only
+// reach people in that city (Area). "directory-only" in Requires keeps a program out of every plan.
 function isRecommendable(p){
   if (list(p.requires).indexOf('directory-only') > -1 || isOptionOnly(p)) return false;
   if (p.org === 'ch' || p.org === 'ut') return true;
-  return String(p.tier || '').trim().toLowerCase() === 'referral';
+  return ['referral', 'public resource'].indexOf(String(p.tier || '').trim().toLowerCase()) > -1;
+}
+
+// Innovation Texas goes before any other accelerator. If a new one is added to the sheet, add its Key here.
+var OTHER_ACCELERATORS = ['startupTexas','riseUp','capitalFactory','divinc','techstars','ycombinator'];
+function isOtherAccelerator(k){ return OTHER_ACCELERATORS.indexOf(k) > -1; }
+function itxFirst(ranked){
+  var itx = -1, other = -1;
+  ranked.forEach(function(r, i){
+    if (r.key === 'itx') itx = i;
+    else if (other === -1 && isOtherAccelerator(r.key)) other = i;
+  });
+  if (itx > -1 && other > -1 && other < itx) ranked.splice(other, 0, ranked.splice(itx, 1)[0]);
+  return ranked;
 }
 
 // "option-only" in Requires: never one of the 5 steps and never sent to the AI. At most one of them
@@ -1234,6 +1255,13 @@ function ensureChamber(steps, pool){
     if (idx === -1) idx = steps.length - 1;
     steps[idx] = {key:f, action:PROGRAMS[f].desc, why:''};
   });
+  // Another accelerator is never a step without Innovation Texas
+  if (pool.indexOf('itx') > -1 && !steps.some(function(s){ return s.key === 'itx'; })) {
+    for (var n = steps.length - 1; n >= 0; n--) if (isOtherAccelerator(steps[n].key)) {
+      steps[n] = {key:'itx', action:PROGRAMS.itx.desc, why:''};
+      break;
+    }
+  }
   var used = steps.map(function(s){ return s.key; });
   var spare = pool.filter(function(k){ return PROGRAMS[k].org === 'ch' && used.indexOf(k) === -1; });
   var count = steps.filter(function(s){ return PROGRAMS[s.key].org === 'ch'; }).length;
@@ -1252,13 +1280,13 @@ function ensureChamber(steps, pool){
 function buildPool(prof, bundleKey, skip){
   skip = skip || [];
   var bundleList = BUNDLE_PROGRAMS[bundleKey] || [];
-  var ranked = Object.keys(PROGRAMS)
+  var ranked = itxFirst(Object.keys(PROGRAMS)
     .filter(function(k){
       // "directory-only" in Requires: listed in the directory, never a recommended step
       return skip.indexOf(k) === -1 && isRecommendable(PROGRAMS[k]) && isEligible(PROGRAMS[k], prof);
     })
     .map(function(k){ return {key:k, s:rankScore(k, PROGRAMS[k], prof, bundleList)}; })
-    .sort(function(a, b){ return b.s - a.s; });
+    .sort(function(a, b){ return b.s - a.s; }));
 
   var pool = [], perCat = {}, money = 0;
   ranked.forEach(function(r){
@@ -1397,7 +1425,7 @@ function referralText(p){
 function stepCard(n, step){
   var p = PROGRAMS[step.key];
   var src = p.org === 'ch' ? 'ch' : p.org === 'ut' ? 'ut' : 'eco';
-  var tag = {ch:'McAllen Chamber', ut:'UTRGV', eco:'Community partner'}[src];
+  var tag = {ch:'McAllen Chamber', ut:'UTRGV', eco:['', 'Community partner', 'State resource', 'National resource'][levelOf(p)]}[src];
   var h = '<div class="step src-' + src + '"><div class="step-n">' + n + '</div><div class="step-body">';
   h += '<div class="step-tag">' + tag + '</div>';
   h += '<div class="step-prog">' + esc(p.name) + '</div>';
@@ -1501,7 +1529,7 @@ function renderResults(bundle, steps, more, source){
   });
 
   h += '<div class="shdr">Your 5 Next Steps</div>';
-  h += '<div class="src-legend"><span style="--c:#26429B">McAllen Chamber</span><span style="--c:#F05023">UTRGV</span><span style="--c:#2E7D32">Community partner</span></div>';
+  h += '<div class="src-legend"><span style="--c:#26429B">McAllen Chamber</span><span style="--c:#F05023">UTRGV</span><span style="--c:#2E7D32">Partners and public resources</span></div>';
   h += '<div class="steps">';
   steps.forEach(function(s, i){ h += stepCard(i + 1, s); });
   h += '</div>';
