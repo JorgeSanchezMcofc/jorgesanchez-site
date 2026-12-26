@@ -323,6 +323,29 @@
   "f": 4
  },
  {
+  "n": "North Pole Arcade",
+  "o": "Personal",
+  "c": "App / Dashboard",
+  "d": "A bilingual Christmas party game for the whole room. Up to 30 people join from their phones with a QR or a room code, everyone plays the same mini-game at the same time, and the leaderboard moves live on the big screen. Ten mini-games, solo practice and a demo room with simulated players.",
+  "l": "https://jorgesanchez.me/navidad/",
+  "lt": "Play it",
+  "ch": "flowchart LR\n  A[\"Host opens a room<br/>on the big screen\"] --> B[\"QR or<br/>room code\"]\n  B --> C[\"Up to 30 phones<br/>join\"]\n  C --> D[\"Same mini-game,<br/>same time\"]\n  D --> E[\"Live<br/>leaderboard\"]\n  E --> F{\"More games<br/>this round?\"}\n  F -- Yes --> D\n  F -- No --> G[\"Podium\"]",
+  "s": "north-pole-arcade",
+  "f": false,
+  "parts": [
+   {
+    "n": "Live party",
+    "d": "Open a room on the TV and everyone plays from their own phone, no app to install.",
+    "l": "https://jorgesanchez.me/navidad/"
+   },
+   {
+    "n": "100 duendes dijeron",
+    "d": "Survey game in Spanish for two teams. Each team has one phone as its buzzer: the first to press answers.",
+    "l": "https://jorgesanchez.me/navidad/100/"
+   }
+  ]
+ },
+ {
   "n": "Tesla Charge Lounge",
   "o": "Personal",
   "c": "App / Dashboard",
