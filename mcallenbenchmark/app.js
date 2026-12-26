@@ -778,7 +778,7 @@ function renderPulse(ind) {
     const [p, v] = s[s.length - 1], [yy, mm] = p.split("-"), prev = (s.find(x => x[0] === `${+yy - 1}-${mm}`) || [])[1];
     const isRate = id === "unemployment_rate", isPeso = id === "peso_rate", c = prev ? (isRate ? v - prev : (v - prev) / prev) : null;
     const good = c == null ? "" : (isRate ? c <= 0 : c >= 0) ? "up" : "down";
-    const val = isRate ? v.toFixed(1) + "%" : isPeso ? v.toFixed(2) : (/tax|sales|value|volume|purchases|price/.test(id) ? money(v) : fmtInt(v));
+    const val = isRate ? v.toFixed(1) + "%" : isPeso ? v.toFixed(2) : (id !== "home_sales" && /tax|sales|value|volume|purchases|price/.test(id) ? money(v) : fmtInt(v));
     const ct = c == null ? "" : isRate ? `${c >= 0 ? "+" : ""}${c.toFixed(1)} pts` : `${c >= 0 ? "+" : ""}${(c * 100).toFixed(1)}%`;
     return `<div class="pc"><div class="t">${meta[id][lang]}</div><div class="v num">${val}</div><div class="d"><span class="${isPeso ? "" : good}">${ct}</span> ${ct ? t("yoy") : ""} · ${MONTHS[lang][+mm - 1]} ${yy}</div>${spark(s.slice(-24))}</div>`;
   }).join("");

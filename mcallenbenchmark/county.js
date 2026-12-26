@@ -10,7 +10,8 @@ const County = (() => {
   const focus = () => { const c = me ? [me.x, me.y] : api.center; if (!c) return home(); const h = home(); return { x: c[0], y: c[1], s: Math.max(h.s, Math.min(W, H) / (M.proj[3] / 69 * (me ? 7 : 12))) }; };
   function go(v) { from = view || v; to = v; t0 = performance.now(); if (!raf) raf = requestAnimationFrame(tick); }
   function tick(now) {
-    const p = calm ? 1 : Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 3);
+    // On a slow device the frame can be stamped before t0; below 0 the dots get a negative size and the map stops.
+    const p = calm ? 1 : Math.min(1, Math.max(0, (now - t0) / 700)), e = 1 - Math.pow(1 - p, 3);
     view = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, s: from.s * Math.pow(to.s / from.s, e) }; glow = e; draw();
     raf = p < 1 ? requestAnimationFrame(tick) : 0;
   }
