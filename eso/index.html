@@ -262,6 +262,13 @@ const CONTACT_FIX={
 "info@hispanicchamberkc.com":{e:"infohccgkc@gmail.com"}
 };
 ESOS.forEach(e=>{const f=CONTACT_FIX[String(e.e||"").trim().toLowerCase()];if(f){e.e=f.e||"";if(f.w)e.w=e.w||f.w;}});
+/* Big Sky Angels (Billings) no longer has a website or any sign of activity (Dec 25, 2026). Frontier Angels is the active Montana network
+   with a Billings chapter, so it takes that card. If the sheet ever lists Frontier Angels itself, the old row just goes away */
+{const es=(e,n)=>String(e.o||"").trim().toLowerCase().startsWith(n), i=ESOS.findIndex(e=>es(e,"big sky angels"));
+if(i>=0){
+  if(ESOS.some(e=>es(e,"frontier angels"))) ESOS.splice(i,1);
+  else Object.assign(ESOS[i],{o:"Frontier Angels",d:"Montana angel investor network with a Billings chapter; seed funding for technology companies",n:"",r:"General Inquiries",e:"",w:"https://www.frontierangels.com/chapters/billings"});
+}}
 let mine = "";
 let activeType = "";
 
