@@ -229,6 +229,39 @@ const key = e => e.c + "," + e.s;
 function boot(){
 /* a web page saved in the contact email field is shown as the Website button, not as an email */
 ESOS.forEach(e=>{const m=String(e.e||"").trim().replace(/^https?:/i,x=>x.toLowerCase());if(/^https?:\/\//.test(m)){e.w=e.w||m;e.e="";}});
+/* contacts checked one by one against each organization's own site on Dec 25, 2026. Key: the old address, so it stops applying
+   as soon as the sheet has a new one. "e" = published email; "w" = official contact page when no general email is published */
+const CONTACT_FIX={
+"info@austinsbdc.org":{e:"sbdc@txstate.edu"},
+"sbdc@wtamu.edu":{e:"coordinator@wtsbdc.com"},
+"entrepreneurship@uta.edu":{e:"innovation@uta.edu"},
+"innovate@msutexas.edu":{e:"deandrea.davis@msutexas.edu"},
+"info@planoedcc.org":{w:"https://planotexas.org/economic-development-staff"},
+"info@aofund.org":{w:"https://aofund.org/contact/"},
+"info@sacfounder.org":{w:"https://www.sealink.org/"},
+"info@sbdc.net":{e:"info@sacramentovalleysbdc.org"},
+"info@startupsd.org":{w:"https://startupsd.org/contact/"},
+"info@connect.org":{e:"team@connect.org"},
+"info@iesbdc.org":{w:"https://ociesmallbusiness.org/"},
+"iece@csusb.edu":{e:"entre@csusb.edu"},
+"info@coloradospringschamberedc.com":{e:"info@cscedc.com"},
+"info@innosphereventures.org":{e:"engage@innosphere.org"},
+"entrepreneurship@colostate.edu":{w:"https://biz.colostate.edu/centers-institutes/entrepreneurship/contact-us"},
+"info@fatpipeabq.com":{e:"laura@fatpipeabq.com"},
+"info@unmventures.com":{e:"info@innovations.unm.edu"},
+"wesst@wesst.org":{e:"albuquerque@wesst.org"},
+"info@siliconslopes.com":{w:"https://www.siliconslopes.com/"},
+"entrepreneurship@uvu.edu":{e:"einstitute@uvu.edu"},
+"sbdc@roguecc.edu":{e:"roguevalley@oregonsbdc.org"},
+"hello@oregoncf.org":{e:"info@oregoncf.org"},
+"sbdc@wvc.edu":{e:"Barry.Schoening@wsbdc.org"},
+"sbdc@msubillings.edu":{e:"lorene@bigskyeda.org"},
+"info@bigskyeconomicdevelopment.org":{e:"contact@bigskyeconomicdevelopment.org"},
+"sbdc@bergen.edu":{e:"sbdc@ramapo.edu"},
+"info@kauffman.org":{w:"https://www.kauffman.org/contact/"},
+"info@hispanicchamberkc.com":{e:"infohccgkc@gmail.com"}
+};
+ESOS.forEach(e=>{const f=CONTACT_FIX[String(e.e||"").trim().toLowerCase()];if(f){e.e=f.e||"";if(f.w)e.w=e.w||f.w;}});
 let mine = "";
 let activeType = "";
 
