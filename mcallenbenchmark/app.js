@@ -784,6 +784,53 @@ function renderPulse(ind) {
   }).join("");
 }
 
+// ---- live Economic Pulse ----
+// data.json brings a saved copy of these series. When the page opens we also read the published "Clean Data" tab of the
+// Economic Pulse sheet and use it instead, so the cards stay current on their own. Each column is found by its heading and
+// has to agree with the saved months. If the sheet does not answer, or a column does not match, the saved copy stays.
+const PULSE_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRFMN3gVvW6fhS8iT1GU2R_Liazh6pfAlqnOi7U2gekY4L87iF9ErPLypBzw7QFJxYSlaedPkCdFt7J/pub?gid=756815300&single=true&output=csv";
+const PULSE_COLS = {
+  sales_tax_receipts: /^SALES TAX/, mixed_beverage_tax: /^MIXED BEV/, lodging_tax: /^LODGING/, new_home_permits: /NEW HOME PERMIT/,
+  mfe_enplanements: /^MFE ENPLANE/, hrl_enplanements: /^HRL/, bro_enplanements: /^BRO/, rex_enplanements: /^REX/,
+  bridge_sb_vehicles: /SOUTHBOUND/, bridge_nb_vehicles: /NORTHBOUND PERSONAL VEHICLE CROSS/, bridge_nb_vehicle_pax: /NORTHBOUND PERSONAL VEHICLE PAX/,
+  bridge_nb_buses: /NORTHBOUND BUS CROSS/, bridge_nb_bus_pax: /NORTHBOUND BUS PAX/, bridge_nb_trucks: /NORTHBOUND TRUCK/,
+  metro_ridership: /METRO/, retail_sales: /^RETAIL SALES/, construction_value: /VALUE.*PERMIT/, home_sales: /^HOME SALES/,
+  avg_home_price: /AVERAGE HOME/, home_dollar_volume: /DOLLAR VOLUME/, nonfarm_payroll: /PAYROLL/, unemployment_rate: /UNEMPLOYMENT/,
+  auto_purchases: /AUTO PURCHASE/, peso_rate: /PESO/
+};
+function csvRows(text) {
+  const rows = [[]]; let cell = "", quoted = false;
+  const endCell = () => { rows[rows.length - 1].push(cell); cell = ""; };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") endCell();
+    else if (c === "\n") { endCell(); rows.push([]); }
+    else if (c !== "\r") cell += c;
+  }
+  endCell();
+  return rows;
+}
+function livePulse(text) {
+  const rows = csvRows(text), head = rows.findIndex(r => r[0].trim() === "Month" && (r[1] || "").trim() === "Year"), out = {};
+  if (head < 0) return out;
+  const titles = rows[head].map(s => s.trim().replace(/\s+/g, " ").toUpperCase());
+  const months = rows.slice(head + 1).map(r => {
+    const m = MONTHS.en.indexOf(r[0].trim().slice(0, 3)), y = (r[1] || "").trim();
+    return m >= 0 && /^20\d\d$/.test(y) ? [`${y}-${String(m + 1).padStart(2, "0")}`, r] : null;
+  }).filter(Boolean).sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [id, saved] of Object.entries(D.pulse)) {
+    const col = PULSE_COLS[id] ? titles.findIndex(x => PULSE_COLS[id].test(x)) : -1;
+    if (col < 0 || !saved.length) continue;
+    const live = months.map(([p, r]) => [p, Number((r[col] || "").replace(/[$,%\s]/g, ""))]).filter(([p, v]) => p >= saved[0][0] && v > 0 && isFinite(v));
+    const value = Object.fromEntries(live), both = saved.filter(([p]) => value[p]);
+    const agree = both.filter(([p, v]) => Math.abs(value[p] - v) <= 0.05 * v).length;
+    if (both.length >= 12 && agree >= 0.9 * both.length && live[live.length - 1][0] >= saved[saved.length - 1][0]) out[id] = live;
+  }
+  return out;
+}
+
 // ---- language, tabs, search ----
 function applyLang() {
   document.documentElement.lang = lang;
@@ -931,6 +978,7 @@ async function init() {
   tab = null; $("boot").hidden = true;
   County.init(MAP);
   initEvents(); applyLang(); setStage("ask");
+  fetch(PULSE_CSV).then(r => r.ok ? r.text() : "").then(x => { Object.assign(D.pulse, livePulse(x)); if (cur && stage === "result" && tab === "market") renderPulse(cur); }).catch(() => {});
   fetch("b2b.json").then(r => r.json()).then(j => { D.b2b = j; render(); }).catch(() => { D.b2b = {}; render(); });
   fetch("biz.json").then(r => r.json()).then(j => { BIZ = j; BIZ.rows.forEach(r => { (BIZN[r[4]] = BIZN[r[4]] || []).push(r); }); views.cmapbox = null; County.setDots(BIZ.rows); render(); hint(); light(); }).catch(() => {});
 }
