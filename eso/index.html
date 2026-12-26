@@ -227,6 +227,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key = e => e.c + "," + e.s;
 function boot(){
+/* a web page saved in the contact email field is shown as the Website button, not as an email */
+ESOS.forEach(e=>{const m=String(e.e||"").trim().replace(/^https?:/i,x=>x.toLowerCase());if(/^https?:\/\//.test(m)){e.w=e.w||m;e.e="";}});
 let mine = "";
 let activeType = "";
 
