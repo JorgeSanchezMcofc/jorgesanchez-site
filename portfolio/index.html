@@ -393,8 +393,18 @@ function motion() {
   document.querySelectorAll('.reveal').forEach(el => gsap.to(el, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
 }
 
+/* live count: the number of indicators comes from the Economic Pulse dashboard itself.
+   If the dashboard does not answer, the number written in projects.json stays. */
+function liveIndicators() {
+  return fetch('https://economicpulse.jorgesanchez.me/', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
+    const n = (t.match(/\{k:'[^']+',idx:\d+/g) || []).length, p = DATA.find(x => x.s === 'mcallen-economic-pulse');
+    if (!p || n < 5 || n > 99) return;
+    const put = o => ['d', 'ch'].forEach(k => { if (o[k]) o[k] = o[k].replace(/\b\d+(?= (?:economic )?indicators)/g, n); });
+    put(p); (p.parts || []).forEach(put);
+  }).catch(() => {});
+}
 fetch('projects.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
-  DATA = d; drawFeat(); drawGrid(); icons(); motion();
+  DATA = d; drawFeat(); drawGrid(); icons(); motion(); liveIndicators();
 }).catch(() => { $('#grid').innerHTML = '<p class="empty">Could not load projects.</p>'; icons(); motion(); });
 })();
 </script>

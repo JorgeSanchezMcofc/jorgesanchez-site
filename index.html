@@ -781,7 +781,7 @@ button.card-go{background:none;font-family:inherit;cursor:pointer}
     <div class="zoom-sticky">
       <div class="zoom-intro"><div class="k">— BUILT AND RUNNING IN McALLEN</div><div class="h">This is what real-time looks like.</div></div>
       <div class="zoom-frame" id="zframe"><div class="browser-bar"><i></i><i></i><i></i><span class="browser-url">economicpulse.jorgesanchez.me</span></div><img src="/assets/site/pulse-dashboard.webp" alt="McAllen Economic Intelligence Center: southbound border crossings since 2018 with the next 90 days projected"></div>
-      <div class="zoom-shade"></div><div class="zoom-cap" id="zcap"><div class="t">16 indicators.<br><b>8 years of data.</b><br>Updated every month.</div><div class="d">ECONOMIC INTELLIGENCE CENTER · McALLEN · LIVE</div></div>
+      <div class="zoom-shade"></div><div class="zoom-cap" id="zcap"><div class="t"><span data-ind-count>16</span> indicators.<br><b>8 years of data.</b><br>Updated every month.</div><div class="d">ECONOMIC INTELLIGENCE CENTER · McALLEN · LIVE</div></div>
     </div>
   </div>
 
@@ -798,7 +798,7 @@ button.card-go{background:none;font-family:inherit;cursor:pointer}
     <div class="pulse-wrap" style="grid-template-columns:1fr;max-width:900px">
       <div class="pulse-copy">
         <div class="pulse-feature"><div class="pulse-feature-title">No expensive software. No IT department required.</div><div class="pulse-feature-desc">Built on Google Sheets and Apps Script — tools your city already has. I configure it, train your team, and hand you the keys.</div></div>
-        <div class="pulse-feature"><div class="pulse-feature-title">16 indicators. 8 years of data. AI-explained forecasts.</div><div class="pulse-feature-desc">Live indicators, 90-day projections with an error range, a seasonality heatmap, year-over-year comparisons and which indicators move together.</div></div>
+        <div class="pulse-feature"><div class="pulse-feature-title"><span data-ind-count>16</span> indicators. 8 years of data. AI-explained forecasts.</div><div class="pulse-feature-desc">Live indicators, 90-day projections with an error range, a seasonality heatmap, year-over-year comparisons and which indicators move together.</div></div>
         <div class="pulse-feature"><div class="pulse-feature-title">Built and proven in McAllen, TX.</div><div class="pulse-feature-desc">Not a concept. A working system running in one of the fastest-growing cities on the US-Mexico border.</div></div>
       </div>
     </div>
@@ -826,7 +826,7 @@ button.card-go{background:none;font-family:inherit;cursor:pointer}
     <div class="eyebrow ey-cobalt">Impact & Recognition</div>
     <div class="section-h-light">The work speaks<br>for itself.</div>
     <div class="featured">
-      <a class="feat reveal" href="https://economicpulse.jorgesanchez.me" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">Monthly</div><div class="feat-t">Economic Pulse of McAllen</div><div class="feat-d">A live read on the local economy for the Chamber and the City. 16 indicators and 8 years of data, refreshed every month.</div></a>
+      <a class="feat reveal" href="https://economicpulse.jorgesanchez.me" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">Monthly</div><div class="feat-t">Economic Pulse of McAllen</div><div class="feat-d">A live read on the local economy for the Chamber and the City. <span data-ind-count>16</span> indicators and 8 years of data, refreshed every month.</div></a>
       <a class="feat reveal" href="https://texasborderbusiness.com/mcallen-partners-with-mcallen-chamber-of-commerce-for-small-business-loans-assistance/" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">$5.5M</div><div class="feat-t">COVID relief distributed</div><div class="feat-d">Small business relief with the City of McAllen, 2022.</div></a>
       <a class="feat reveal" href="https://www.1millioncups.com/s/team" target="_blank"><span class="feat-arrow">↗</span><div class="feat-num">36</div><div class="feat-t">1MC communities, West Region</div><div class="feat-d">Regional Network Lead across 12 western states.</div></a>
     </div>
@@ -929,7 +929,7 @@ button.card-go{background:none;font-family:inherit;cursor:pointer}
 
   <div class="section-white">
     <div class="eyebrow ey-cobalt">The McAllen Data Hub — live</div>
-    <div class="section-h-light">16 indicators. 8 years of data.<br><span style="color:var(--cobalt)">One live view of the economy.</span></div>
+    <div class="section-h-light"><span data-ind-count>16</span> indicators. 8 years of data.<br><span style="color:var(--cobalt)">One live view of the economy.</span></div>
     <p class="section-body-light">Built on Google Sheets and Apps Script — tools every city already has. No enterprise contract. No IT department. Live, actionable economic intelligence updated automatically.</p>
 
     <a href="https://economicpulse.jorgesanchez.me" target="_blank" style="display:block;text-decoration:none;position:relative;" title="View the full Economic Pulse of McAllen →">
@@ -1321,6 +1321,12 @@ d.addEventListener('click',function(e){if(e.target===d)d.close()});})();
 fetch('/portfolio/projects.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
   if (!Array.isArray(d) || !d.length) return;
   document.querySelectorAll('[data-proj-count]').forEach(el => { el.textContent = d.length; });
+}).catch(() => {});
+/* indicator count: read from the live Economic Pulse dashboard so it never goes stale. If it does not answer, the printed number stays */
+fetch('https://economicpulse.jorgesanchez.me/', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
+  const n = (t.match(/\{k:'[^']+',idx:\d+/g) || []).length;
+  if (n < 5 || n > 99) return;
+  document.querySelectorAll('[data-ind-count]').forEach(el => { el.textContent = n; });
 }).catch(() => {});
 </script>
 </body>

@@ -11,7 +11,7 @@
   "parts": [
    {
     "n": "Economic Pulse dashboard",
-    "d": "Sixteen economic indicators with history, updated as new data is published.",
+    "d": "16 economic indicators with history, updated as new data is published.",
     "l": "https://economicpulse.jorgesanchez.me"
    }
   ]
@@ -95,29 +95,28 @@
   "c": "Automation",
   "d": "Finds newly registered businesses in public records, invites the owners to the RGV Success Project starter kit and welcomes every new member with an onboarding email series.",
   "l": "https://rgvsuccessproject.com",
-  "ch": "flowchart TD\n  A[\"New LLC or county filing<br/>Texas SOS + county records\"] --> B{\"Already a<br/>chamber member?\"}\n  B -- Yes --> X[\"Skip\"]\n  B -- No --> C[\"Find owner email\"]\n  C --> D{\"Email found?\"}\n  D -- No --> E[\"Monthly list for the chamber<br/>walk-ins, calls, mailers\"]\n  D -- Yes --> G[\"Daily send queue\"]\n  G --> H[\"4-email sequence<br/>A/B tested\"]\n  H --> I{\"Fills out<br/>the form?\"}\n  I -- No --> J[\"Sequence ends\"]\n  I -- Yes --> K[\"New member<br/>10% off + ribbon cutting\"]",
+  "ch": "flowchart TD\n  A[\"New LLC or county filing<br/>Texas SOS + county records\"] --> B{\"Already a<br/>chamber member?\"}\n  B -- Yes --> X[\"Skip\"]\n  B -- No --> C[\"Find owner email\"]\n  C --> D{\"Email found?\"}\n  D -- No --> E[\"Monthly list for the chamber<br/>walk-ins, calls, mailers\"]\n  D -- Yes --> G[\"Daily send queue\"]\n  G --> H[\"4-email sequence<br/>A/B tested\"]\n  H --> I{\"Fills out<br/>the form?\"}\n  I -- No --> J[\"Sequence ends\"]\n  I -- Yes --> K[\"Free website<br/>preview\"]",
   "s": "chamber-membership-engine",
   "f": false,
   "flow": true,
   "parts": [
    {
     "n": "RGV Success Project",
-    "d": "Free starter kit for new Valley businesses: first 90 days checklist, local resources, ribbon cutting and Chamber membership.",
+    "d": "Free starter kit for new Valley businesses: first 90 days checklist, free local resources, and websites and marketing with a free website preview.",
     "l": "https://rgvsuccessproject.com"
    },
    {
     "n": "Chamber Success Engine",
     "d": "Detects newly registered businesses from public data, finds owner contacts and runs a membership outreach campaign.",
     "l": "https://claude.ai/artifact/VKKAxwLCUUpNiGumUvH3Gy",
-    "ch": "flowchart TD\n  A[\"New LLC or county filing<br/>Texas SOS + county records\"] --> B{\"Already a<br/>chamber member?\"}\n  B -- Yes --> X[\"Skip\"]\n  B -- No --> C[\"Find owner email\"]\n  C --> D{\"Email found?\"}\n  D -- No --> E[\"Monthly list for the chamber<br/>walk-ins, calls, mailers\"]\n  D -- Yes --> G[\"Daily send queue\"]\n  G --> H[\"4-email sequence<br/>A/B tested\"]\n  H --> I{\"Fills out<br/>the form?\"}\n  I -- No --> J[\"Sequence ends\"]\n  I -- Yes --> K[\"New member<br/>10% off + ribbon cutting\"]"
+    "ch": "flowchart TD\n  A[\"New LLC or county filing<br/>Texas SOS + county records\"] --> B{\"Already a<br/>chamber member?\"}\n  B -- Yes --> X[\"Skip\"]\n  B -- No --> C[\"Find owner email\"]\n  C --> D{\"Email found?\"}\n  D -- No --> E[\"Monthly list for the chamber<br/>walk-ins, calls, mailers\"]\n  D -- Yes --> G[\"Daily send queue\"]\n  G --> H[\"4-email sequence<br/>A/B tested\"]\n  H --> I{\"Fills out<br/>the form?\"}\n  I -- No --> J[\"Sequence ends\"]\n  I -- Yes --> K[\"Free website<br/>preview\"]"
    },
    {
     "n": "New Member Drip Campaign",
     "d": "Automated onboarding email series for new Chamber members."
    }
   ],
-  "lt": "Visit",
-  "img": "covers/chamber-membership-engine.jpg"
+  "lt": "Visit"
  },
  {
   "n": "Chatbots",
