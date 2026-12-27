@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiestas</title>
+<meta name="description" content="Juegos de fiesta para jugar en la tele con los celulares de todos: una pestaña por cada fiesta, Navidad y Año Nuevo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090d26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA la puerta de las fiestas: una pestaña por fiesta, y adentro sus juegos
+   COLOUR cada pestaña trae su noche: Año Nuevo en azul medianoche con oro y rosa, Navidad en verde pino con oro y rojo
+   TYPE Fredoka para títulos, Nunito para texto
+   LAYOUT título, pestañas, y las tarjetas de los juegos: una columna en celular, dos o tres en pantalla ancha */
+:root{color-scheme:dark;--bg:#090d26;--pan:#141b47;--pan2:#1e2861;--ink:#fdf8ef;--mut:#b5bde0;--acc:#d42a78;--gold:#f6c453;--line:rgba(253,248,239,.16)}
+:root[data-tab=navidad]{--bg:#0b1f1a;--pan:#123a2e;--pan2:#1a4a3b;--mut:#b4cdc1;--acc:#c2282d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .25s}
+h1,h2{font-family:Fredoka,Nunito,system-ui,sans-serif;letter-spacing:-.01em;margin:0;line-height:1.08;text-wrap:balance}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1080px;margin:0 auto;padding:34px max(4vw,16px) 30px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
+.top h1{font-weight:700;font-size:clamp(44px,8vw,76px)}.top h1 span{color:var(--gold)}
+.lang{display:flex;gap:4px;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:4px}
+.lang button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--mut);font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#090d26}
+.sub{color:var(--mut);max-width:56ch;margin:12px 0 22px}
+.tabs{display:flex;gap:8px;border-bottom:2px solid var(--line)}
+.tabs button{min-height:54px;padding:0 22px;border:0;border-radius:18px 18px 0 0;background:none;color:var(--mut);font:600 clamp(18px,2.6vw,24px) Fredoka,Nunito,sans-serif;cursor:pointer;margin-bottom:-2px;border-bottom:4px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--pan);border-bottom-color:var(--gold)}
+.grid{display:grid;gap:14px;margin-top:20px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+.card{display:flex;flex-direction:column;gap:10px;background:var(--pan);border:1px solid var(--line);border-radius:24px;padding:12px 12px 16px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:rgba(246,196,83,.65)}
+.card svg{width:100%;aspect-ratio:16/9;border-radius:16px;display:block}
+.card h2{font-weight:600;font-size:clamp(22px,2.6vw,27px);margin:2px 6px 0}
+.card p{margin:0 6px;color:var(--mut);font-size:16px;line-height:1.4;flex:1}
+.card .go{align-self:flex-start;margin:4px 6px 0;min-height:46px;display:inline-grid;place-items:center;padding:0 22px;border-radius:999px;background:var(--acc);color:#fff;font-weight:800}
+.note{color:var(--mut);font-size:15px;margin:22px 0 0;max-width:62ch}
+</style>
+<main class="wrap">
+  <div class="top"><h1>Fies<span>tas</span></h1><div class="lang" role="group" aria-label="Idioma"><button data-lang="es" aria-pressed="true">Español</button><button data-lang="en" aria-pressed="false">English</button></div></div>
+  <p class="sub" data-en="Party games for the big screen, played from everyone's phone. One tab per party.">Juegos para la tele, jugados desde el celular de todos. Una pestaña por cada fiesta.</p>
+  <div class="tabs" role="tablist" aria-label="Fiestas"><button role="tab" id="t-anonuevo" data-tab="anonuevo" aria-controls="p-anonuevo" data-en="New Year">Año Nuevo</button><button role="tab" id="t-navidad" data-tab="navidad" aria-controls="p-navidad" data-en="Christmas">Navidad</button></div>
+
+  <section class="grid" id="p-anonuevo" role="tabpanel" aria-labelledby="t-anonuevo">
+    <a class="card" href="../anonuevo/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#10173f"/><g stroke-linecap="round" stroke-width="5"><path d="M64 50l-18-14M64 50l-22 4M64 50l-6-22M64 50l14-16" stroke="#ff4f8b"/><path d="M262 44l18-14M262 44l22 4M262 44l6-22M262 44l-14-16" stroke="#9fe3ff"/><path d="M250 130l14-10M250 130l16 6M250 130l-4-16" stroke="#f6c453"/></g><circle cx="160" cy="92" r="64" fill="#f7f1e3" stroke="#f6c453" stroke-width="8"/><g stroke="#3a2f22" stroke-width="5"><path d="M160 38v11M160 135v11M106 92h11M203 92h11"/></g><path d="M160 92V48" stroke="#2a221a" stroke-width="8" stroke-linecap="round"/><path d="M160 92L155 42" stroke="#d42a78" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="92" r="6" fill="#d42a78"/></svg>
+      <h2>Midnight Arcade</h2><p data-en="Twelve one-touch games and a live party: up to 30 people join with a QR, and the clock on the big screen moves toward midnight with every game.">Doce juegos de un dedo y fiesta en vivo: hasta 30 personas entran con un QR, y el reloj de la tele avanza hacia las 12 con cada juego.</p><span class="go" data-en="Open">Abrir</span></a>
+    <a class="card" href="../anonuevo/100/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#10173f"/><rect x="70" y="78" width="180" height="92" rx="6" fill="#27307a" stroke="#fdf8ef" stroke-width="4"/><path d="M52 82L160 22L268 82Z" fill="#1b2260"/><path d="M52 82L160 22L268 82" fill="none" stroke="#f6c453" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g><rect x="84" y="94" width="70" height="28" rx="4" fill="#fff3cf"/><rect x="166" y="94" width="70" height="28" rx="4" fill="#0f1440"/><rect x="84" y="132" width="70" height="28" rx="4" fill="#0f1440"/><rect x="166" y="132" width="70" height="28" rx="4" fill="#fff3cf"/></g><g font-family="Fredoka,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#b51f66"><text x="119" y="115">31</text><text x="201" y="153">12</text></g><circle cx="34" cy="146" r="20" fill="#0f8f7e"/><circle cx="286" cy="146" r="20" fill="#7a4fe0"/></svg>
+      <h2 data-en="100 guests said">100 invitados dijeron</h2><p data-en="Men against women, in Spanish: guess what 100 party guests answered. Each team uses a phone as its buzzer.">Hombres contra mujeres: adivinen qué contestaron 100 invitados a la fiesta. Cada equipo usa un celular como botón.</p><span class="go" data-en="Open">Abrir</span></a>
+    <a class="card" href="../anonuevo/#cuenta"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#10173f"/><g fill="#fff" opacity=".6"><circle cx="30" cy="30" r="2"/><circle cx="290" cy="40" r="2"/><circle cx="250" cy="150" r="2"/><circle cx="60" cy="140" r="2"/></g><text x="160" y="118" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="96" fill="#f6c453">10</text><text x="160" y="152" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="22" fill="#fdf8ef">9 · 8 · 7 · 6 …</text></svg>
+      <h2 data-en="The real countdown">La cuenta regresiva de verdad</h2><p data-en="The real clock to midnight for the big screen, with fireworks at zero and a 20-second rehearsal.">El reloj de verdad para las 12 en la tele, con cohetes al llegar a cero y un ensayo de 20 segundos.</p><span class="go" data-en="Open">Abrir</span></a>
+  </section>
+
+  <section class="grid" id="p-navidad" role="tabpanel" aria-labelledby="t-navidad" hidden>
+    <a class="card" href="../navidad/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#0d2b22"/><path d="M0 160Q160 140 320 160V180H0Z" fill="#e8f1f5"/><g fill="#fff" opacity=".7"><circle cx="40" cy="30" r="2.500"/><circle cx="280" cy="46" r="2"/><circle cx="230" cy="24" r="2"/><circle cx="90" cy="70" r="2"/></g><rect x="152" y="140" width="16" height="18" fill="#5b3a22"/><path d="M160 34L206 92H184L222 140H98L136 92H114Z" fill="#27935c"/><path d="M160 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#f6c453"/><g><circle cx="140" cy="112" r="6" fill="#e23b3b"/><circle cx="182" cy="122" r="6" fill="#f6c453"/><circle cx="160" cy="84" r="6" fill="#bfe6ff"/></g></svg>
+      <h2>North Pole Arcade</h2><p data-en="Ten holiday games and a live party: up to 30 people join with a QR and compete from their phones.">Diez juegos navideños y fiesta en vivo: hasta 30 personas entran con un QR y compiten desde su celular.</p><span class="go" data-en="Open">Abrir</span></a>
+    <a class="card" href="../navidad/100/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#0d2b22"/><path d="M0 164Q160 148 320 164V180H0Z" fill="#e8f1f5"/><rect x="70" y="78" width="180" height="88" rx="6" fill="#a35c2a" stroke="#fff" stroke-width="4"/><path d="M52 82L160 22L268 82Z" fill="#8a4a20"/><path d="M52 82L160 22L268 82" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g><rect x="84" y="94" width="70" height="26" rx="4" fill="#fff3cf"/><rect x="166" y="94" width="70" height="26" rx="4" fill="#4f2510"/><rect x="84" y="130" width="70" height="26" rx="4" fill="#4f2510"/><rect x="166" y="130" width="70" height="26" rx="4" fill="#fff3cf"/></g><g font-family="Fredoka,sans-serif" font-weight="700" font-size="19" text-anchor="middle" fill="#b3201f"><text x="119" y="114">31</text><text x="201" y="150">12</text></g><circle cx="34" cy="146" r="20" fill="#1a7a4a"/><circle cx="286" cy="146" r="20" fill="#c2282d"/></svg>
+      <h2 data-en="100 elves said">100 duendes dijeron</h2><p data-en="Men against women, in Spanish: guess what 100 elves answered. Each team uses a phone as its buzzer.">Hombres contra mujeres: adivinen qué contestaron 100 duendes. Cada equipo usa un celular como botón.</p><span class="go" data-en="Open">Abrir</span></a>
+  </section>
+  <p class="note" data-en="How it works: open a game on the TV or a laptop, create a room, and everyone joins by scanning the QR with their phone. Nothing to download.">Cómo se usa: abre un juego en la tele o en una laptop, crea un cuarto y todos entran escaneando el QR con su celular. No hay que bajar nada.</p>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s), tabs = [...document.querySelectorAll('[role=tab]')];
+let LANG = 'es'; try { LANG = localStorage.getItem('npa-lang') || 'es'; } catch (e) {}
+/* from December 26 to mid January the New Year tab opens first; the rest of the year, Christmas */
+const season = () => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 26) || (m === 0 && n <= 15) ? 'anonuevo' : 'navidad'; };
+function show(id, push) {
+  if (!tabs.some(t => t.dataset.tab === id)) id = season();
+  tabs.forEach(t => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('#p-' + t.dataset.tab).hidden = !on; });
+  document.documentElement.dataset.tab = id; $('meta[name=theme-color]').content = id === 'navidad' ? '#0b1f1a' : '#090d26';
+  if (push && location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+}
+function lang() { document.documentElement.lang = LANG; document.querySelectorAll('[data-en]').forEach(e => { if (!e.dataset.es) e.dataset.es = e.textContent; e.textContent = e.dataset[LANG]; }); document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG))); }
+$('.tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) show(t.dataset.tab, true); });
+$('.tabs').addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true'), n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; show(n.dataset.tab, true); n.focus(); });
+$('.lang').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return; LANG = b.dataset.lang; try { localStorage.setItem('npa-lang', LANG); } catch (x) {} lang(); });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+lang(); show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
