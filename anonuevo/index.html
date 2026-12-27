@@ -1427,7 +1427,7 @@ function SimChocones(ps, seed, o = {}) {
       }
       if (c.lives > 0) alive++;
     }
-    if (!S.over && ((alive <= 1 && cars.length > 1) || t >= DURS - 1.2)) { S.over = true; S.overAt = t; const w = cars.filter(c => c.lives > 0).sort((a, b) => b.lives - a.lives || b.ko - a.ko); if (w.length) { S.msg = {s: tl(`¡Ganó ${w[0].n}!`, `${w[0].n} wins!`), t, big: 1}; arSnd('win'); } }
+    if (!S.over && ((alive <= 1 && cars.length > 1) || (cars.length < 2 && (t > 20 || !alive)) || t >= DURS - 1.2)) { S.over = true; S.overAt = t; const w = cars.filter(c => c.lives > 0).sort((a, b) => b.lives - a.lives || b.ko - a.ko); if (cars.length < 2) S.msg = {s: tl('Así se maneja. Con más gente, hay que sacarlos del reloj', 'That is how it drives. With more people, push them off the clock'), t, big: 1}; else if (w.length) { S.msg = {s: tl(`¡Ganó ${w[0].n}!`, `${w[0].n} wins!`), t, big: 1}; arSnd('win'); } }
   };
   /* still standing beats any time: lives first, then knockouts; the rest by how long they lasted */
   S.val = c => c.lives > 0 ? 1e5 + c.lives * 100 + Math.min(99, c.ko) : Math.max(1, Math.round(c.outAt * 10));
@@ -1482,7 +1482,7 @@ function SimPapa(ps, seed, o = {}) {
       if (r.h && left <= 0) { const p = r.h; p.alive = false; p.outAt = t; S.rk.splice(S.rk.indexOf(r), 1); S.pop.push({p}); S.msg = {s: tl(`¡Le tronó a ${p.n}!`, `Boom! ${p.n} is out`), t}; arSnd('boom'); S.due.push(t + 1.6); }
     }
     for (let i = S.due.length - 1; i >= 0; i--) if (t >= S.due[i]) { S.due.splice(i, 1); if (S.rk.length < want()) spawn(); }
-    const a = aliveN(); if (!S.over && ((a <= 1 && n > 1) || t >= DURS - 1.2)) { S.over = true; S.overAt = t; S.rk.length = 0; const w = P.filter(p => p.alive); if (w.length === 1) { S.msg = {s: tl(`¡Ganó ${w[0].n}!`, `${w[0].n} wins!`), t, big: 1}; arSnd('win'); } else if (w.length) { S.msg = {s: tl(`¡Se salvaron ${w.length}!`, `${w.length} made it!`), t, big: 1}; arSnd('win'); } }
+    const a = aliveN(); if (!S.over && ((a <= 1 && n > 1) || (n < 2 && t > 4) || t >= DURS - 1.2)) { S.over = true; S.overAt = t; S.rk.length = 0; const w = P.filter(p => p.alive); if (n < 2) S.msg = {s: tl('Este juego pide 2 jugadores o más', 'This one needs 2 or more players'), t, big: 1}; else if (w.length === 1) { S.msg = {s: tl(`¡Ganó ${w[0].n}!`, `${w[0].n} wins!`), t, big: 1}; arSnd('win'); } else if (w.length) { S.msg = {s: tl(`¡Se salvaron ${w.length}!`, `${w.length} made it!`), t, big: 1}; arSnd('win'); } }
   };
   /* everyone still standing wins together; the rest by how long they lasted */
   S.val = p => p.alive ? 1e5 : Math.max(1, Math.round(p.outAt * 10));
@@ -1885,7 +1885,7 @@ function SimFutbol(ps, seed, o = {}) {
     if (B.y < br) { B.y = br; B.vy = Math.abs(B.vy) * .8; } else if (B.y > FH - br) { B.y = FH - br; B.vy = -Math.abs(B.vy) * .8; }
     if (!mouth) { if (B.x < br) { B.x = br; B.vx = Math.abs(B.vx) * .8; } else if (B.x > FW - br) { B.x = FW - br; B.vx = -Math.abs(B.vx) * .8; } }
     else if (B.x < -br * .2 || B.x > FW + br * .2) { const tm = B.x < 0 ? 1 : 0, who = B.last; S.sc[tm]++; S.msg = {s: tl(`¡GOL del ${tm ? '2027' : '2026'}!`, `GOAL for ${tm ? '2027' : '2026'}!`) + (who ? ' ' + who.n : ''), t}; S.pop.push({x: B.x < 0 ? 0 : FW, y: B.y, tm}); arSnd('goal'); kick(); }
-    if (t >= DURS - 1.2) { const [a, b] = S.sc; arEnd(S, a === b ? tl(`¡Empate ${a} a ${b}!`, `A ${a}-${b} draw!`) : tl(`¡Ganó el ${a > b ? '2026' : '2027'}!`, `${a > b ? '2026' : '2027'} wins!`)); }
+    if (t >= DURS - 1.2 || (n < 2 && t > 30)) { const [a, b] = S.sc, g = a + b; arEnd(S, n < 2 ? tl(`¡${g} ${g === 1 ? 'gol' : 'goles'} tú solo!`, `${g} ${g === 1 ? 'goal' : 'goals'} on your own!`) : a === b ? tl(`¡Empate ${a} a ${b}!`, `A ${a}-${b} draw!`) : tl(`¡Ganó el ${a > b ? '2026' : '2027'}!`, `${a > b ? '2026' : '2027'} wins!`)); }
   };
   /* teammates share one value: result, goals for, goals against, and the team unless it was a draw */
   S.val = p => { const mine = S.sc[p.tm], other = S.sc[1 - p.tm], o = mine > other ? 3 : mine === other ? 2 : 1; return o * 1e5 + Math.min(99, mine) * 1000 + Math.min(99, other) * 10 + (o === 2 ? 0 : p.tm); };
@@ -1981,7 +1981,7 @@ function SimEscondido(ps, seed, o = {}) {
       else { c.show = Math.max(0, c.show - dt); if (!c.alive) continue; alive++; c.cd = Math.max(0, c.cd - dt); c.stun = Math.max(0, c.stun - dt); if (c.bot) S.ai(c, dt); }
       if (c.dir && !(c.stun > 0)) { const [vx, vy] = dirV(c.dir); c.x = clamp(c.x + vx * SP * dt, cr, FW - cr); c.y = clamp(c.y + vy * SP * dt, cr, FH - cr); c.bob += dt * 11; }
     }
-    if ((alive <= 1 && n > 1) || t >= DURS - 1.2) { for (const p of P) if (p.alive) p.show = 9; const top = Math.max(...P.map(S.val)); P.every(p => !p.c) ? arEnd(S, tl('¡Nadie atrapó a nadie!', 'Nobody caught anybody!')) : arWin(S, P.filter(p => S.val(p) === top)); }
+    if ((alive <= 1 && n > 1) || (n < 2 && t > 15) || t >= DURS - 1.2) { for (const p of P) if (p.alive) p.show = 9; const top = Math.max(...P.map(S.val)); n < 2 ? arEnd(S, tl('¡Ese eras tú! Con más gente, hay que atraparlos', 'That one was you! With more people, go catch them')) : P.every(p => !p.c) ? arEnd(S, tl('¡Nadie atrapó a nadie!', 'Nobody caught anybody!')) : arWin(S, P.filter(p => S.val(p) === top)); }
   };
   S.val = p => p.c * 1000 + (p.alive ? 600 : Math.min(599, Math.round(p.outAt * 8))) + 1;
   S.fb = p => ({c: p.c, o: p.alive ? 0 : 1, st: p.stun > 0 ? 1 : 0});
@@ -2055,7 +2055,7 @@ function SimSillas(ps, seed, o = {}) {
       if (LIVES > 1) for (let i = 0; i < p.lives; i++) arHeart(x + (i - (p.lives - 1) / 2) * r * .62, y - r * 1.3, r * .5, '#ff4f8b');
     }
     const ts = clamp(Math.min(W * .06, H * .09), 16, 62); if (pre <= 0) tag(sit ? tl('¡SIÉNTATE!', 'SIT DOWN!') : S.ph === 'walk' ? tl('Suena la música…', 'The music is playing…') : tl(`Quedan ${L.length}`, `${L.length} left`), mx, Math.max(18, H * .08), ts, sit ? '#ff5a36' : '#fff', FD, 700);
-    if (S.ph === 'walk') for (let i = 0; i < 3; i++) { const a = T * 2 + i * 2.1; tag('♪', mx + Math.cos(a) * rx * .2, my + Math.sin(a * 1.3) * ry * .16, ts * .8, C.gold, FN, 800); }
+    if (S.ph === 'walk' && pre <= 0) for (let i = 0; i < 3; i++) { const a = T * 2 + i * 2.1; tag('♪', mx + Math.cos(a) * rx * .2, my + Math.sin(a * 1.3) * ry * .16, ts * .8, C.gold, FN, 800); }
     tagL(tl(`Ronda ${S.round} · ${S.chairs} ${S.chairs === 1 ? 'silla' : 'sillas'}`, `Round ${S.round} · ${S.chairs} ${S.chairs === 1 ? 'chair' : 'chairs'}`), 14, Math.max(18, H * .08) + ts * .9, clamp(Math.min(W * .045, H * .04), 12, 24), C.gold, FD, 600);
     drawParts(dt); arMsg(S); arCount(pre, true);
   };
@@ -2398,7 +2398,7 @@ const PT = {
     this.busy(tl('Preparando el cuarto…', 'Setting up the room…'));
     try {
       const k = keep.get(); if (k && k.host) { const S = await fbStore(k.code), m = await S.get('meta'); if (m && m.app === 'mna') { const me = k.pid ? await S.get('people/' + k.pid) : null; this.enter(k.code, S, {host: true, pid: me && me.n ? k.pid : null, me, back: true}); return; } S.close(true); }
-      for (let i = 0; i < 8; i++) { const code = String(1000 + Math.floor(Math.random() * 9000)), S = await fbStore(code), m = await S.get('meta'); if (m && Date.now() - (m.created || 0) < 864e5) { S.close(true); continue; } for (const p of ['people', 'board']) await limit(S.set(p, null), 9000); await limit(S.set('meta', this.fresh()), 9000); this.enter(code, S, {host: true}); return; }
+      for (let i = 0; i < 8; i++) { const code = String(1000 + Math.floor(Math.random() * 9000)), S = await fbStore(code), m = await S.get('meta'); if (m && Date.now() - (m.created || 0) < 864e5) { S.close(true); continue; } for (const p of ['people', 'board', 'ctl', 'fb']) await limit(S.set(p, null), 9000); await limit(S.set('meta', this.fresh()), 9000); this.enter(code, S, {host: true}); return; }
       throw new Error('net');
     } catch (e) { this.fail('net', 'retry'); }
   },
@@ -2415,7 +2415,7 @@ const PT = {
   watchMe() { let seen = false; const id = this.pid; this.remember(); this.S.on('fb/' + id, v => { if (this.pid !== id) return; this.fb = v; if (this.on && G && G.onFb) G.onFb(v); }); this.S.on('people/' + id, p => { if (this.pid !== id) return; if (p && p.n) { seen = true; this.me = p; } else if (seen && this.meta) { if (this.host) { this.pid = null; this.me = null; this.halt(); this.paint(); } else { keep.set(null); this.drop(true); this.fail('gone'); } } }); this.S.presence(id, ok => { this.net = ok; const h = $('#hl'); if (!ok && this.on && h) h.textContent = tl('Sin señal', 'Offline'); }); },
   async awake() { try { this.wl = await navigator.wakeLock.request('screen'); } catch (e) {} },
   drop(quiet) { Show.stop(); Count.stop(); Arena.end(); this.tvDraw = null; Music.set(null); muted = false; clearInterval(this.timer); clearInterval(this.botT); if (this.S) this.S.close(quiet); try { this.wl && this.wl.release(); } catch (e) {} this.halt(); Object.assign(this, {room: null, S: null, host: false, demo: false, pid: null, me: null, meta: null, people: {}, board: null, key: '', cf: false}); this.sndUi(); },
-  async closeRoom() { const S = this.S; keep.set(null); clearInterval(this.timer); for (const p of ['meta', 'board', 'people']) await S.set(p, null); this.drop(true); location.hash = 'arcade'; },
+  async closeRoom() { const S = this.S; keep.set(null); clearInterval(this.timer); for (const p of ['meta', 'board', 'people', 'ctl', 'fb']) await S.set(p, null); this.drop(true); location.hash = 'arcade'; },
 
   /* ----- what the room is doing ----- */
   onMeta(m) {
