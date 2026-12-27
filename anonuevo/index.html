@@ -1556,7 +1556,7 @@ const PT = {
       const q = $('#qr'); if (this.demo) q.innerHTML = `<div class="dq">${tl('Aquí sale el QR del cuarto', 'The room QR goes here')}</div>`; else if (window.QRCode) try { new QRCode(q, {text: u, width: 600, height: 600, colorDark: '#0b1f1a', colorLight: '#fdf8ef', correctLevel: QRCode.CorrectLevel.M}); } catch (e) { q.remove(); } else q.remove(); this.ppl = '';
     }
     $('#pks').innerHTML = ORDER.map(g => `<button class="pk${g === 'midnight' ? ' lock' : ''}" data-p="pick" data-v="${g}" aria-pressed="${m.list.includes(g)}">${EMB[g]}${tx(GAMES[g].name)}${g === 'midnight' ? `<i>${tl('Siempre al final, vale doble', 'Always last, double points')}</i>` : ''}</button>`).join(''); $('#mine').hidden = !!this.pid; $('#au').checked = !!m.auto; $('#mu').checked = Music.on; $('#fb').textContent = tl('Preguntas de la familia', 'Family questions') + ` (${(m.fam || []).length})`; { const ck = $('#pin .ck'); if (ck) ck.outerHTML = this.clock(); }
-    const mins = Math.max(1, Math.round(m.list.reduce((a, g) => a + DUR[g] + 40, 0) / 60)); $('#dur').textContent = tl(`${m.list.length} juegos, unos ${mins} min`, `${m.list.length} games, about ${mins} min`); this.lobbyPeople(this.list());
+    const mins = Math.max(1, Math.round(m.list.reduce((a, g) => a + DUR[g] + 40, 0) / 60)); $('#dur').textContent = tl(`${m.list.length} ${m.list.length === 1 ? 'juego' : 'juegos'}, unos ${mins} min`, `${m.list.length} ${m.list.length === 1 ? 'game' : 'games'}, about ${mins} min`); this.lobbyPeople(this.list());
   },
   lobbyPeople(ps) {
     const box = $('#ppl'); if (!box) return; const j = JSON.stringify(ps.map(p => [p.i, p.n, p.o])); if (j !== this.ppl) {
