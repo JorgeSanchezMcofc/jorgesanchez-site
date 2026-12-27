@@ -5,13 +5,13 @@
   "c": "App / Dashboard",
   "d": "Economic data dashboard tracking key indicators for the McAllen Chamber and the City of McAllen.",
   "l": "https://economicpulse.jorgesanchez.me",
-  "ch": "flowchart LR\n  A[\"FRED\"] --> D[\"Apps Script\"]\n  B[\"BTS\"] --> D\n  C[\"Texas Open Data<br/>+ TRERC\"] --> D\n  D --> E{\"New data<br/>published?\"}\n  E -- No --> F[\"Keep last value\"]\n  E -- Yes --> G[\"Append to<br/>history sheet\"]\n  G --> H[\"9 indicators<br/>with history\"]\n  F --> H\n  H --> I[\"Dashboard + analysis<br/>Chamber and City\"]",
+  "ch": "flowchart LR\n  A[\"FRED\"] --> D[\"Apps Script\"]\n  B[\"BTS\"] --> D\n  C[\"Texas Open Data<br/>+ TRERC\"] --> D\n  D --> E{\"New data<br/>published?\"}\n  E -- No --> F[\"Keep last value\"]\n  E -- Yes --> G[\"Append to<br/>history sheet\"]\n  G --> H[\"16 indicators<br/>with history\"]\n  F --> H\n  H --> I[\"Dashboard + analysis<br/>Chamber and City\"]",
   "s": "mcallen-economic-pulse",
   "f": 1,
   "parts": [
    {
     "n": "Economic Pulse dashboard",
-    "d": "Nine economic indicators with history, updated as new data is published.",
+    "d": "Sixteen economic indicators with history, updated as new data is published.",
     "l": "https://economicpulse.jorgesanchez.me"
    }
   ]
