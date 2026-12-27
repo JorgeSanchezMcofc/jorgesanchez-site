@@ -108,7 +108,6 @@
    {
     "n": "Chamber Success Engine",
     "d": "Detects newly registered businesses from public data, finds owner contacts and runs a membership outreach campaign.",
-    "l": "https://claude.ai/artifact/VKKAxwLCUUpNiGumUvH3Gy",
     "ch": "flowchart TD\n  A[\"New LLC or county filing<br/>Texas SOS + county records\"] --> B{\"Already a<br/>chamber member?\"}\n  B -- Yes --> X[\"Skip\"]\n  B -- No --> C[\"Find owner email\"]\n  C --> D{\"Email found?\"}\n  D -- No --> E[\"Monthly list for the chamber<br/>walk-ins, calls, mailers\"]\n  D -- Yes --> G[\"Daily send queue\"]\n  G --> H[\"4-email sequence<br/>A/B tested\"]\n  H --> I{\"Fills out<br/>the form?\"}\n  I -- No --> J[\"Sequence ends\"]\n  I -- Yes --> K[\"Free website<br/>preview\"]"
    },
    {
