@@ -1,22 +1,242 @@
 [
-{"week":"2026-12-14","source":"Hacker News","title":"GitHub Sponsors took a $1k fee on a $1k donation","metric":3111,"metric_label":"puntos","url":"https://hyperknot.com/blog/github-sponsors-fee-bug/"},
-{"week":"2026-12-14","source":"Hacker News","title":"GPT-6.3 Astra","metric":1760,"metric_label":"puntos","url":"https://openai.com/index/introducing-gpt-6-3-astra/"},
-{"week":"2026-12-14","source":"Hacker News","title":"Nano Banana 3","metric":1317,"metric_label":"puntos","url":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"},
-{"week":"2026-12-14","source":"Hacker News","title":"New Danish social network Theta reaches 86k users in two days","metric":1004,"metric_label":"puntos","url":"https://cphpost.dk/2026-12-08/news/round-up/new-danish-social-network-theta-reaches-86000-users-in-two-days/"},
-{"week":"2026-12-14","source":"Hacker News","title":"Search smuggling: AI rigs its research to prove its point","metric":776,"metric_label":"puntos","url":"https://www.danshapiro.com/blog/2026/12/search-smuggling/"},
-{"week":"2026-12-14","source":"Product Hunt","title":"Website Conversion Audit: encuentra dónde tu sitio pierde ventas en 5 minutos","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/website-conversion-audit"},
-{"week":"2026-12-14","source":"Product Hunt","title":"Brandy: qué dicen ChatGPT, Gemini y Perplexity de tu marca","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/brandy-6"},
-{"week":"2026-12-14","source":"Product Hunt","title":"Agent+ by Tarrasmart: todos los chats perdidos en una bandeja, con herramientas para vender","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/agent-by-tarrasmart"},
-{"week":"2026-12-14","source":"Product Hunt","title":"Doc2Doodle: convierte un documento en video explicativo con IA","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/doc2doodle"},
-{"week":"2026-12-14","source":"Product Hunt","title":"CabinCRM: CRM sencillo para Mac, pago único","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/cabincrm"},
-{"week":"2026-12-21","source":"Hacker News","title":"Canadá aprueba la ley C-22 de privacidad y empresas empiezan a irse","metric":2510,"metric_label":"puntos","url":"https://news.ycombinator.com/item?id=50927980"},
-{"week":"2026-12-21","source":"Hacker News","title":"DeepSeek lanza v4.1 Flash, modelo abierto con 1M de contexto","metric":2372,"metric_label":"puntos","url":"https://api-docs.deepseek.com/zh-cn/updates/"},
-{"week":"2026-12-21","source":"Hacker News","title":"OpenAI presenta Skydive","metric":1703,"metric_label":"puntos","url":"https://openai.com/index/meet-skydive/"},
-{"week":"2026-12-21","source":"Hacker News","title":"Mistral lanza sus modelos 5 Nano y Flash","metric":1693,"metric_label":"puntos","url":"https://mistral.ai/news/mistral-5/"},
-{"week":"2026-12-21","source":"Hacker News","title":"Wix bloquea una cuenta y reclama un dominio .com tras una transferencia","metric":1180,"metric_label":"puntos","url":"https://news.ycombinator.com/item?id=50962809"},
-{"week":"2026-12-21","source":"Product Hunt","title":"Morgen MCP: planea tu día preguntándole a Claude o ChatGPT","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/morgen"},
-{"week":"2026-12-21","source":"Product Hunt","title":"Copostr: mucho contenido programado a partir de una entrevista con IA","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/copostr"},
-{"week":"2026-12-21","source":"Product Hunt","title":"Radiq: detecta el trabajo que repites y arma la automatización","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/radiq"},
-{"week":"2026-12-21","source":"Product Hunt","title":"Clipwing: convierte el contenido de tu negocio en videos","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/clipwing"},
-{"week":"2026-12-21","source":"Product Hunt","title":"Heedeo: frena el abuso de pruebas gratis sin pedir tarjeta","metric":null,"metric_label":"","url":"https://www.producthunt.com/products/heedeo"}
+{
+"week": "2026-12-14",
+"source": "Hacker News",
+"title": "GitHub Sponsors took a $1k fee on a $1k donation",
+"metric": 3111,
+"metric_label": "puntos",
+"url": "https://hyperknot.com/blog/github-sponsors-fee-bug/"
+},
+{
+"week": "2026-12-14",
+"source": "Hacker News",
+"title": "GPT-6.3 Astra",
+"metric": 1760,
+"metric_label": "puntos",
+"url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+},
+{
+"week": "2026-12-14",
+"source": "Hacker News",
+"title": "Nano Banana 3",
+"metric": 1317,
+"metric_label": "puntos",
+"url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+},
+{
+"week": "2026-12-14",
+"source": "Hacker News",
+"title": "New Danish social network Theta reaches 86k users in two days",
+"metric": 1004,
+"metric_label": "puntos",
+"url": "https://cphpost.dk/2026-12-08/news/round-up/new-danish-social-network-theta-reaches-86000-users-in-two-days/"
+},
+{
+"week": "2026-12-14",
+"source": "Hacker News",
+"title": "Search smuggling: AI rigs its research to prove its point",
+"metric": 776,
+"metric_label": "puntos",
+"url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/"
+},
+{
+"week": "2026-12-14",
+"source": "Product Hunt",
+"title": "Website Conversion Audit: encuentra dónde tu sitio pierde ventas en 5 minutos",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/website-conversion-audit"
+},
+{
+"week": "2026-12-14",
+"source": "Product Hunt",
+"title": "Brandy: qué dicen ChatGPT, Gemini y Perplexity de tu marca",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/brandy-6"
+},
+{
+"week": "2026-12-14",
+"source": "Product Hunt",
+"title": "Agent+ by Tarrasmart: todos los chats perdidos en una bandeja, con herramientas para vender",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/agent-by-tarrasmart"
+},
+{
+"week": "2026-12-14",
+"source": "Product Hunt",
+"title": "Doc2Doodle: convierte un documento en video explicativo con IA",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/doc2doodle"
+},
+{
+"week": "2026-12-14",
+"source": "Product Hunt",
+"title": "CabinCRM: CRM sencillo para Mac, pago único",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/cabincrm"
+},
+{
+"week": "2026-12-21",
+"source": "Hacker News",
+"title": "Canadá aprueba la ley C-22 de privacidad y empresas empiezan a irse",
+"metric": 2510,
+"metric_label": "puntos",
+"url": "https://news.ycombinator.com/item?id=50927980"
+},
+{
+"week": "2026-12-21",
+"source": "Hacker News",
+"title": "DeepSeek lanza v4.1 Flash, modelo abierto con 1M de contexto",
+"metric": 2372,
+"metric_label": "puntos",
+"url": "https://api-docs.deepseek.com/zh-cn/updates/"
+},
+{
+"week": "2026-12-21",
+"source": "Hacker News",
+"title": "OpenAI presenta Skydive",
+"metric": 1703,
+"metric_label": "puntos",
+"url": "https://openai.com/index/meet-skydive/"
+},
+{
+"week": "2026-12-21",
+"source": "Hacker News",
+"title": "Mistral lanza sus modelos 5 Nano y Flash",
+"metric": 1693,
+"metric_label": "puntos",
+"url": "https://mistral.ai/news/mistral-5/"
+},
+{
+"week": "2026-12-21",
+"source": "Hacker News",
+"title": "Wix bloquea una cuenta y reclama un dominio .com tras una transferencia",
+"metric": 1180,
+"metric_label": "puntos",
+"url": "https://news.ycombinator.com/item?id=50962809"
+},
+{
+"week": "2026-12-21",
+"source": "Product Hunt",
+"title": "Morgen MCP: planea tu día preguntándole a Claude o ChatGPT",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/morgen"
+},
+{
+"week": "2026-12-21",
+"source": "Product Hunt",
+"title": "Copostr: mucho contenido programado a partir de una entrevista con IA",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/copostr"
+},
+{
+"week": "2026-12-21",
+"source": "Product Hunt",
+"title": "Radiq: detecta el trabajo que repites y arma la automatización",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/radiq"
+},
+{
+"week": "2026-12-21",
+"source": "Product Hunt",
+"title": "Clipwing: convierte el contenido de tu negocio en videos",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/clipwing"
+},
+{
+"week": "2026-12-21",
+"source": "Product Hunt",
+"title": "Heedeo: frena el abuso de pruebas gratis sin pedir tarjeta",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/heedeo"
+},
+{
+"week": "2026-12-28",
+"source": "Hacker News",
+"title": "Claude deja a medias un programa de IA y dice que lo frenó un filtro de seguridad; hubo varias quejas parecidas",
+"metric": 2894,
+"metric_label": "puntos",
+"url": "https://news.ycombinator.com/item?id=50999227"
+},
+{
+"week": "2026-12-28",
+"source": "Hacker News",
+"title": "Hugging Face, Mozilla y otros se organizan contra la TRACE Act, que pediría registrar a quien sube o baja ciertas herramientas de IA",
+"metric": 1891,
+"metric_label": "puntos",
+"url": "https://thenextweb.com/news/open-source-ai-coalition-congress-trace-act-hugging-face"
+},
+{
+"week": "2026-12-28",
+"source": "Hacker News",
+"title": "Todos están construyendo algo y nadie usa nada",
+"metric": 1839,
+"metric_label": "puntos",
+"url": "https://news.ycombinator.com/item?id=51061881"
+},
+{
+"week": "2026-12-28",
+"source": "Hacker News",
+"title": "SpaceX atrapa en Starbase el propulsor y la nave Starship de un mismo vuelo, por primera vez",
+"metric": 1669,
+"metric_label": "puntos",
+"url": "https://www.accuweather.com/en/space-news/spacexs-starship-successfully-lands-in-texas-in-historical-double-catch/1977875"
+},
+{
+"week": "2026-12-28",
+"source": "Hacker News",
+"title": "Una corte de Ámsterdam prohíbe vender los lentes con cámara de Meta en Países Bajos",
+"metric": 1208,
+"metric_label": "puntos",
+"url": "https://abc7.com/story/dutch-court-bans-meta-ray-ban-smart-glasses-netherlands-privacy-concerns/20193914/"
+},
+{
+"week": "2026-12-28",
+"source": "Product Hunt",
+"title": "Recupra: recupera lo que una clínica pierde por citas vacías",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/recupra"
+},
+{
+"week": "2026-12-28",
+"source": "Product Hunt",
+"title": "Google Flow Agent: un video de 60 segundos con voz y música desde un chat",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/google-flow"
+},
+{
+"week": "2026-12-28",
+"source": "Product Hunt",
+"title": "Tinct AI: arma las páginas para que tus mismos anuncios vendan más",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/tinct-ai"
+},
+{
+"week": "2026-12-28",
+"source": "Product Hunt",
+"title": "Playyy: diseños, presentaciones y sitios editables en un solo lienzo con IA",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/playyy"
+},
+{
+"week": "2026-12-28",
+"source": "Product Hunt",
+"title": "Shop Honestly: reseñas de redes sociales justo donde compras en línea",
+"metric": null,
+"metric_label": "",
+"url": "https://www.producthunt.com/products/honestly"
+}
 ]
