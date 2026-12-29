@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aguafiestas</title>
+<meta name="description" content="Juego de roles secretos para 5 a 10 personas: la tele es el tablero, cada quien juega desde su celular y la discusión es en persona.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Aguafiestas">
+<meta property="og:description" content="¿Quién quiere acabar con la fiesta? Roles secretos para 5 a 10 personas.">
+<meta name="theme-color" content="#130a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA una fiesta de madrugada: la pista de baile contra la hora de dormir
+   COLOUR noche morada; la fiesta es rosa neón con oro, el sueño es azul luna
+   TYPE Fredoka para títulos y cartas, Nunito para texto
+   LAYOUT en la tele, tablero a la izquierda y escena a la derecha, jugadores abajo; en el cel, una tarjeta por momento
+   --u es la unidad de la pantalla grande (1/100 del ancho en 16:9); la pone el script. */
+:root{color-scheme:dark;--bg:#130a2e;--pan:#211452;--pan2:#2f1e76;--ink:#fdf8ef;--mut:#c6bbf0;--line:rgba(253,248,239,.16);--gold:#f6c453;--pink:#ff4f93;--hot:#d42a78;--moon:#8fbcff;--night:#2b3d9c;--ok:#3ddc97;--no:#ff8a7a;--u:10px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 12% 0%,rgba(255,79,147,.22),transparent 70%),radial-gradient(55% 50% at 100% 100%,rgba(143,188,255,.2),transparent 70%);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;letter-spacing:-.01em;margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.logo{font-weight:700}.logo span{color:var(--gold)}
+.btn{display:inline-grid;place-items:center;width:100%;min-height:56px;padding:10px 20px;border:1px solid var(--line);border-radius:18px;background:var(--pan2);font-weight:800;font-size:18px;text-align:center;text-decoration:none;color:var(--ink)}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.btn.sm{width:auto;min-height:44px;font-size:16px;padding:6px 16px;border-radius:14px}
+.btn[disabled]{opacity:.45;cursor:default}
+.mut{color:var(--mut)}.err{color:#ffb3a8;font-weight:800}.err:empty{display:none}
+.warn{color:#ffd9a0!important;font-weight:800}.bien{color:var(--ok)!important;font-weight:800}.malo{color:var(--no)!important}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--pan2);border-top-color:var(--gold);animation:gira 1s linear infinite}
+.av{display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:#2a1a5e;background:color-mix(in srgb,var(--c) 30%,#130a2e);box-shadow:inset 0 0 0 .13em var(--c);line-height:1;flex:none;font-style:normal}
+.av.xl{font-size:2.4em}.av.xs{font-size:.82em}
+.qn{display:inline-flex;align-items:center;gap:.4em;font-weight:800}
+
+/* cartas */
+.ct{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;width:5em;aspect-ratio:5/7;border-radius:.7em;padding:.5em .3em .4em;border:.2em solid;box-shadow:0 .25em 0 rgba(0,0,0,.35);flex:none}
+.ct svg{width:76%;display:block}
+.ct b{font:700 .82em/1 Fredoka,Nunito,sans-serif;letter-spacing:.05em;color:#fff}
+.ctR{background:linear-gradient(160deg,#ff6aa8,#d42a78 58%,#9c1958);border-color:#ffd3e4}
+.ctA{background:linear-gradient(160deg,#4257c9,#232f86 58%,#141b55);border-color:#bcd3ff}
+.ctB{background:repeating-linear-gradient(135deg,#2f1e76 0 .6em,#281867 .6em 1.2em);border-color:var(--gold);justify-content:center}
+.ctB svg{width:60%}
+.ct.gr{font-size:2.2em}
+.mc{font-style:normal}
+.rc{display:inline-flex;flex-direction:column;align-items:center;gap:.4em;width:7.4em;padding:.7em .4em .6em;border-radius:1em;border:.2em solid;background:var(--pan2);flex:none}
+.rc svg{width:62%;display:block}
+.rc b{font:700 1em/1.05 Fredoka,Nunito,sans-serif;text-align:center}
+.rcf{background:linear-gradient(170deg,#6a2a86,#3b1a6e);border-color:#ff9ac2}
+.rca{background:linear-gradient(170deg,#27398f,#151d58);border-color:var(--moon)}
+.rcm{background:linear-gradient(170deg,#1c2a7a,#0e1440);border-color:var(--gold)}
+.rc.xl{font-size:1.5em}
+
+/* mensajes, inicio y entrada */
+.msg{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
+.msg .logo{font-size:44px}.msg .btn{width:min(320px,80vw)}
+.ent{max-width:520px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.ent .logo{font-size:clamp(46px,14vw,72px);line-height:.98}
+.ent .lead{color:var(--mut);font-size:18px}
+.ent form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ent #fn{grid-template-columns:1fr}
+.ent label{font:600 24px Fredoka,Nunito,sans-serif}
+.ent input{width:100%;min-height:64px;border:0;border-radius:18px;background:var(--ink);color:#130a2e;font:600 26px Fredoka,Nunito,sans-serif;text-align:center;padding:0 12px}
+.ent #cc{letter-spacing:.14em;font-size:30px}
+.ent input::placeholder{color:#6d6494;letter-spacing:0;font-size:19px}
+.ent form .btn{width:auto;min-height:64px}.ent #fn .btn{width:100%}
+.ent ol{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:p}
+.ent ol li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;color:var(--mut)}
+.ent ol li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:var(--pan2);color:var(--gold);font:600 18px/34px Fredoka,sans-serif;text-align:center}
+.lang{display:flex;gap:4px;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:4px;justify-self:end}
+.lang button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--mut);font:800 14px Nunito,system-ui,sans-serif}
+.lang button[aria-pressed=true]{background:var(--ink);color:#130a2e}
+.pie{display:flex;gap:18px;flex-wrap:wrap}
+.lk{background:none;border:0;padding:10px 0;color:var(--mut);font-weight:800;text-decoration:underline;font-size:16px}
+.rec{display:grid;gap:8px}
+
+/* reglas */
+.dlg{position:fixed;inset:0;z-index:80;background:rgba(8,4,22,.8);display:grid;place-items:center;padding:14px}
+.dlg-in{background:var(--pan);border:1px solid var(--line);border-radius:24px;width:min(720px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:0 20px 22px;font-size:17px}
+.dlg header{position:sticky;top:0;background:var(--pan);display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px;z-index:1}
+.dlg h2{font-size:30px;font-weight:700}
+.rg h3{font-size:21px;color:var(--gold);margin:18px 0 6px;font-weight:600}
+.rg p,.rg li{color:#e9e3ff}.rg ol,.rg ul{margin:6px 0;padding-left:22px;display:grid;gap:6px}
+.rg table{border-collapse:collapse;margin:8px 0;width:100%;font-size:16px}
+.rg td,.rg th{border:1px solid var(--line);padding:6px 8px;text-align:center}.rg th{color:var(--mut);font-weight:800}
+.rg td:first-child{font-weight:800;white-space:nowrap}
+
+/* ---------- celular ---------- */
+.ce{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px 0}
+#cd{flex:1;display:flex;flex-direction:column;gap:12px;padding-bottom:18px}
+.ce-top{display:flex;align-items:center;gap:8px}
+.yo{display:flex;align-items:center;gap:8px;font-weight:800;flex:1;font-size:17px}.yo .av{font-size:19px}.yo i{font-style:normal}
+.yo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu{color:var(--mut);font-weight:700;font-size:14px;white-space:nowrap}
+.ib{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:800;font-size:14px}
+.off{background:#5a1f2a;color:#ffd0c8;border-radius:12px;padding:8px 12px;font-weight:800;text-align:center}
+.ce-mini{display:flex;gap:6px;flex-wrap:wrap;font-weight:800;font-size:14.5px;color:var(--mut)}.ce-mini span{background:var(--pan);border-radius:999px;padding:5px 11px}
+.tj{background:var(--pan);border:1px solid var(--line);border-radius:24px;padding:20px 16px;display:grid;gap:12px;justify-items:center;text-align:center}
+.tj.tu{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,196,83,.22)}
+.tj h2{font-size:26px;font-weight:600}.tj p{color:var(--mut)}
+.tj .ico{font-style:normal;font-size:52px;line-height:1}
+.tj .av.xl{font-size:34px}
+.lst{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lst span{display:inline-flex;align-items:center;gap:6px;background:var(--pan2);border-radius:999px;padding:4px 12px 4px 4px;font-weight:800;font-size:15px}
+.slm{background:var(--pan2);border-radius:18px;padding:14px;display:grid;gap:6px;text-align:left;width:100%}
+.slm small{color:var(--gold);font-weight:800}.slm b{font:600 20px Fredoka,Nunito,sans-serif}.slm p{color:#e9e3ff}
+.ops{display:grid;gap:8px;width:100%}
+.op{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border-radius:16px;border:2px solid transparent;background:var(--pan2);font-weight:800;font-size:18px;text-align:left;width:100%}
+.op .av{font-size:20px}.op b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.op i{font-style:normal;color:var(--mut);font-size:13px;font-weight:700}
+.op.sel{border-color:var(--gold);background:#4a3594}.op[disabled]{opacity:.45}
+.duo2{display:flex;align-items:center;gap:14px;font-size:20px}.duo2 span{color:var(--mut);font-size:26px}
+.vot{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.vb{min-height:112px;border-radius:24px;border:4px solid transparent;font:700 34px Fredoka,Nunito,sans-serif;color:#fff}
+.vb.si{background:#178a5c}.vb.no{background:#c24535}
+.vb.on{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}.vot:has(.on) .vb:not(.on){opacity:.45}
+.dos{display:grid;gap:10px;width:100%}
+.cts3{display:flex;gap:10px;justify-content:center;width:100%;font-size:clamp(15px,4.7vw,21px);padding-top:14px}
+.cbt{border:0;background:none;padding:0;border-radius:14px;transition:transform .12s;font-size:inherit;display:grid;justify-items:center;gap:4px}
+.cbt small{color:var(--mut);font-weight:800;font-size:14px}
+.cbt.sel{transform:translateY(-12px)}.cbt.sel .ct{outline:4px solid var(--gold);outline-offset:3px}
+.cts3.ver .cbt{cursor:default}
+.mano{display:flex;gap:.5em;justify-content:center;font-size:15px}
+.mano .ct{animation:flota 2.4s ease-in-out infinite}.mano .ct:nth-child(2){animation-delay:.3s}.mano .ct:nth-child(3){animation-delay:.6s}
+.rev{font-size:15px;padding:6px 0 10px}
+.tj.pR{border-color:#ff9ac2}.tj.pA{border-color:var(--moon)}
+.eq{font-size:34px!important;padding:6px 18px;border-radius:14px}.eq.ef{background:var(--hot)}.eq.ea{background:var(--night)}
+.tj.zz{border-style:dashed}
+.tj.cl{gap:10px;padding:14px}.tj.cl p{font-size:15.5px}
+.clo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.clo button{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);font-weight:800;font-size:17px}
+.dij{color:var(--mut);text-align:center;font-weight:700}
+.chs{border:1px dashed var(--line);border-radius:20px;padding:12px;display:grid;gap:10px}
+.chs p{color:var(--mut);font-size:15px}.chs p b{color:var(--ink)}
+.chl{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.chl button{flex:none;display:grid;justify-items:center;gap:2px;min-width:64px;min-height:64px;padding:6px 8px;border-radius:14px;border:2px solid transparent;background:var(--pan);font-size:13px;font-weight:800}
+.chl button .av{font-size:19px}.chl button b{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chl button.on{border-color:var(--gold);background:#4a3594}
+.res2{font:700 28px Fredoka,Nunito,sans-serif}
+.fin2{display:grid;gap:6px;width:100%}
+.fin2 span{display:flex;align-items:center;gap:10px;background:var(--pan2);border-radius:14px;padding:6px 12px;font-weight:800;text-align:left}
+.fin2 b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fin2 i{font-style:normal;font-size:14px;border-radius:999px;padding:2px 10px}
+.rf i{background:var(--hot)}.ra i{background:var(--night)}.rm i{background:var(--gold);color:#3a2a00}
+.tj.wf{border-color:#ff9ac2}.tj.wa{border-color:var(--moon)}
+.ce-foot{position:sticky;bottom:0;padding:14px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%);display:grid;gap:10px}
+#cx:empty{display:none}
+.hold{width:100%;min-height:60px;border-radius:18px;border:2px dashed var(--mut);background:var(--pan);font-weight:800;font-size:16.5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ce[data-rol=ver] .hold{min-height:128px;border:3px solid var(--gold);background:var(--pan2);font-size:20px;animation:late 1.3s ease-in-out infinite}
+.peek{position:fixed;inset:0;z-index:60;background:#0b0620;display:grid;place-items:center;padding:20px;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.rk{display:grid;gap:12px;justify-items:center;max-width:440px;font-size:17px}
+.rk p{color:#e9e3ff}.rk .mate{display:grid;gap:6px;justify-items:center;background:var(--pan);border-radius:16px;padding:10px 16px;width:100%;color:var(--ink)}
+.rk .mate small{color:var(--mut);font-weight:800}.rk .mate .qn{font-size:21px}
+.suelta{color:var(--mut);font-weight:700}
+
+/* ---------- pantalla grande ---------- */
+body.es-tv{overflow:hidden}
+.tv{position:fixed;left:50%;top:50%;width:calc(var(--u)*100);height:calc(var(--u)*56.25);transform:translate(-50%,-50%);display:grid;grid-template-rows:auto minmax(0,1fr);font-size:calc(var(--u)*1.5);line-height:1.35}
+.tv .btn{min-height:calc(var(--u)*5);font-size:calc(var(--u)*1.9);border-radius:calc(var(--u)*1.4);padding:0 calc(var(--u)*2.2);width:auto}
+.tv .btn.sm{min-height:calc(var(--u)*3.8);font-size:calc(var(--u)*1.5);border-radius:calc(var(--u)*1.1);padding:0 calc(var(--u)*1.5)}
+.bar{display:flex;align-items:center;gap:calc(var(--u)*1.8);padding:calc(var(--u)*1.1) calc(var(--u)*2.2) calc(var(--u)*.9);position:relative;z-index:6}
+.bar .logo{font-size:calc(var(--u)*3.1)}
+.bar-c{color:var(--mut);font-weight:800;font-size:calc(var(--u)*1.6);flex:1}
+.bar nav{display:flex;gap:calc(var(--u)*.6);position:relative}
+.tb{min-height:calc(var(--u)*3.6);padding:0 calc(var(--u)*1.3);border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:800;font-size:calc(var(--u)*1.35)}
+.tb.ic{padding:0 calc(var(--u)*1);font-size:calc(var(--u)*1.6)}.tb.av1{background:var(--gold);color:#3a2a00;border-color:var(--gold);animation:late 1.3s ease-in-out infinite}.tb[aria-pressed=false]{opacity:.6}
+.mn{position:absolute;right:0;top:calc(100% + var(--u)*.6);background:var(--pan2);border:1px solid var(--line);border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.6);display:grid;gap:calc(var(--u)*.4);width:calc(var(--u)*30);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.5)}
+.mn button{text-align:left;border:0;background:none;border-radius:calc(var(--u)*1);padding:calc(var(--u)*.9) calc(var(--u)*1.2);display:grid;gap:.15em;font-size:calc(var(--u)*1.5)}
+.mn button:hover{background:var(--pan)}.mn small{color:var(--mut);font-size:.8em}
+
+/* sala */
+.lb{display:grid;grid-template-columns:36fr 64fr;gap:calc(var(--u)*2.4);padding:calc(var(--u)*.6) calc(var(--u)*2.4) calc(var(--u)*2.4)}
+.lq,.lp{background:var(--pan);border:1px solid var(--line);border-radius:calc(var(--u)*2.6);padding:calc(var(--u)*2)}
+.lq{display:grid;justify-items:center;align-content:center;gap:calc(var(--u)*1);text-align:center}
+.lq h2{font-size:calc(var(--u)*3);font-weight:600}
+.qr{width:calc(var(--u)*23);height:calc(var(--u)*23);background:#fdf8ef;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2)}
+.qr img,.qr canvas{width:100%!important;height:100%!important;display:block}
+.url{color:var(--mut);font-size:calc(var(--u)*1.35)}.url b{color:var(--ink)}
+.cod{font:700 calc(var(--u)*6.6)/1 Fredoka,Nunito,sans-serif;letter-spacing:.14em;color:var(--gold)}
+.lp{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);overflow:hidden}
+.lp h2{font-size:calc(var(--u)*3);font-weight:600}.lp h2 b{color:var(--gold)}.lp h2 small{font:800 calc(var(--u)*1.4) Nunito,sans-serif;color:var(--mut);margin-left:.6em}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8);align-content:flex-start}
+.chip{display:inline-flex;align-items:center;background:var(--pan2);border-radius:999px;animation:pop .4s both}
+.chip.out{opacity:.5}.chip.off .av{filter:grayscale(1);opacity:.6}
+.cb{display:inline-flex;align-items:center;gap:.5em;border:0;background:none;padding:calc(var(--u)*.5) calc(var(--u)*.4) calc(var(--u)*.5) calc(var(--u)*.5);font-weight:800;font-size:calc(var(--u)*1.8);border-radius:999px}
+.cb .av{font-size:1.05em}.cb i{font-style:normal;font-size:.62em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 .6em}
+.cx{border:0;background:none;color:var(--mut);font-size:calc(var(--u)*1.5);padding:calc(var(--u)*.6) calc(var(--u)*1.1) calc(var(--u)*.6) calc(var(--u)*.3);border-radius:999px}
+.hint{color:var(--mut);font-size:calc(var(--u)*1.25)}
+.vac{color:var(--mut);font-size:calc(var(--u)*2.1);margin:auto 0}
+.lp-b{display:flex;gap:calc(var(--u)*1.2);margin-top:auto}
+.falt{color:#ffd9a0;font-weight:800;font-size:calc(var(--u)*1.6)}
+.lp-x{display:flex;gap:calc(var(--u)*1.2);align-items:center;border-top:1px solid var(--line);padding-top:calc(var(--u)*1.1)}
+
+/* intro */
+.in{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.is{display:grid;grid-template-columns:46fr 54fr;gap:calc(var(--u)*3.4);align-items:center;padding:0 calc(var(--u)*4)}
+.in-n{color:var(--gold);font-weight:800;font-size:calc(var(--u)*1.7)}
+.in-t h2{font-size:calc(var(--u)*5);font-weight:700;margin:calc(var(--u)*.6) 0 calc(var(--u)*1.6)}
+.in-t p{font-size:calc(var(--u)*2.2);line-height:1.42;color:#ece6ff}
+.in-a{background:var(--pan);border:1px solid var(--line);border-radius:calc(var(--u)*3);height:calc(var(--u)*35);display:grid;place-items:center;overflow:hidden;font-size:calc(var(--u)*1.7);padding:calc(var(--u)*2)}
+.fresh .in-t>*{animation:sube .5s both}.fresh .in-t>*:nth-child(2){animation-delay:.08s}.fresh .in-t>*:nth-child(3){animation-delay:.16s}
+.ic2{display:flex;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*1.4) calc(var(--u)*4) calc(var(--u)*2.4)}
+.dots{display:flex;gap:calc(var(--u)*.6)}.dots i{width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);border-radius:50%;background:var(--pan2)}.dots i.ya{background:var(--mut)}.dots i.on{background:var(--gold)}
+.prog{height:calc(var(--u)*.7);width:calc(var(--u)*16);background:var(--pan2);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);animation:prog linear forwards}.prog.stop i{animation-play-state:paused}
+.ic2 .prog{flex:1}
+.in-b{display:flex;gap:calc(var(--u)*.9);align-items:center}
+.ia{display:flex;align-items:center;justify-content:center;gap:1.2em;width:100%;flex-wrap:wrap}
+.ia .big{width:7em;display:block;animation:flota 3s ease-in-out infinite}.ia .big svg{width:100%;display:block}.ia .bA{animation-delay:.8s}
+.ia1{flex-wrap:nowrap}.ia1 .avs{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;max-width:14em;font-size:1.25em}.ia1 .avs span{animation:pop .5s both}
+.ia2 .rw{display:grid;justify-items:center;gap:.5em;animation:pop .5s both}.ia2 .rw i{font:700 2em Fredoka,sans-serif;font-style:normal;color:var(--gold)}
+.pm{position:relative;width:11.5em;height:16.5em;border-radius:2em;border:.4em solid #0b0620;background:var(--bg);box-shadow:0 0 0 .15em var(--mut);display:grid;justify-items:center;align-content:space-between;padding:1.4em .8em 1.2em}
+.pm-t{font:600 1em Fredoka,sans-serif}.pm-r{font-size:.74em;animation:asoma 5s ease-in-out infinite}
+.pm-b{border:.12em dashed var(--mut);border-radius:.9em;padding:.6em .5em;font-weight:800;font-size:.72em;text-align:center;width:100%;animation:apreta 5s ease-in-out infinite}
+.pm-f{position:absolute;bottom:-.1em;right:1em;font-size:2.2em;animation:dedo 5s ease-in-out infinite}
+.ia4{flex-direction:column;gap:1.4em}
+.par,.duo{display:flex;align-items:center;justify-content:center;gap:1.2em}
+.pp,.pp2{display:grid;justify-items:center;gap:.3em;font-weight:800}.ia4 .pp .av{font-size:2.6em}
+.fl{color:var(--mut);font-size:1.8em}
+.vts{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center}
+.ia4 .vt{padding:.35em .9em;border-radius:999px;font:700 1.25em Fredoka,sans-serif;animation:pop .45s both}
+.vt.si{background:#178a5c;color:#fff}.vt.no{background:#c24535;color:#fff}
+.sello{font:700 1.7em Fredoka,sans-serif;color:#3a2a00;background:var(--gold);border-radius:.5em;padding:.15em .7em;transform:rotate(-4deg);animation:sello .5s both}
+.sello.sa{background:var(--moon);font-size:1.2em}.sello.sf{background:#ff9ac2;font-size:1.2em}.sello.go{font-size:2.2em;flex-basis:100%;width:max-content;max-width:max-content;margin:0 auto}
+.ia5{gap:.4em;flex-wrap:nowrap;align-items:flex-start}
+.ia5 .col{display:grid;justify-items:center;gap:.6em;animation:pop .5s both}.ia5 .c2{animation-delay:1.6s}.ia5 .c3{animation-delay:3.2s}
+.ia5 .f1{animation:pop .4s 1.3s both;align-self:center}.ia5 .f2{animation:pop .4s 2.9s both;align-self:center}
+.ia5 .cts{display:flex;gap:.3em;font-size:.56em;align-items:flex-end;min-height:8em}.ia5 .c3 .cts{font-size:.8em;min-height:5.6em}
+.ia5 .fl{font-size:1.4em}
+.ia5 .col b{font:600 1em Fredoka,sans-serif;white-space:nowrap}.ia5 .col i{font-style:normal;color:var(--mut);font-size:.74em;font-weight:700;text-align:center;max-width:9em}
+.ia5 .fuera{animation:tira .7s 1s both}.ia5 .fuera2{animation:tira .7s 2.6s both}
+.ia6{flex-direction:column;gap:.8em;align-items:stretch;padding:0 1em}
+.ia7{display:grid;grid-template-columns:repeat(2,max-content);gap:.7em;font-size:.84em;justify-content:center}.ia9{gap:.8em}
+.pt{display:grid;justify-items:center;gap:.25em;background:var(--pan2);border-radius:1.1em;padding:.9em .7em;width:9.5em;text-align:center;animation:pop .5s both}
+.pt em{font-style:normal;font-size:2.6em;line-height:1.1}.pt b{font:600 1.15em Fredoka,sans-serif}.pt i{font-style:normal;color:var(--mut);font-size:.78em;font-weight:700}
+.ia9 .pt{width:11em}
+.ia8{flex-direction:column;gap:1.1em;font-size:.86em}
+.caso{display:flex;align-items:center;gap:.6em}.caso .rc{font-size:.74em}.caso .mas{font-size:1.7em}.caso .tres{font-size:1.7em;display:flex;gap:.05em}.caso .sello{font-size:1em}
+
+/* partida */
+.gm{display:grid;grid-template-columns:41fr 59fr;grid-template-rows:minmax(0,1fr) auto auto;gap:calc(var(--u)*1.1) calc(var(--u)*1.6);padding:0 calc(var(--u)*2.2) calc(var(--u)*1.3)}
+.bd{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);justify-content:center}
+.trk{background:var(--pan);border:1px solid var(--line);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.1) calc(var(--u)*1.4)}
+.trk-h{display:flex;align-items:baseline;justify-content:space-between;gap:1em}
+.trk h3{font-size:calc(var(--u)*2);font-weight:600;white-space:nowrap}.tR h3{color:#ff9ac2}.tA h3{color:var(--moon)}
+.trk p{color:var(--mut);font-size:calc(var(--u)*1.15);font-weight:700;text-align:right}
+.sls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*.7);margin:calc(var(--u)*.9) 0 calc(var(--u)*.2)}
+.sl{position:relative;aspect-ratio:1/1.26;border-radius:calc(var(--u)*1.1);border:calc(var(--u)*.22) dashed;display:grid;place-items:center}
+.slR{border-color:rgba(255,154,194,.55);background:rgba(255,79,147,.07)}.slA{border-color:rgba(143,188,255,.55);background:rgba(143,188,255,.07)}
+.sl svg{width:68%;display:block}
+.sl em{font-style:normal;font-size:calc(var(--u)*2.3);line-height:1;margin-top:-.3em}
+.sl u{position:absolute;left:0;right:0;bottom:.3em;text-align:center;text-decoration:none;font-size:calc(var(--u)*.92);font-weight:800;color:var(--mut)}
+.sl.on{border-style:solid}.slR.on{background:linear-gradient(160deg,#ff6aa8,#d42a78 60%,#9c1958);border-color:#ffd3e4}.slA.on{background:linear-gradient(160deg,#4257c9,#232f86 60%,#141b55);border-color:#bcd3ff}
+.sl.on em{position:absolute;right:-.25em;top:-.1em;margin:0;font-size:calc(var(--u)*1.5);background:var(--bg);border-radius:50%;padding:.12em}.sl.on u{display:none}
+.sl.mero::before{content:"👑";position:absolute;left:-.3em;top:-.5em;font-size:calc(var(--u)*1.3);background:var(--bg);border-radius:50%;padding:.1em}
+.sl.new{animation:llega .8s both}.sl.dm{animation:pop .5s both}
+.in-a .trk{background:var(--pan2)}.in-a .sl em{font-size:1.5em}.in-a .sl u{font-size:.5em}.in-a .trk h3{font-size:1.15em}.in-a .trk p{font-size:.66em}.in-a .sl.on em{font-size:.8em}.in-a .sl.mero::before{font-size:.8em}
+.inf{display:flex;gap:calc(var(--u)*.8);align-items:center;font-weight:800;font-size:calc(var(--u)*1.35);color:var(--mut)}
+.inf span{background:var(--pan);border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*1.2)}.inf b{color:var(--ink)}
+.ale{display:inline-flex;align-items:center;gap:.4em}.ale i{width:.9em;height:.9em;border-radius:50%;border:.14em solid var(--mut)}.ale i.on{background:var(--no);border-color:var(--no)}
+.st{background:var(--pan);border:1px solid var(--line);border-radius:calc(var(--u)*2.6);display:grid;place-items:center;padding:calc(var(--u)*1.4) calc(var(--u)*2);overflow:hidden}
+.sc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);text-align:center;width:100%}
+.sc h2{font-size:calc(var(--u)*3.4);font-weight:600}
+.sc p{font-size:calc(var(--u)*1.75);color:#e3dcff;max-width:44ch}.sc p.mut{color:var(--mut);font-size:calc(var(--u)*1.45)}
+.sc .ico{font-style:normal;font-size:calc(var(--u)*6);line-height:1}
+.fresh .sc>*{animation:sube .45s both}.fresh .sc>*:nth-child(2){animation-delay:.07s}.fresh .sc>*:nth-child(3){animation-delay:.14s}.fresh .sc>*:nth-child(n+4){animation-delay:.2s}
+.duo .av{font-size:calc(var(--u)*3)}.duo b{font-size:calc(var(--u)*1.7)}.duo .fl{font-size:calc(var(--u)*3)}
+.rdy{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.7);justify-content:center}
+.rdy span{display:inline-flex;align-items:center;gap:.4em;background:var(--pan2);border-radius:999px;padding:.25em .8em .25em .3em;font-weight:800;font-size:calc(var(--u)*1.5);opacity:.6}
+.rdy span.ya{opacity:1;box-shadow:inset 0 0 0 .14em var(--ok)}.rdy i{font-style:normal;color:var(--ok)}
+.st .vts{gap:calc(var(--u)*.7)}
+.st .vt{display:grid;justify-items:center;gap:.15em;background:var(--pan2);border-radius:calc(var(--u)*1.1);padding:calc(var(--u)*.6) calc(var(--u)*.9);font-size:calc(var(--u)*1.5);font-weight:800}
+.st .vt i{font-style:normal;color:var(--mut)}.st .vt.ya{box-shadow:inset 0 0 0 .14em var(--ok)}.st .vt.ya i{color:var(--ok)}.st .vt.esp .av{opacity:.5}
+.st .vts:not(.big) .vt{padding:calc(var(--u)*.45) calc(var(--u)*.55);font-size:calc(var(--u)*1.3)}
+.st .vts.big .vt{min-width:calc(var(--u)*7.5);font-size:calc(var(--u)*1.3);padding:calc(var(--u)*.45) calc(var(--u)*.8)}
+.st .vts.big .vt i{font:700 calc(var(--u)*1.7) Fredoka,sans-serif;color:#fff}
+.st .vts.big .vt.si{background:#178a5c}.st .vts.big .vt.no{background:#c24535}.st .vts.big .vt.nada{opacity:.5}
+.fresh .vts.big .vt{animation:voltea .5s both}
+.res{font-size:calc(var(--u)*4.6)!important;font-weight:700!important}.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.fresh .sc-vt>.res{animation:zas .45s both}.fresh .sc-vt>p{animation:sube .4s both}.fresh .sc-vt>p.mut{animation-delay:0s}.fresh .sc-vt>.au{animation-delay:1.2s}
+.st .mano{font-size:calc(var(--u)*1.5)}
+.st .rev{font-size:calc(var(--u)*1.12)}
+.fresh .rev .ct{animation:revela .9s both}
+.sc-pl.pR h2{color:#ff9ac2}.sc-pl.pA h2{color:var(--moon)}
+.warn.big{font-size:calc(var(--u)*2)!important}
+.pwi{font-style:normal}
+.au{display:flex;align-items:center;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*.4)}
+.zzz{position:relative}.zzz .av{filter:grayscale(.7)}.zzz i{position:absolute;right:-1em;top:-.6em;font-style:normal;font-size:calc(var(--u)*3);animation:flota 2s ease-in-out infinite}
+.sc-over.wf .res{color:#ff9ac2}.sc-over.wa .res{color:var(--moon)}
+.btns{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*.6)}
+.jj{grid-column:1/3;display:flex;gap:calc(var(--u)*.7);justify-content:center}
+.pj{position:relative;display:grid;justify-items:center;align-content:start;gap:.1em;padding:calc(var(--u)*.7) calc(var(--u)*.3) calc(var(--u)*.4);border-radius:calc(var(--u)*1.3);background:var(--pan);border:calc(var(--u)*.2) solid transparent;flex:1 1 0;max-width:calc(var(--u)*11.5);font-size:calc(var(--u)*1.35)}
+.pj .av{font-size:1.65em}.pj b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.pj small{color:var(--mut);font-size:.74em;min-height:1.3em;font-weight:700}
+.pj em{position:absolute;top:-.55em;right:.1em;font-style:normal;font-size:1.35em}
+.pj u{position:absolute;top:-.6em;left:.1em;text-decoration:none;background:var(--gold);color:#3a2a00;border-radius:999px;padding:0 .5em;font-weight:800;font-size:.9em}
+.pj.host{border-color:var(--gold)}.pj.dj{border-color:var(--pink)}
+.pj.dead{opacity:.5}.pj.dead .av{filter:grayscale(.9)}.pj.off .av{opacity:.45}
+.pj.fin{animation:voltea .5s both}.pj.fin.rf{border-color:#ff9ac2}.pj.fin.ra{border-color:var(--moon)}.pj.fin.rm{border-color:var(--gold)}
+.pj small.rol{color:#fff;border-radius:999px;padding:.05em .7em;font-size:.78em;margin-top:.15em}.rf small.rol{background:var(--hot)}.ra small.rol{background:var(--night)}.rm small.rol{background:var(--gold);color:#3a2a00}
+.pj .zz{position:absolute;top:-1em;left:40%;font-style:normal;font-size:2em;animation:ronca 2.2s both;pointer-events:none}
+.hs{grid-column:1/3;display:flex;gap:calc(var(--u)*1);align-items:center;min-height:calc(var(--u)*3.2)}
+.hs-t{color:var(--mut);font-weight:800;font-size:calc(var(--u)*1.2);text-transform:uppercase;letter-spacing:.06em}
+.hs-l{display:flex;gap:calc(var(--u)*.6);overflow:hidden;flex:1;font-size:calc(var(--u)*1.2);justify-content:flex-end}
+.hs-l:has(>.mut){justify-content:flex-start}
+.hs-l .mut{font-weight:700}
+.he{display:inline-flex;align-items:center;gap:.35em;background:var(--pan);border-radius:999px;padding:.25em .8em;white-space:nowrap;font-weight:800;flex:none}
+.he s{text-decoration:none;color:var(--mut)}.he i{font-style:normal;color:var(--mut)}.he.no{opacity:.8}.he .cl{font-size:.88em;border-left:1px solid var(--line);padding-left:.5em}
+
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes sube{from{transform:translateY(.8em);opacity:0}to{transform:none;opacity:1}}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-.4em)}}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes prog{from{width:0}to{width:100%}}
+@keyframes voltea{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes revela{0%{transform:rotateY(180deg) scale(.6);opacity:0}60%{transform:rotateY(0) scale(1.12);opacity:1}100%{transform:none}}
+@keyframes llega{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:none}}
+@keyframes zas{0%{transform:scale(2.1);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sello{0%{transform:scale(2.4) rotate(-14deg);opacity:0}100%{transform:rotate(-4deg);opacity:1}}
+@keyframes tira{to{transform:translateY(1.4em) rotate(14deg);opacity:.25;filter:grayscale(1)}}
+@keyframes asoma{0%,18%{opacity:.08;filter:blur(.3em)}30%,62%{opacity:1;filter:none}74%,100%{opacity:.08;filter:blur(.3em)}}
+@keyframes apreta{0%,18%{background:transparent}30%,62%{background:var(--pan2)}74%,100%{background:transparent}}
+@keyframes dedo{0%,14%{transform:translateY(1.4em)}26%,64%{transform:none}76%,100%{transform:translateY(1.4em)}}
+@keyframes ronca{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-2.4em) scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.prog i{animation-duration:inherit!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+{
+/* ---------- Aguafiestas: las reglas, sin pantalla ----------
+   paso(estado, acción, azar) regresa el estado nuevo, o null si la acción no aplica.
+   Cartas: 'R' rolón (fiesta), 'A' arrullo (sueño). Roles: 'f' fiestero, 'a' aguafiestas, 'm' el Mero Mero. */
+(function (E) {
+  const SETUP = {5: [3, 1], 6: [4, 1], 7: [4, 2], 8: [5, 2], 9: [5, 3], 10: [6, 3]};      /* [fiesteros, aguafiestas sin contar al Mero Mero] */
+  const NR = 7, NA = 13, GR = 5, GA = 6, MERO = 3, VETO = 5;      /* la playlist: 7 rolones y 13 arrullos; 5 rolones o 6 arrullos ganan */
+  /* el poder que suelta cada arrullo (del 1º al 5º), según cuántos juegan */
+  const poderes = n => n <= 6 ? ['', 'espiar', 'dedazo', 'dormir', 'dormir'] : n <= 8 ? ['chisme', 'espiar', 'dedazo', 'dormir', 'dormir'] : ['chisme', 'chisme', 'dedazo', 'dormir', 'dormir'];
+  const baraja = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  const anfi = S => S.sp || S.ord[S.hi];
+  const vivos = S => S.ord.filter(id => S.P[id].al);
+  const elegibles = S => { const h = anfi(S), v = vivos(S); return v.filter(id => id !== h && id !== S.ld && !(v.length > 5 && id === S.lh)); };
+  const blancos = S => { const h = anfi(S); return vivos(S).filter(id => id !== h && !(S.pw === 'chisme' && S.P[id].inv)); };
+
+  function nuevo(lista, rnd) {
+    const n = lista.length, c = SETUP[n]; if (!c) return null;
+    const roles = baraja(['m'].concat(Array(c[1]).fill('a'), Array(c[0]).fill('f')), rnd), P = {};
+    lista.forEach((p, i) => { P[p.id] = {n: p.n, e: p.e || 0, bot: p.bot ? 1 : 0, r: roles[i], al: 1, rd: p.bot ? 1 : 0, inv: 0, ok: 0}; });
+    return {ph: 'roles', step: 1, rnd: 1, ord: lista.map(p => p.id), P: P, deck: baraja(Array(NR).fill('R').concat(Array(NA).fill('A')), rnd), disc: [],
+      good: 0, bad: 0, fails: 0, hi: Math.floor(rnd() * n), sp: '', pend: '', lh: '', ld: '', nom: '', votes: {}, res: null, dj: '',
+      hand: null, pass: null, vno: 0, last: null, pw: '', pt: '', pk: null, ck: '', win: null, hist: [], mix: 0};
+  }
+
+  function paso(S0, a, rnd) {
+    if (!S0 || !a || S0.ph === 'over') return null;
+    const S = JSON.parse(JSON.stringify(S0)), P = S.P, by = a.by, h = anfi(S), n = S.ord.length;
+    const ir = ph => { S.ph = ph; S.step++; return S; };
+    const mezcla = () => { if (S.deck.length < 3) { S.deck = baraja(S.deck.concat(S.disc), rnd); S.disc = []; S.mix = S.step + 1; } };
+    const gana = (t, w) => { S.win = {t: t, w: w}; return ir('over'); };
+    const fin = () => {      /* acaba la ronda y pasa el turno de Anfitrión */
+      if (S.pend) { S.sp = S.pend; S.pend = ''; } else { S.sp = ''; do { S.hi = (S.hi + 1) % n; } while (!P[S.ord[S.hi]].al); }
+      S.nom = ''; S.votes = {}; S.res = null; S.dj = ''; S.hand = null; S.pass = null; S.vno = 0; S.pw = ''; S.pt = ''; S.pk = null; S.ck = ''; S.rnd++;
+      return ir('nominate');
+    };
+    const suena = (c, caos) => {      /* una rola llega al tablero */
+      if (c === 'R') S.good++; else S.bad++;
+      S.fails = 0; S.last = {c: c, caos: caos ? 1 : 0, h: caos ? '' : h, d: caos ? '' : S.dj, r: S.rnd};
+      S.hist.push({r: S.rnd, k: caos ? 'caos' : 'ok', c: c, h: caos ? '' : h, d: caos ? '' : S.dj});
+      if (caos) { S.lh = ''; S.ld = ''; }
+      mezcla(); return ir('played');
+    };
+    const caos = () => suena(S.deck.pop(), true);
+    const cierra = () => {
+      const v = vivos(S), y = v.filter(id => S.votes[id] === 1), no = v.filter(id => S.votes[id] === 0);
+      S.res = {y: y, n: no, ok: y.length > v.length / 2 ? 1 : 0}; return ir('voted');
+    };
+
+    switch (a.t) {
+      case 'ready': if (S.ph !== 'roles' || !P[by] || P[by].rd) return null; P[by].rd = 1; return S.ord.every(id => P[id].rd) ? ir('nominate') : S;
+      case 'go': return S.ph === 'roles' && by === 'tv' ? ir('nominate') : null;
+      case 'nom': if (S.ph !== 'nominate' || by !== h || elegibles(S).indexOf(a.x) < 0) return null; S.nom = a.x; S.votes = {}; return ir('vote');
+      case 'vote': if (S.ph !== 'vote' || !P[by] || !P[by].al) return null; { const v = a.x ? 1 : 0; if (S.votes[by] === v) return null; S.votes[by] = v; }
+        return vivos(S).every(id => S.votes[id] === 0 || S.votes[id] === 1) ? cierra() : S;
+      case 'close': return S.ph === 'vote' && by === 'tv' ? cierra() : null;
+      case 'next': if (by !== 'tv') return null;
+        if (S.ph === 'voted') {
+          if (!S.res.ok) { S.hist.push({r: S.rnd, k: 'no', h: h, d: S.nom, y: S.res.y.length, t: vivos(S).length}); S.fails++; return S.fails >= 3 ? caos() : fin(); }
+          if (S.bad >= MERO && P[S.nom].r === 'm') { S.dj = S.nom; return gana('a', 'dj'); }
+          S.dj = S.nom; S.lh = h; S.ld = S.dj; if (S.bad >= MERO) P[S.dj].ok = 1;
+          S.hand = [S.deck.pop(), S.deck.pop(), S.deck.pop()]; return ir('hostDiscard');
+        }
+        if (S.ph === 'played') {
+          if (S.good >= GR) return gana('f', 'r'); if (S.bad >= GA) return gana('a', 'a');
+          const p = !S.last.caos && S.last.c === 'A' ? poderes(n)[S.bad - 1] : '';
+          if (!p) return fin();
+          S.pw = p; if (p === 'espiar') S.pk = S.deck.slice(-3).reverse(); if (!blancos(S).length && p !== 'espiar') return fin();
+          return ir('power');
+        }
+        if (S.ph === 'vetoed') return S.fails >= 3 ? caos() : fin();
+        if (S.ph === 'pdone') return fin();
+        return null;
+      case 'disc': if (S.ph !== 'hostDiscard' || by !== h || !(a.x >= 0 && a.x < 3)) return null; S.disc.push(S.hand.splice(a.x, 1)[0]); S.pass = S.hand; S.hand = null; return ir('djPlay');
+      case 'play': if (S.ph !== 'djPlay' || by !== S.dj || !(a.x === 0 || a.x === 1)) return null; { const c = S.pass[a.x]; S.disc.push(S.pass[1 - a.x]); S.pass = null; return suena(c, false); }
+      case 'veto': return S.ph === 'djPlay' && by === S.dj && S.bad >= VETO && !S.vno ? ir('vetoAsk') : null;
+      case 'vans': if (S.ph !== 'vetoAsk' || by !== h) return null;
+        if (!a.x) { S.vno = 1; return ir('djPlay'); }
+        S.disc.push(S.pass[0], S.pass[1]); S.pass = null; S.fails++; S.hist.push({r: S.rnd, k: 'veto', h: h, d: S.dj}); mezcla(); return ir('vetoed');
+      case 'pick': if (S.ph !== 'power' || by !== h || S.pw === 'espiar' || blancos(S).indexOf(a.x) < 0) return null;
+        S.pt = a.x;
+        if (S.pw === 'chisme') { P[a.x].inv = 1; S.ck = P[a.x].r === 'f' ? 'f' : 'a'; return ir('pshow'); }
+        if (S.pw === 'dedazo') { S.pend = a.x; return ir('pdone'); }
+        P[a.x].al = 0; return P[a.x].r === 'm' ? gana('f', 'zz') : ir('pdone');
+      case 'ack': return by === h && ((S.ph === 'power' && S.pw === 'espiar') || S.ph === 'pshow') ? fin() : null;
+      case 'claim': {      /* lo que el Anfitrión o el DJ DICEN que les tocó; no cambia el juego, solo el historial */
+        const e = S.hist.filter(x => x.k === 'ok' && x.r === a.r)[0], ok = e && typeof a.x === 'string';
+        if (ok && e.h === by && /^(R{0,3}A{0,3})$/.test(a.x) && (a.x.length === 3 || a.x === '') && e.hc !== a.x) { e.hc = a.x; return S; }
+        if (ok && e.d === by && /^(R{0,2}A{0,2})$/.test(a.x) && (a.x.length === 2 || a.x === '') && e.dc !== a.x) { e.dc = a.x; return S; }
+        return null;
+      }
+    }
+    return null;
+  }
+
+  /* lo que puede hacer un jugador en este momento (para los jugadores de prueba y las pruebas) */
+  function jugadas(S, id) {
+    const p = S.P[id], h = anfi(S), o = []; if (!p) return o;
+    if (S.ph === 'roles' && !p.rd) o.push({t: 'ready'});
+    if (S.ph === 'nominate' && id === h) elegibles(S).forEach(x => o.push({t: 'nom', x: x}));
+    if (S.ph === 'vote' && p.al && S.votes[id] == null) o.push({t: 'vote', x: true}, {t: 'vote', x: true}, {t: 'vote', x: false});
+    if (S.ph === 'hostDiscard' && id === h) o.push({t: 'disc', x: 0}, {t: 'disc', x: 1}, {t: 'disc', x: 2});
+    if (S.ph === 'djPlay' && id === S.dj) { o.push({t: 'play', x: 0}, {t: 'play', x: 1}); if (S.bad >= VETO && !S.vno) o.push({t: 'veto'}); }
+    if (S.ph === 'vetoAsk' && id === h) o.push({t: 'vans', x: true}, {t: 'vans', x: false});
+    if (S.ph === 'power' && id === h) { if (S.pw === 'espiar') o.push({t: 'ack'}); else blancos(S).forEach(x => o.push({t: 'pick', x: x})); }
+    if (S.ph === 'pshow' && id === h) o.push({t: 'ack'});
+    return o.map(x => Object.assign({by: id}, x));
+  }
+
+  /* lo que ve todo el mundo (pub) y lo que solo ve cada quien en su celular (priv) */
+  function vista(S) {
+    const h = anfi(S), n = S.ord.length, c = SETUP[n], pl = {}, priv = {}, over = S.ph === 'over';
+    S.ord.forEach(id => { const p = S.P[id]; pl[id] = {n: p.n, e: p.e, bot: p.bot, al: p.al, rd: p.rd, inv: p.inv, ok: p.ok}; if (over) pl[id].r = p.r; });
+    const votaron = {}; if (S.ph === 'vote') Object.keys(S.votes).forEach(id => { votaron[id] = 1; });
+    const pub = {ph: S.ph, step: S.step, rnd: S.rnd, n: n, nf: c[0], na: c[1], ord: S.ord, pl: pl, host: h, sp: S.sp ? 1 : 0, nom: S.nom, dj: S.dj, lh: S.lh, ld: S.ld,
+      elig: S.ph === 'nominate' ? elegibles(S) : [], good: S.good, bad: S.bad, fails: S.fails, deck: S.deck.length, disc: S.disc.length, votaron: votaron, res: S.res,
+      last: S.last, pw: S.pw, pt: S.pt, pws: poderes(n), veto: S.bad >= VETO ? 1 : 0, vno: S.vno, blancos: S.ph === 'power' && S.pw !== 'espiar' ? blancos(S) : [],
+      win: S.win, hist: S.hist, mix: S.mix};
+    S.ord.forEach(id => {
+      const p = S.P[id], v = {step: S.step, r: p.r, mates: [], mero: ''};
+      if (p.r === 'a') { v.mates = S.ord.filter(x => x !== id && S.P[x].r === 'a'); v.mero = S.ord.filter(x => S.P[x].r === 'm')[0]; }
+      if (p.r === 'm' && n <= 6) v.mates = S.ord.filter(x => S.P[x].r === 'a');
+      if (S.ph === 'vote' && S.votes[id] != null) v.vote = S.votes[id];
+      if (id === h && S.ph === 'hostDiscard') v.hand = S.hand;
+      if (id === S.dj && (S.ph === 'djPlay' || S.ph === 'vetoAsk')) v.pass = S.pass;
+      if (id === h && S.ph === 'power' && S.pw === 'espiar') v.pk = S.pk;
+      if (id === h && S.ph === 'pshow') v.ck = {x: S.pt, t: S.ck};
+      priv[id] = v;
+    });
+    return {pub: pub, priv: priv};
+  }
+
+  E.SETUP = SETUP; E.NR = NR; E.NA = NA; E.GR = GR; E.GA = GA; E.MERO = MERO; E.VETO = VETO;
+  E.poderes = poderes; E.baraja = baraja; E.anfi = anfi; E.vivos = vivos; E.elegibles = elegibles; E.blancos = blancos;
+  E.nuevo = nuevo; E.paso = paso; E.jugadas = jugadas; E.vista = vista;
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.Eng = {}));
+
+/* ---------- lo básico: constantes, guardado, idioma y textos ---------- */
+const VER = 1;      /* subir cuando cambien las reglas o las pantallas: las páginas viejas se recargan solas */
+const SITE = 'https://jorgesanchez.me/fiestas/aguafiestas/';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const QS = new URLSearchParams(location.search);
+const SEAT = (QS.get('seat') || '').replace(/[^a-z0-9]/gi, '').slice(0, 6);      /* ?seat=2 separa el guardado, para probar varios jugadores en un mismo navegador */
+const key = k => 'agua-' + k + (SEAT ? '-' + SEAT : '');
+const guarda = (k, v) => { try { if (v == null) localStorage.removeItem(key(k)); else localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} };
+const saca = k => { try { return JSON.parse(localStorage.getItem(key(k)) || 'null'); } catch (e) { return null; } };
+const vib = n => { try { if (navigator.vibrate) navigator.vibrate(n); } catch (e) {} };
+const uid = () => 'j' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+const lee = v => { try { return typeof v === 'string' ? JSON.parse(v) : null; } catch (e) { return null; } };
+const cifra = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const descifra = s => { try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; } };
+
+let LANG = 'es';
+try { LANG = saca('lang') || localStorage.getItem('npa-lang') || 'es'; } catch (e) {}
+if (LANG !== 'en') LANG = 'es';
+
+const AV = ['🦊', '🐙', '🦄', '🐸', '🐼', '🦁', '🐧', '🦉', '🐝', '🐳', '🦖', '🐨', '🦩', '🐢', '🦀', '🐞'];
+const COL = ['#ff7a59', '#b06cff', '#ff5fa2', '#3ddc97', '#8fbcff', '#f6c453', '#59d0ff', '#c89b6b', '#ffe066', '#5f8bff', '#9be564', '#b9c4d6', '#ff9ecb', '#52c7a5', '#ff6b6b', '#e0564a'];
+const PW = {chisme: '👀', espiar: '🔍', dedazo: '👉', dormir: '🛏️'};
+
+/* cada texto: [español, inglés]. {x} se cambia por el dato. */
+const TX = {
+  nombre: ['Aguafiestas', 'Aguafiestas'],
+  lema: ['Un juego de roles secretos para 5 a 10 personas. La tele es el tablero, tu celular guarda tu secreto y la discusión es en persona.', 'A secret-role game for 5 to 10 people. The TV is the board, your phone keeps your secret, and the arguing happens face to face.'],
+  abrirTv: ['Abrir en la pantalla grande', 'Open on the big screen'],
+  codigo: ['Código', 'Code'], entrar: ['Entrar', 'Join'],
+  h1: ['Abre esta página en la tele o en una laptop y toca “Abrir en la pantalla grande”.', 'Open this page on the TV or a laptop and tap “Open on the big screen”.'],
+  h2: ['Cada quien escanea el QR con su celular y pone su nombre.', 'Everyone scans the QR with their phone and types a name.'],
+  h3: ['La tele explica el juego antes de empezar. Si ya se lo saben, se puede saltar.', 'The TV explains the game before it starts. If you already know it, you can skip it.'],
+  leer: ['Leer las reglas', 'Read the rules'], todas: ['Todas las fiestas', 'All the parties'],
+  preparando: ['Preparando el cuarto…', 'Setting up the room…'], entrando: ['Entrando…', 'Joining…'],
+  red: ['No pude conectar. Revisa el internet y vuelve a intentar.', 'Could not connect. Check the internet and try again.'],
+  nohay: ['Ese cuarto no existe. Revisa el código en la tele.', 'That room does not exist. Check the code on the TV.'],
+  cerrado: ['Este cuarto ya se cerró.', 'This room has been closed.'],
+  volver: ['Volver al inicio', 'Back to start'], reintentar: ['Volver a intentar', 'Try again'],
+  sinred: ['Sin conexión. Reconectando…', 'Offline. Reconnecting…'],
+
+  /* celular: entrada */
+  comoTe: ['¿Cómo te llamas?', 'What is your name?'], tuNombre: ['Tu nombre', 'Your name'],
+  entrarA: ['Entrar al cuarto {c}', 'Join room {c}'],
+  yaJuegan: ['Ya hay una partida en curso.', 'A game is already running.'],
+  recupera: ['¿Ya estabas jugando? Toca tu nombre para recuperar tu lugar:', 'Were you already playing? Tap your name to get your seat back:'],
+  soy: ['Soy {n}', 'I am {n}'],
+  noSales: ['¿Cambiaste de cel y no sale tu nombre? Cierra la página en el otro cel, espera un minuto y recarga esta.', 'Switched phones and your name is not listed? Close the page on the other phone, wait a minute and reload this one.'],
+  dentro: ['Ya estás dentro, {n}', 'You are in, {n}'],
+  espera: ['Espera a que empiecen en la pantalla grande.', 'Wait for the game to start on the big screen.'],
+  vip: ['Llegaste primero, así que tú también puedes empezar desde aquí.', 'You got here first, so you can also start from here.'],
+  empezar: ['Empezar', 'Start'], faltan: ['Faltan {k} para poder empezar', '{k} more needed to start'], falta1: ['Falta 1 para poder empezar', '1 more needed to start'],
+  sobran: ['Son {n}. El máximo es 10: en la tele, toquen a alguien para mandarlo a la banca.', 'There are {n}. The maximum is 10: on the TV, tap someone to bench them.'],
+  banca: ['Estás en la banca', 'You are on the bench'], bancaB: ['Entras en la siguiente partida. Mientras, puedes ver la tele.', 'You join the next game. Meanwhile, watch the TV.'],
+  viendo: ['Estás viendo', 'You are watching'], sacado: ['Te sacaron del cuarto. Puedes volver a entrar.', 'You were removed from the room. You can join again.'],
+  miraTv: ['Mira la pantalla grande', 'Look at the big screen'], saltar: ['Saltar intro', 'Skip intro'],
+  reglas: ['Reglas', 'Rules'], cerrar: ['Cerrar', 'Close'], cuarto: ['Cuarto {c}', 'Room {c}'], ronda: ['Ronda {r}', 'Round {r}'],
+
+  /* roles */
+  rolSecreto: ['Tu rol secreto', 'Your secret role'],
+  manten: ['Mantén presionado para ver tu rol', 'Press and hold to see your role'],
+  nadieVea: ['Que nadie más vea tu pantalla.', 'Do not let anyone else see your screen.'],
+  yaVi: ['Ya lo vi', 'Got it'], listoEsp: ['Listo. Esperando a los demás.', 'Ready. Waiting for the others.'],
+  primeroMira: ['Primero mira tu rol', 'Look at your role first'],
+  rf: ['Fiestero', 'Partygoer'], ra: ['Aguafiestas', 'Party Pooper'], rm: ['El Mero Mero', 'The Boss'],
+  eqf: ['Fiesteros', 'Partygoers'], eqa: ['Aguafiestas', 'Party Poopers'],
+  df: ['Quieres que la fiesta dure. No sabes quién es quién. Ganas con 5 rolones, o si mandan a dormir al Mero Mero.', 'You want the party to last. You do not know who is who. You win with 5 bangers, or if the Boss is sent to bed.'],
+  da: ['Quieres mandar a todos a dormir sin que te cachen. Ganas con 6 arrullos, o si eligen DJ al Mero Mero cuando ya hay 3 arrullos.', 'You want everyone in bed without getting caught. You win with 6 lullabies, or if the Boss is elected DJ once there are 3 lullabies.'],
+  dm: ['Eres el jefe secreto de los Aguafiestas. Hazte pasar por Fiestero. Si te eligen DJ con 3 arrullos o más, ganan ustedes. Si te mandan a dormir, pierden.', 'You are the secret boss of the Party Poopers. Pass as a Partygoer. If you are elected DJ with 3 or more lullabies, your team wins. If you are sent to bed, you lose.'],
+  tuMero: ['Tu Mero Mero es', 'Your Boss is'], tusComp: ['También es Aguafiestas:', 'Also a Party Pooper:'], tusComps: ['También son Aguafiestas:', 'Also Party Poopers:'],
+  tuAgua: ['Tu Aguafiestas es', 'Your Party Pooper is'],
+  noSabes: ['No sabes quiénes son tus Aguafiestas. Ellos sí saben quién eres.', 'You do not know who your Party Poopers are. They do know who you are.'],
+  soltar: ['Suelta para esconder', 'Let go to hide'],
+
+  /* rondas */
+  anfitrion: ['Anfitrión', 'Host'], dj: ['DJ', 'DJ'],
+  eresAnf: ['Eres el Anfitrión', 'You are the Host'], eligeDj: ['Elige a tu DJ', 'Pick your DJ'],
+  fueDj: ['fue DJ', 'was DJ'], fueAnf: ['fue Anfitrión', 'was Host'], dormido: ['dormido', 'asleep'],
+  proponer: ['Proponer a {n}', 'Nominate {n}'],
+  eligiendo: ['{h} es el Anfitrión y está eligiendo DJ.', '{h} is the Host and is picking a DJ.'],
+  convence: ['Es buen momento para convencerlo.', 'Good time to lobby.'],
+  propone: ['{h} propone a {d} como DJ', '{h} nominates {d} as DJ'],
+  va: ['¡Va!', 'Yes!'], nel: ['Nel', 'Nope'],
+  votaste: ['Votaste {v}. Puedes cambiarlo mientras falten votos.', 'You voted {v}. You can change it while votes are missing.'],
+  noVotas: ['Estás dormido: no votas.', 'You are asleep: no vote for you.'],
+  paso: ['Pasó: {d} es DJ', 'Passed: {d} is the DJ'], noPaso: ['No pasó', 'It failed'],
+  votos: ['{y} ¡Va! contra {n} Nel', '{y} Yes against {n} Nope'],
+  sacaste: ['Sacaste 3 rolas', 'You drew 3 songs'],
+  tira: ['Toca la que vas a TIRAR. Las otras dos se las pasas a {d}.', 'Tap the one you will THROW AWAY. The other two go to {d}.'],
+  tirar: ['Tirar esta', 'Throw this one away'],
+  escoge: ['{h} sacó 3 rolas y va a tirar una.', '{h} drew 3 songs and will throw one away.'],
+  silencio: ['Silencio: Anfitrión y DJ no se hablan ni se hacen señas.', 'Quiet: Host and DJ may not talk or signal each other.'],
+  tePasan: ['Ahorita te pasan 2 rolas.', 'You are about to get 2 songs.'],
+  tePasaron: ['Te pasaron 2 rolas', 'You got 2 songs'],
+  pon: ['Toca la que vas a PONER. La otra se va a la basura.', 'Tap the one you will PLAY. The other goes in the trash.'],
+  poner: ['Poner esta', 'Play this one'],
+  ninguna: ['Ninguna de las dos', 'Neither of them'],
+  djEscoge: ['{d} recibió 2 rolas y va a poner una.', '{d} got 2 songs and will play one.'],
+  pideCambio: ['{d} no quiere poner ninguna', '{d} does not want to play either'],
+  vetoQ: ['Si aceptas, las dos se van a la basura y cuenta como votación fallida.', 'If you accept, both go in the trash and it counts as a failed vote.'],
+  vetoSi: ['Acepto: ninguna', 'I accept: neither'], vetoNo: ['No: que ponga una', 'No: play one'],
+  vetoEsp: ['Le pediste al Anfitrión no poner ninguna. Espera su respuesta.', 'You asked the Host to play neither. Wait for the answer.'],
+  vetoTv: ['{d} no quiere poner ninguna de las dos. {h} decide.', '{d} does not want to play either one. {h} decides.'],
+  vetoHecho: ['Ninguna sonó. Las dos se fueron a la basura.', 'Neither played. Both went in the trash.'],
+  vetoNeg: ['El Anfitrión dijo que no: tienes que poner una.', 'The Host said no: you must play one.'],
+  sonoR: ['¡Rolón!', 'Banger!'], sonoA: ['Arrullo…', 'Lullaby…'],
+  sonoRb: ['La fiesta sigue.', 'The party goes on.'], sonoAb: ['A alguien ya le dio sueño.', 'Somebody is getting sleepy.'],
+  caos: ['La bocina se puso en aleatorio', 'The speaker went into shuffle'],
+  caosB: ['Tres votaciones fallidas: sonó sola la siguiente rola. Ya cualquiera puede volver a ser DJ.', 'Three failed votes: the next song played by itself. Anyone can be DJ again.'],
+  cuenten: ['{h} y {d}: cuenten qué rolas les tocaron. ¿Les creen?', '{h} and {d}: tell everyone which songs you got. Do you believe them?'],
+  mezcla: ['Se revolvió la playlist con la basura.', 'The playlist was reshuffled with the trash.'],
+  noEsMero: ['{d} no es el Mero Mero.', '{d} is not the Boss.'],
+  ojoMero: ['Ojo: ya hay {b} arrullos. Si {d} es el Mero Mero, ganan los Aguafiestas en cuanto pase la votación.', 'Careful: there are already {b} lullabies. If {d} is the Boss, the Party Poopers win as soon as the vote passes.'],
+  dices: ['Para el historial de la tele: ¿qué dices que te tocó?', 'For the history on the TV: what do you say you got?'],
+  seVale: ['Se vale mentir.', 'Lying is allowed.'], noDigo: ['No digo', 'No comment'],
+  dijiste: ['Dijiste: {x}', 'You said: {x}'],
+
+  /* poderes */
+  poder: ['Poder', 'Power'],
+  pchisme: ['Chisme', 'Gossip'], pespiar: ['Espiar la playlist', 'Peek at the playlist'], pdedazo: ['Dedazo', 'Hand-pick'], pdormir: ['A dormir', 'Bedtime'],
+  schisme: ['Chisme', 'Gossip'], sespiar: ['Espiar', 'Peek'], sdedazo: ['Dedazo', 'Hand-pick'], sdormir: ['A dormir', 'Bedtime'],
+  xchisme: ['Elige a alguien para ver de qué equipo es. Solo tú lo vas a ver.', 'Pick someone to see which team they are on. Only you will see it.'],
+  xespiar: ['Estas son las 3 rolas que siguen, en orden:', 'These are the next 3 songs, in order:'],
+  xdedazo: ['Elige quién será el siguiente Anfitrión.', 'Pick who will be the next Host.'],
+  xdormir: ['Elige a quién mandas a dormir. Queda fuera del juego. Si es el Mero Mero, ganan los Fiesteros.', 'Pick who goes to bed. They are out of the game. If it is the Boss, the Partygoers win.'],
+  tchisme: ['{h} puede ver de qué equipo es alguien.', '{h} gets to see which team someone is on.'],
+  tespiar: ['{h} está viendo las 3 rolas que siguen.', '{h} is looking at the next 3 songs.'],
+  tdedazo: ['{h} elige quién será el siguiente Anfitrión.', '{h} picks who will be the next Host.'],
+  tdormir: ['{h} va a mandar a alguien a dormir.', '{h} is going to send someone to bed.'],
+  ganoPoder: ['Ese arrullo le dio un poder a {h}', 'That lullaby gave {h} a power'],
+  esDe: ['{n} es del equipo', '{n} is on team'], tuDecides: ['Tú decides qué le cuentas a la mesa.', 'What you tell the table is up to you.'],
+  yaSabe: ['{h} ya sabe de qué equipo es {x}. ¿Qué dice?', '{h} now knows which team {x} is on. What do they say?'],
+  yaChis: ['ya lo chismearon', 'already gossiped'],
+  dedazoHecho: ['{h} eligió a {x} como siguiente Anfitrión.', '{h} picked {x} as the next Host.'],
+  durmio: ['{x} se fue a dormir', '{x} went to bed'], noEra: ['No era el Mero Mero. El juego sigue.', 'They were not the Boss. The game goes on.'],
+  elegir: ['Elegir a {n}', 'Pick {n}'], visto: ['Ya vi', 'Seen'],
+  teDurmieron: ['Te mandaron a dormir', 'You were sent to bed'],
+  dormidoB: ['Ya no hablas, no votas y no puedes ser DJ. Pero sí puedes roncar en la tele.', 'You no longer talk, vote, or DJ. But you can snore on the TV.'],
+  roncar: ['Roncar', 'Snore'],
+  enviado: ['Enviado…', 'Sent…'],
+  chismografo: ['Chismógrafo', 'Suspicion meter'],
+  chismoQ: ['¿De quién sospechas? Es anónimo y sale en la tele.', 'Who do you suspect? It is anonymous and shows on the TV.'],
+
+  /* final */
+  ganaF: ['¡Ganaron los Fiesteros!', 'The Partygoers win!'], ganaA: ['Ganaron los Aguafiestas', 'The Party Poopers win'],
+  wr: ['Sonaron 5 rolones: la fiesta llegó al amanecer.', 'Five bangers played: the party made it to sunrise.'],
+  wzz: ['Mandaron a dormir al Mero Mero.', 'The Boss was sent to bed.'],
+  wa: ['Sonaron 6 arrullos: todos a dormir.', 'Six lullabies played: everybody to bed.'],
+  wdj: ['Eligieron DJ al Mero Mero con la fiesta ya adormilada.', 'The Boss was elected DJ with the party already drowsy.'],
+  ganaste: ['Ganaste', 'You won'], perdiste: ['Perdiste', 'You lost'],
+  otra: ['Otra partida', 'Play again'], sala: ['Volver a la sala', 'Back to the lobby'],
+  esperaOtra: ['En la tele deciden si hay otra partida.', 'The TV decides whether there is another game.'],
+
+  /* tele */
+  escanea: ['Escanea para entrar', 'Scan to join'], oEntra: ['o entra a', 'or go to'], conCodigo: ['y escribe el código', 'and type the code'],
+  jugadores: ['Jugadores', 'Players'], de5a10: ['Se juega de 5 a 10', 'For 5 to 10 players'],
+  nadie: ['Todavía no entra nadie. Escaneen el QR con su celular.', 'Nobody has joined yet. Scan the QR with your phone.'],
+  bot: ['+ Jugador de prueba', '+ Practice player'],
+  botNota: ['Los de prueba juegan solos y al azar. Sirven para ensayar, no para una partida de verdad.', 'Practice players play by themselves at random. Good for a rehearsal, not for a real game.'],
+  tocaBanca: ['Toca un nombre para mandarlo a la banca o regresarlo.', 'Tap a name to bench them or bring them back.'],
+  enBanca: ['banca', 'bench'], quitar: ['Quitar', 'Remove'], prueba: ['prueba', 'practice'],
+  empezarIntro: ['Empezar', 'Start'], sinIntro: ['Empezar sin intro', 'Start without intro'],
+  sig: ['Siguiente', 'Next'], atras: ['Atrás', 'Back'], pausa: ['Pausa', 'Pause'], sigue: ['Seguir', 'Continue'], aJugar: ['¡A jugar!', 'Let’s play!'],
+  pista: ['Pista de baile', 'Dance floor'], pistaB: ['5 rolones y ganan los Fiesteros', '5 bangers and the Partygoers win'],
+  cama: ['Hora de dormir', 'Bedtime'], camaB: ['6 arrullos y ganan los Aguafiestas', '6 lullabies and the Party Poopers win'],
+  playlist: ['Playlist', 'Playlist'], basura: ['Basura', 'Trash'], aleatorio: ['Aleatorio', 'Shuffle'],
+  aleB: ['3 votaciones fallidas y la bocina pone una rola sola', '3 failed votes and the speaker plays a song by itself'],
+  miren: ['Miren su celular', 'Look at your phones'],
+  mirenB: ['Ahí está su rol secreto. Manténganlo presionado para verlo y toquen “Ya lo vi”.', 'Your secret role is there. Press and hold to see it, then tap “Got it”.'],
+  continuar: ['Continuar', 'Continue'],
+  eligeTv: ['{h} elige DJ', '{h} picks a DJ'],
+  noPueden: ['No pueden ser DJ ahorita:', 'Cannot be DJ right now:'],
+  vaDe: ['¿Va {d} de DJ?', 'Should {d} be the DJ?'],
+  discutan: ['Discutan y voten en su cel.', 'Talk it over and vote on your phones.'],
+  faltaVotar: ['Faltan {k} votos', '{k} votes missing'], faltaVotar1: ['Falta 1 voto', '1 vote missing'],
+  hayDj: ['¡Hay DJ!', 'We have a DJ!'], noHayDj: ['No pasó', 'It failed'],
+  fallidas: ['Votaciones fallidas seguidas: {k} de 3', 'Failed votes in a row: {k} of 3'],
+  historial: ['Historial', 'History'], dice: ['dice', 'says'], sono: ['sonó', 'played'],
+  hNo: ['no pasó', 'failed'], hVeto: ['ninguna', 'neither'], hCaos: ['aleatorio', 'shuffle'],
+  menu: ['Menú', 'Menu'], sonido: ['Sonido', 'Sound'], narrador: ['Narrador', 'Narrator'],
+  destrabar: ['Destrabar', 'Unstick'], destrabarB: ['Si alguien se quedó sin cel, la tele juega su turno al azar.', 'If someone lost their phone, the TV plays their turn at random.'],
+  terminar: ['Terminar partida', 'End game'], cerrarCuarto: ['Cerrar cuarto', 'Close room'], seguro: ['Toca otra vez para confirmar', 'Tap again to confirm'],
+  verIntro: ['Ver la intro', 'Watch the intro'],
+  otraTele: ['Este cuarto se abrió en otra pantalla. El juego sigue allá.', 'This room was opened on another screen. The game continues there.'],
+  usarEsta: ['Usar esta pantalla', 'Use this screen'],
+  sinTv: ['Esperando a la pantalla grande…', 'Waiting for the big screen…'],
+  rolesFin: ['Quién era quién', 'Who was who'],
+  activar: ['Toca para activar el sonido', 'Tap to turn the sound on'],
+  esperandoA: ['Esperando a {n}', 'Waiting for {n}'],
+  volvio: ['{n} volvió a entrar', '{n} is back']
+};
+const t = (k, o) => { const a = TX[k]; let s = a ? a[LANG === 'en' ? 1 : 0] : k; if (o) for (const x in o) s = s.split('{' + x + '}').join(o[x]); return s; };
+const T = (k, o) => esc(t(k, o));
+function idioma(l) { LANG = l === 'en' ? 'en' : 'es'; guarda('lang', LANG); document.documentElement.lang = LANG; }
+
+/* ---------- dibujos propios del juego: cartas, roles y fichas ---------- */
+const IC = {
+  R: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3v18" stroke="#fdf8ef" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="56" r="34" fill="#fdf8ef"/><g fill="none" stroke="#d42a78" stroke-width="2.6" opacity=".9"><path d="M16 56h68M21 39h58M21 73h58"/><path d="M50 22v68M35 26c-9 18-9 42 0 60M65 26c9 18 9 42 0 60"/></g><g fill="#f6c453"><path d="M88 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M11 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg>',
+  A: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M60 12a40 40 0 1 0 30 60a33 33 0 0 1-30-60z" fill="#fdf3c4"/><g fill="#fdf8ef" font-family="Fredoka,Nunito,sans-serif" font-weight="700"><text x="64" y="44" font-size="22">z</text><text x="80" y="28" font-size="15">z</text></g><g fill="#fdf8ef" opacity=".85"><circle cx="16" cy="16" r="2.200"/><circle cx="90" cy="88" r="2"/><circle cx="8" cy="52" r="1.600"/></g></svg>',
+  '?': '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#f6c453"><rect x="17" y="48" width="12" height="34" rx="6"/><rect x="35" y="24" width="12" height="58" rx="6"/><rect x="53" y="38" width="12" height="44" rx="6"/><rect x="71" y="56" width="12" height="26" rx="6"/></g></svg>',
+  f: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12L82 84H18z" fill="#ff4f93"/><path d="M41.600 31h16.800l4 9H37.600zM31.800 53h36.400l4 9H27.800z" fill="#f6c453"/><circle cx="50" cy="11" r="8" fill="#fdf8ef"/><path d="M14 87h72" stroke="#fdf8ef" stroke-width="6" stroke-linecap="round"/><g fill="#8fbcff"><circle cx="12" cy="30" r="3.200"/><circle cx="90" cy="46" r="3.200"/></g><g fill="#3ddc97"><circle cx="84" cy="16" r="3.200"/><circle cx="14" cy="58" r="3.200"/></g></svg>',
+  a: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 78C14 46 32 24 56 24c14 0 25 8 31 21c-11-3-19 0-22 8c8 6 11 15 11 25z" fill="#8fbcff"/><rect x="8" y="73" width="74" height="15" rx="7.500" fill="#fdf8ef"/><circle cx="88" cy="47" r="8" fill="#fdf8ef"/><g fill="#fdf3c4" font-family="Fredoka,Nunito,sans-serif" font-weight="700"><text x="20" y="22" font-size="17">z</text><text x="8" y="36" font-size="12">z</text></g></svg>',
+  m: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 84C14 56 32 38 56 38c14 0 25 7 31 18c-11-3-19 0-22 7c8 5 11 13 11 21z" fill="#8fbcff"/><rect x="8" y="79" width="74" height="14" rx="7" fill="#fdf8ef"/><circle cx="88" cy="57" r="7.500" fill="#fdf8ef"/><path d="M22 10l11 11 12-17 12 17 11-11-4.500 24h-37z" fill="#f6c453" stroke="#130a2e" stroke-width="2.500" stroke-linejoin="round"/></svg>'
+};
+const nom = c => c === 'R' ? (LANG === 'en' ? 'BANGER' : 'ROLÓN') : c === 'A' ? (LANG === 'en' ? 'LULLABY' : 'ARRULLO') : '';
+const carta = (c, cls, extra) => '<span class="ct ct' + (c === '?' ? 'B' : c) + (cls ? ' ' + cls : '') + '"' + (extra || '') + '>' + IC[c] + (c === '?' ? '' : '<b>' + nom(c) + '</b>') + '</span>';
+const mini = c => '<span class="mc mc' + c + '">' + (c === 'R' ? '🎉' : '🌙') + '</span>';
+const minis = s => s ? s.split('').map(mini).join('') : '';
+const av = (p, cls) => '<span class="av' + (cls ? ' ' + cls : '') + '" style="--c:' + COL[(p && p.e || 0) % COL.length] + '">' + AV[(p && p.e || 0) % AV.length] + '</span>';
+const quien = (p, cls) => '<span class="qn' + (cls ? ' ' + cls : '') + '">' + av(p) + '<b>' + esc(p ? p.n : '?') + '</b></span>';
+const rolNom = r => t(r === 'f' ? 'rf' : r === 'a' ? 'ra' : 'rm');
+const rolCarta = (r, cls) => '<span class="rc rc' + r + (cls ? ' ' + cls : '') + '">' + IC[r] + '<b>' + esc(rolNom(r)) + '</b></span>';
+
+/* ---------- sonido (sintetizado aquí mismo, sin archivos) y narrador ---------- */
+let AC = null, bus = null, MUDO = saca('snd') === 0, VOZ = saca('voz') !== 0;
+function audio() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -12; lim.ratio.value = 8; lim.connect(AC.destination);
+      bus = AC.createGain(); bus.gain.value = 1.6; bus.connect(lim);
+    } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+function nota(n, t0, dur, tipo, vol, hasta) {
+  if (MUDO || !audio()) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+  o.type = tipo || 'triangle'; o.frequency.setValueAtTime(hz(n), t); if (hasta) o.frequency.exponentialRampToValueAtTime(hz(hasta), t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .16, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+}
+function ruido(t0, dur, vol, frec, q) {
+  if (MUDO || !audio()) return; const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime + t0;
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = frec || 1800; f.Q.value = q || 1;
+  g.gain.setValueAtTime(vol || .1, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t);
+}
+const SFX = {
+  entra() { nota(72, 0, .1, 'triangle', .12); nota(79, .08, .16, 'triangle', .12); },
+  tic() { nota(84, 0, .05, 'square', .05); },
+  voto() { nota(67, 0, .07, 'triangle', .09); },
+  redoble() { for (let i = 0; i < 14; i++) ruido(i * .07, .05, .05 + i * .004, 900, 2); },
+  pasa() { [60, 64, 67, 72].forEach((n, i) => nota(n, i * .09, .22, 'triangle', .15)); },
+  falla() { nota(58, 0, .25, 'sawtooth', .08, 52); nota(51, .22, .4, 'sawtooth', .08, 46); },
+  rolon() { [62, 66, 69, 74, 78, 81].forEach((n, i) => nota(n, i * .075, .26, 'square', .07)); [74, 78, 81].forEach(n => nota(n, .5, .7, 'triangle', .11)); [0, .25, .5].forEach(x => ruido(x, .08, .12, 5200, 1)); },
+  arrullo() { [76, 72, 69, 64].forEach((n, i) => nota(n, i * .42, .9, 'sine', .15)); nota(52, 0, 2.2, 'sine', .08); },
+  poder() { nota(57, 0, .5, 'triangle', .12); nota(60, .16, .5, 'triangle', .12); nota(63, .32, .9, 'triangle', .14); },
+  ronca() { if (MUDO || !audio()) return; [0, .75].forEach(x => { ruido(x, .55, .16, 160, 3); nota(40, x, .5, 'sawtooth', .05, 34); }); },
+  duerme() { nota(72, 0, .9, 'sine', .14, 48); ruido(.5, .7, .1, 200, 2); },
+  caos() { [70, 61, 75, 58, 66].forEach((n, i) => nota(n, i * .08, .12, 'square', .07)); },
+  ganaF() { [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => nota(n, i * .1, .35, 'square', .07)); [72, 76, 79, 84].forEach(n => nota(n, .8, 1.4, 'triangle', .11)); for (let i = 0; i < 6; i++) ruido(.8 + i * .2, .1, .1, 5000, 1); },
+  ganaA() { [69, 65, 62, 60, 57, 53].forEach((n, i) => nota(n, i * .36, 1, 'sine', .15)); nota(41, 0, 3, 'sine', .09); }
+};
+const sfx = k => { try { if (SFX[k]) SFX[k](); } catch (e) {} };
+
+/* el narrador usa la voz del navegador; si no hay una en este idioma, se queda callado */
+let voces = [];
+function cargaVoces() { try { voces = speechSynthesis.getVoices() || []; } catch (e) { voces = []; } }
+try { cargaVoces(); speechSynthesis.addEventListener('voiceschanged', () => { cargaVoces(); try { if (V.R) pinta(); } catch (e) {} }); } catch (e) {}
+function vozDe() {
+  const pref = LANG === 'en' ? ['en-US', 'en-GB', 'en'] : ['es-MX', 'es-US', 'es-419', 'es'];
+  for (const p of pref) { const v = voces.filter(x => (x.lang || '').replace('_', '-').toLowerCase().indexOf(p.toLowerCase()) === 0)[0]; if (v) return v; }
+  return null;
+}
+const hayVoz = () => !!vozDe();
+function calla() { try { speechSynthesis.cancel(); } catch (e) {} }
+function di(txt) {
+  if (!VOZ || MUDO) return; const v = vozDe(); if (!v) return;
+  try {
+    speechSynthesis.cancel();
+    (String(txt).replace(/[“”"]/g, '').match(/[^.!?…:]+[.!?…:]*/g) || []).map(x => x.trim()).filter(Boolean).forEach(s => { const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = 1.02; u.pitch = 1; u.volume = 1; speechSynthesis.speak(u); });
+  } catch (e) {}
+}
+
+/* ---------- el cuarto: rooms/agua<código>, en la misma base de datos que los otros juegos de fiestas ----------
+   creado  cuándo se abrió            tv     qué pantalla lleva el juego
+   people  quién está en el cuarto    pub    lo que ve todo el mundo (lo escribe la tele)
+   priv/x  lo que solo ve x           host   el estado completo, para que la tele pueda recargarse
+   act/x   la última jugada de x      sus/x  de quién sospecha x      fx/x  ronquidos */
+const FB = {
+  apiKey: 'AIzaSyAw_gYeCi4JiEiGWD6Xbkry0R2Aw64pezE', authDomain: 'energy-check-f3fd2.firebaseapp.com',
+  databaseURL: 'https://energy-check-f3fd2-default-rtdb.firebaseio.com', projectId: 'energy-check-f3fd2', appId: '1:682502644058:web:781bfaf3827fdb65d5d363'
+};
+const FBJS = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('red')); document.head.appendChild(s); });
+const limite = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('red')), ms))]);
+let fbP = null;
+const fb = () => fbP = fbP || js(FBJS + 'firebase-app-compat.js').then(() => js(FBJS + 'firebase-database-compat.js')).then(() => {
+  const P = window.AGUA_PRUEBA;      /* solo en las pruebas locales: otra base de datos */
+  firebase.initializeApp(P && P.db ? Object.assign({}, FB, {databaseURL: P.db}) : FB); return firebase.database();
+}).catch(e => { fbP = null; throw e; });
+async function abre(code) {
+  const db = await limite(fb(), 15000), base = db.ref('rooms/agua' + code), subs = [];
+  const oye = (ref, ev, f) => { const h = s => f(s.val(), s.key); ref.on(ev, h); subs.push(() => ref.off(ev, h)); };
+  return {
+    ahora: firebase.database.ServerValue.TIMESTAMP,
+    get: p => limite((p ? base.child(p) : base).once('value'), 10000).then(s => s.val()),
+    set: (p, v) => base.child(p).set(v).catch(() => {}),
+    up: v => base.update(v).catch(() => {}),
+    todo: v => limite(base.set(v), 10000),
+    rm: p => (p ? base.child(p) : base).remove().catch(() => {}),
+    on: (p, f) => oye(base.child(p), 'value', f),
+    hijos: (p, f) => { oye(base.child(p), 'child_added', f); oye(base.child(p), 'child_changed', f); },
+    red: f => oye(db.ref('.info/connected'), 'value', f),
+    alSalir: (p, v) => base.child(p).onDisconnect().set(v).catch(() => {}),
+    noSalir: p => base.child(p).onDisconnect().cancel().catch(() => {}),
+    cierra() { subs.splice(0).forEach(f => f()); }
+  };
+}
+/* que la pantalla no se duerma a media partida */
+let candado = null, despiertoOn = false;
+async function despierto() { if (!despiertoOn || document.hidden || candado) return; try { candado = await navigator.wakeLock.request('screen'); candado.addEventListener('release', () => { candado = null; }); } catch (e) { candado = null; } }
+function soltar() { despiertoOn = false; try { if (candado) candado.release(); } catch (e) {} candado = null; }
+addEventListener('visibilitychange', () => { if (!document.hidden) despierto(); });
+addEventListener('pointerdown', () => { despierto(); if (!MUDO && V.R) audio(); });      /* el sonido es de la tele; los celulares no suenan */
+
+/* ---------- la intro (se ve en la tele antes de empezar y se puede saltar) y las reglas completas ---------- */
+const L2 = a => a[LANG === 'en' ? 1 : 0];
+const SL = [
+  {t: ['La fiesta tiene que durar', 'The party has to last'],
+    b: () => ['Bienvenidos a Aguafiestas. Esta fiesta tiene que llegar al amanecer, pero entre ustedes hay quien ya quiere mandar a todos a dormir.', 'Welcome to Aguafiestas. This party has to make it to sunrise, but some of you already want to send everyone to bed.'],
+    art: G => '<div class="ia ia1"><span class="big bR">' + IC.R + '</span><div class="avs">' + G.ord.map((id, i) => '<span style="animation-delay:' + (i * .12) + 's">' + av(G.pl[id]) + '</span>').join('') + '</div><span class="big bA">' + IC.A + '</span></div>'},
+  {t: ['Dos equipos, en secreto', 'Two teams, in secret'],
+    b: G => ['Hoy son ' + G.n + ': ' + G.nf + ' Fiesteros, ' + G.na + ' Aguafiestas y el Mero Mero, que es su jefe. Los Aguafiestas saben quiénes son. Los Fiesteros no saben nada de nadie. ' + (G.n <= 6 ? 'El Mero Mero y su Aguafiestas se conocen.' : 'El Mero Mero no sabe quiénes son sus Aguafiestas.'),
+      'Tonight there are ' + G.n + ' of you: ' + G.nf + ' Partygoers, ' + G.na + ' Party Pooper' + (G.na > 1 ? 's' : '') + ' and the Boss, their leader. The Party Poopers know who they are. The Partygoers know nothing about anyone. ' + (G.n <= 6 ? 'The Boss and the Party Pooper know each other.' : 'The Boss does not know who the Party Poopers are.')],
+    art: G => '<div class="ia ia2">' + [['f', G.nf], ['a', G.na], ['m', 1]].map((x, i) => '<span class="rw" style="animation-delay:' + (.2 + i * .35) + 's">' + rolCarta(x[0]) + '<i>×' + x[1] + '</i></span>').join('') + '</div>'},
+  {t: ['Tu celular guarda tu secreto', 'Your phone keeps your secret'],
+    b: () => ['Al empezar, tu cel te dice qué eres. Mantenlo presionado para verlo y no se lo enseñes a nadie. De palabra puedes decir lo que quieras.', 'When the game starts, your phone tells you what you are. Press and hold to see it, and never show it to anyone. Out loud, you can say whatever you want.'],
+    art: () => '<div class="ia ia3"><div class="pm"><span class="pm-t">' + T('rolSecreto') + '</span><div class="pm-r">' + rolCarta('f') + '</div><span class="pm-b">' + T('manten') + '</span><span class="pm-f">👆</span></div></div>'},
+  {t: ['Anfitrión y DJ', 'Host and DJ'],
+    b: () => ['Cada ronda hay un Anfitrión, que va rotando. El Anfitrión propone un DJ y todos votan en su cel: ¡Va! o Nel. Si más de la mitad dice ¡Va!, ya hay DJ.', 'Each round has a Host, and the job rotates. The Host nominates a DJ and everyone votes on their phone: Yes or Nope. If more than half say Yes, the DJ is in.'],
+    art: G => { const a = G.pl[G.ord[0]], b = G.pl[G.ord[1 % G.ord.length]], v = [1, 1, 0, 1, 0];
+      return '<div class="ia ia4"><div class="par"><span class="pp">' + av(a) + '<b>👑 ' + T('anfitrion') + '</b></span><span class="fl">➜</span><span class="pp">' + av(b) + '<b>🎧 ' + T('dj') + '</b></span></div><div class="vts">' + v.map((x, i) => '<span class="vt ' + (x ? 'si' : 'no') + '" style="animation-delay:' + (1 + i * .35) + 's">' + T(x ? 'va' : 'nel') + '</span>').join('') + '</div><span class="sello" style="animation-delay:3.1s">' + T('hayDj') + '</span></div>'; }},
+  {t: ['La playlist', 'The playlist'],
+    b: () => ['El Anfitrión saca 3 rolas y tira una. El DJ recibe las otras 2 y pone una. Nadie más las ve. Luego cada quien cuenta qué le tocó, o lo que le convenga.', 'The Host draws 3 songs and throws one away. The DJ gets the other 2 and plays one. Nobody else sees them. Then each one says what they got, or whatever suits them.'],
+    art: () => '<div class="ia ia5"><div class="col"><b>👑 ' + T('anfitrion') + '</b><div class="cts">' + carta('R', 'p1') + carta('A', 'p2') + carta('A', 'p3 fuera') + '</div><i>' + (LANG === 'en' ? 'draws 3, throws 1 away' : 'saca 3, tira 1') + '</i></div><span class="fl f1">➜</span><div class="col c2"><b>🎧 ' + T('dj') + '</b><div class="cts">' + carta('R', 'p4 fuera2') + carta('A', 'p5') + '</div><i>' + (LANG === 'en' ? 'gets 2, plays 1' : 'recibe 2, pone 1') + '</i></div><span class="fl f2">➜</span><div class="col c3"><b>🔊 ' + (LANG === 'en' ? 'It plays' : 'Suena') + '</b><div class="cts">' + carta('A', 'p6') + '</div><i>' + (LANG === 'en' ? 'everyone sees this one' : 'esta sí la ven todos') + '</i></div></div>'},
+  {t: ['Rolones contra arrullos', 'Bangers versus lullabies'],
+    b: () => ['La playlist trae ' + Eng.NR + ' rolones y ' + Eng.NA + ' arrullos. Con 5 rolones la fiesta llega al amanecer y ganan los Fiesteros. Con 6 arrullos, todos a dormir: ganan los Aguafiestas.', 'The playlist has ' + Eng.NR + ' bangers and ' + Eng.NA + ' lullabies. With 5 bangers the party makes it to sunrise and the Partygoers win. With 6 lullabies everybody goes to bed: the Party Poopers win.'],
+    art: G => '<div class="ia ia6">' + pistas({good: 3, bad: 4, pws: Eng.poderes(G.n), demo: 1}) + '</div>'},
+  {t: ['Los arrullos traen poderes', 'Lullabies bring powers'],
+    b: () => ['Algunos arrullos le dan un poder al Anfitrión de esa ronda: chismear de qué equipo es alguien, espiar la playlist, elegir al siguiente Anfitrión o mandar a alguien a dormir.', 'Some lullabies give that round’s Host a power: gossip about someone’s team, peek at the playlist, pick the next Host, or send someone to bed.'],
+    art: () => '<div class="ia ia7">' + ['chisme', 'espiar', 'dedazo', 'dormir'].map((p, i) => '<span class="pt" style="animation-delay:' + (.3 + i * .4) + 's"><em>' + PW[p] + '</em><b>' + T('p' + p) + '</b><i>' + esc(L2(PDESC[p])) + '</i></span>').join('') + '</div>'},
+  {t: ['Cuidado con el Mero Mero', 'Watch out for the Boss'],
+    b: () => ['Si ya hay 3 arrullos y eligen DJ al Mero Mero, los Aguafiestas ganan en ese instante. Pero si lo mandan a dormir, ganan los Fiesteros.', 'Once there are 3 lullabies, if the Boss is elected DJ, the Party Poopers win on the spot. But if the Boss is sent to bed, the Partygoers win.'],
+    art: () => '<div class="ia ia8"><div class="caso"><span class="tres">' + mini('A') + mini('A') + mini('A') + '</span><span class="mas">+</span>' + rolCarta('m') + '<span class="mas">🎧</span><span class="sello sa" style="animation-delay:1s">' + T('eqa') + ' ✓</span></div><div class="caso"><span class="mas">🛏️</span>' + rolCarta('m') + '<span class="sello sf" style="animation-delay:2.4s">' + T('eqf') + ' ✓</span></div></div>'},
+  {t: ['Reglas de oro', 'Golden rules'],
+    b: () => ['Se vale mentir. No se vale enseñar el cel. Los dormidos ya no hablan. Y si tres votaciones seguidas no pasan, la bocina pone sola la siguiente rola.', 'Lying is allowed. Showing your phone is not. Sleepers stop talking. And if three votes in a row fail, the speaker plays the next song by itself.'],
+    art: () => '<div class="ia ia9">' + [['🤥', ['Se vale mentir', 'Lying is allowed']], ['📵', ['No enseñes tu cel', 'Never show your phone']], ['🤫', ['Los dormidos callan', 'Sleepers stay quiet']]].map((x, i) => '<span class="pt" style="animation-delay:' + (.3 + i * .45) + 's"><em>' + x[0] + '</em><b>' + esc(L2(x[1])) + '</b></span>').join('') + '<span class="sello go" style="animation-delay:2.2s">' + T('aJugar') + '</span></div>'}
+];
+const PDESC = {
+  chisme: ['Ves en tu cel de qué equipo es alguien.', 'See on your phone which team someone is on.'],
+  espiar: ['Ves las 3 rolas que siguen.', 'See the next 3 songs.'],
+  dedazo: ['Eliges al siguiente Anfitrión.', 'Pick the next Host.'],
+  dormir: ['Mandas a alguien a dormir: queda fuera.', 'Send someone to bed: they are out.']
+};
+const slTxt = (i, G) => ({t: L2(SL[i].t), b: L2(SL[i].b(G))});
+const slDur = (i, G) => Math.max(8000, Math.min(24000, 3400 + slTxt(i, G).b.length * 70));
+
+/* el tablero: dos pistas. También lo usa la intro como ejemplo. */
+function pistas(p) {
+  const r = [], a = [], nuevo = p.last && p.ph === 'played' ? p.last.c : '';
+  for (let i = 0; i < Eng.GR; i++) r.push('<span class="sl slR' + (i < p.good ? ' on' : '') + (nuevo === 'R' && i === p.good - 1 ? ' new' : '') + (p.demo && i < p.good ? ' dm' : '') + '"' + (p.demo ? ' style="animation-delay:' + (.3 + i * .3) + 's"' : '') + '>' + (i < p.good ? IC.R : i === Eng.GR - 1 ? '<em>🌅</em>' : '') + '</span>');
+  for (let i = 0; i < Eng.GA; i++) { const pw = p.pws[i] || '';
+    a.push('<span class="sl slA' + (i < p.bad ? ' on' : '') + (nuevo === 'A' && i === p.bad - 1 ? ' new' : '') + (p.demo && i < p.bad ? ' dm' : '') + (i === Eng.MERO - 1 ? ' mero' : '') + '"' + (p.demo ? ' style="animation-delay:' + (1.3 + i * .3) + 's"' : '') + '>' + (i < p.bad ? IC.A : '') + (i === Eng.GA - 1 ? '<em>😴</em>' : pw ? '<em>' + PW[pw] + '</em>' : '') + (pw ? '<u>' + T('s' + pw) + '</u>' : '') + '</span>'); }
+  return '<div class="trk tR"><div class="trk-h"><h3>' + T('pista') + '</h3><p>' + T('pistaB') + '</p></div><div class="sls">' + r.join('') + '</div></div>'
+    + '<div class="trk tA"><div class="trk-h"><h3>' + T('cama') + '</h3><p>' + T('camaB') + '</p></div><div class="sls">' + a.join('') + '</div></div>';
+}
+
+/* las reglas completas, para consultar en cualquier momento */
+function reglasHTML() {
+  const en = LANG === 'en', P = (a, b) => '<p>' + esc(en ? b : a) + '</p>', H = (a, b) => '<h3>' + esc(en ? b : a) + '</h3>', li = (a, b) => '<li>' + esc(en ? b : a) + '</li>';
+  const filas = Object.keys(Eng.SETUP).map(n => '<tr><td>' + n + '</td><td>' + Eng.SETUP[n][0] + '</td><td>' + Eng.SETUP[n][1] + '</td><td>1</td></tr>').join('');
+  const ord = en ? ['1st', '2nd', '3rd', '4th', '5th'] : ['1º', '2º', '3º', '4º', '5º'];
+  const pw = n => Eng.poderes(n).map((p, i) => p ? ord[i] + ' ' + PW[p] + ' ' + t('p' + p) : '').filter(Boolean).join(' · ');
+  return '<div class="rg">'
+    + H('La idea', 'The idea') + P('Es una fiesta que tiene que durar hasta el amanecer. Los Fiesteros quieren que suenen rolones. Los Aguafiestas, en secreto, quieren que suenen arrullos para mandar a todos a dormir. Su jefe es el Mero Mero.', 'This party has to last until sunrise. The Partygoers want bangers to play. The Party Poopers secretly want lullabies, to send everyone to bed. Their leader is the Boss.')
+    + H('Equipos', 'Teams') + '<table><tr><th>' + T('jugadores') + '</th><th>' + T('eqf') + '</th><th>' + T('eqa') + '</th><th>' + T('rm') + '</th></tr>' + filas + '</table>'
+    + P('Los Aguafiestas saben quiénes son y quién es el Mero Mero. Con 5 o 6 jugadores, el Mero Mero también conoce a su Aguafiestas. Con 7 o más, no.', 'The Party Poopers know each other and know who the Boss is. With 5 or 6 players, the Boss also knows the Party Pooper. With 7 or more, the Boss does not.')
+    + H('Una ronda', 'A round') + '<ol>'
+    + li('El Anfitrión, que va rotando, propone un DJ.', 'The Host, a job that rotates, nominates a DJ.')
+    + li('Todos votan en su cel. Con más de la mitad en ¡Va!, hay DJ. El empate no pasa.', 'Everyone votes on their phone. With more than half on Yes, the DJ is in. A tie fails.')
+    + li('El Anfitrión saca 3 rolas y tira una en secreto. El DJ recibe 2, pone una y tira la otra.', 'The Host draws 3 songs and secretly throws one away. The DJ gets 2, plays one and throws the other away.')
+    + li('La rola que suena se queda en el tablero. Anfitrión y DJ cuentan qué les tocó. Se vale mentir.', 'The song that plays stays on the board. Host and DJ say what they got. Lying is allowed.')
+    + '</ol>'
+    + H('Quién no puede ser DJ', 'Who cannot be DJ') + P('El DJ de la ronda anterior no puede repetir. Si hay más de 5 despiertos, tampoco el Anfitrión anterior.', 'The DJ from the previous round cannot repeat. If more than 5 players are awake, neither can the previous Host.')
+    + H('Bocina en aleatorio', 'Shuffle mode') + P('Si 3 votaciones seguidas no pasan, suena sola la siguiente rola de la playlist. No da poder, y después cualquiera puede volver a ser DJ.', 'If 3 votes in a row fail, the next song in the playlist plays by itself. It gives no power, and afterwards anyone can be DJ again.')
+    + H('Poderes', 'Powers') + P('Algunos arrullos le dan un poder al Anfitrión de esa ronda. Depende de cuántos juegan:', 'Some lullabies give that round’s Host a power. It depends on how many are playing:')
+    + '<table><tr><td>5-6</td><td>' + pw(5) + '</td></tr><tr><td>7-8</td><td>' + pw(7) + '</td></tr><tr><td>9-10</td><td>' + pw(9) + '</td></tr></table><ul>'
+    + li('👀 Chisme: ves en tu cel de qué equipo es alguien. El Mero Mero sale como Aguafiestas. A cada quien solo lo pueden chismear una vez.', '👀 Gossip: see on your phone which team someone is on. The Boss shows up as a Party Pooper. Each player can only be gossiped about once.')
+    + li('🔍 Espiar la playlist: ves las 3 rolas que siguen.', '🔍 Peek at the playlist: see the next 3 songs.')
+    + li('👉 Dedazo: eliges al siguiente Anfitrión. Después, el turno regresa a donde iba.', '👉 Hand-pick: choose the next Host. After that, the turn goes back to where it was.')
+    + li('🛏️ A dormir: mandas a alguien a dormir. Ya no habla, no vota y no puede ser DJ.', '🛏️ Bedtime: send someone to bed. They stop talking, voting and being DJ.')
+    + '</ul>'
+    + H('El Mero Mero', 'The Boss') + P('Con 3 arrullos o más en el tablero, si eligen DJ al Mero Mero, los Aguafiestas ganan en ese momento. Si el DJ electo no lo es, la tele lo avisa. Si mandan a dormir al Mero Mero, ganan los Fiesteros.', 'With 3 or more lullabies on the board, if the Boss is elected DJ, the Party Poopers win right then. If the elected DJ is not the Boss, the TV says so. If the Boss is sent to bed, the Partygoers win.')
+    + H('Ninguna de las dos', 'Neither of them') + P('Con 5 arrullos en el tablero, el DJ puede pedir no poner ninguna. Si el Anfitrión acepta, las dos se tiran y cuenta como votación fallida.', 'With 5 lullabies on the board, the DJ may ask to play neither song. If the Host accepts, both are thrown away and it counts as a failed vote.')
+    + H('Cómo se gana', 'How to win') + '<ul>' + li('Fiesteros: 5 rolones, o mandar a dormir al Mero Mero.', 'Partygoers: 5 bangers, or send the Boss to bed.') + li('Aguafiestas: 6 arrullos, o que elijan DJ al Mero Mero con 3 arrullos o más.', 'Party Poopers: 6 lullabies, or get the Boss elected DJ with 3 or more lullabies.') + '</ul>'
+    + H('En la mesa', 'At the table') + P('No enseñes tu cel. Mientras escogen rolas, Anfitrión y DJ no se hablan ni se hacen señas. Los dormidos no dan pistas.', 'Never show your phone. While they pick songs, Host and DJ may not talk or signal each other. Sleepers give no hints.')
+    + H('Extras de la tele', 'TV extras') + P('Chismógrafo: en tu cel marcas de quién sospechas y la tele muestra cuántos dedos apuntan a cada quien, sin decir de quién son. Historial: Anfitrión y DJ pueden registrar qué dicen que les tocó, para que la tele lleve la cuenta.', 'Suspicion meter: mark on your phone who you suspect, and the TV shows how many fingers point at each player, without saying whose they are. History: Host and DJ can record what they say they got, so the TV keeps track.')
+    + '</div>';
+}
+function abreReglas() {
+  let d = $('#rgdlg'); if (d) d.remove();
+  d = document.createElement('div'); d.id = 'rgdlg'; d.className = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', t('reglas'));
+  d.innerHTML = '<div class="dlg-in"><header><h2>' + T('reglas') + '</h2><button class="btn sm" data-x="1">' + T('cerrar') + '</button></header>' + reglasHTML() + '</div>';
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.remove(); });
+  document.body.appendChild(d); const b = $('[data-x]', d); if (b) b.focus();
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') { const d = $('#rgdlg'); if (d) d.remove(); } });
+
+/* ---------- la pantalla grande: lleva el juego, el tablero y la intro ---------- */
+const app = $('#app');
+const VEL = (window.AGUA_PRUEBA && window.AGUA_PRUEBA.vel) || 1;      /* las pruebas aceleran las esperas */
+const V = {R: null, code: '', id: '', G: null, pub: null, people: {}, sus: {}, modo: '', html: {}, pv: {}, cmd: {}, botQ: {}, live: false, fuera: false, auto: 0, it: 0, pausa: false, conf: '', menu: false};
+const ROBOS = ['Robo Lola', 'Robo Pepe', 'Robo Chuy', 'Robo Mary', 'Robo Tere', 'Robo Beto', 'Robo Nena', 'Robo Paco', 'Robo Lupe', 'Robo Toño'];
+const AUTO = {voted: 7000, played: 9500, vetoed: 6500, pdone: 7000};
+const tRes = n => +(.35 + n * .12 + .35).toFixed(2);      /* segundos que tardan en voltearse los votos antes de que salga el resultado */
+const medir = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', Math.min(w / 100, h / 56.25).toFixed(3) + 'px'); };
+addEventListener('resize', medir); medir();
+
+const gente = () => Object.keys(V.people).map(id => Object.assign({id: id}, V.people[id])).filter(p => p && p.n).sort((a, b) => (a.t || 0) - (b.t || 0) || (a.id < b.id ? -1 : 1));
+const activos = () => gente().filter(p => !p.out);
+const elVip = () => { const a = gente().filter(p => !p.bot && !p.out)[0]; return a ? a.id : ''; };
+function lista() {      /* quiénes juegan esta partida, con nombres que no se repitan */
+  const vistos = {};
+  return activos().slice(0, 10).map(p => { let n = String(p.n).slice(0, 14), k = n.toLowerCase(), i = 2; while (vistos[k]) { n = String(p.n).slice(0, 12) + ' ' + i++; k = n.toLowerCase(); } vistos[k] = 1; return {id: p.id, n: n, e: p.e || 0, bot: p.bot ? 1 : 0}; });
+}
+function pubDe() {
+  const G = V.G, o = {v: VER, vip: elVip(), code: V.code};
+  if (G.ph === 'lobby') { const pl = {}; gente().forEach(p => { pl[p.id] = {n: p.n, e: p.e || 0, bot: p.bot ? 1 : 0, out: p.out ? 1 : 0}; }); return Object.assign(o, {ph: 'lobby', step: 0, pl: pl, ord: activos().map(p => p.id)}); }
+  if (G.ph === 'intro') { const pl = {}, c = Eng.SETUP[G.list.length]; G.list.forEach(p => { pl[p.id] = {n: p.n, e: p.e, bot: p.bot}; }); return Object.assign(o, {ph: 'intro', step: 0, i: G.i, n: G.list.length, nf: c[0], na: c[1], pl: pl, ord: G.list.map(p => p.id)}); }
+  return Object.assign(o, Eng.vista(G.S).pub, {g: G.gid || ''});
+}
+function escribe() {
+  if (V.fuera) return; const up = {host: cifra(V.G), pub: JSON.stringify(V.pub = pubDe())};
+  if (V.G.ph === 'game') { const pv = Eng.vista(V.G.S).priv; for (const id in pv) { const s = JSON.stringify(pv[id]); if (V.pv[id] !== s) { V.pv[id] = s; up['priv/' + id] = s; } } }
+  V.R.up(up);
+}
+
+/* ---------- entrar como pantalla grande ---------- */
+async function tele(code) {
+  esperar(t('preparando')); let R;
+  try { R = await abre(code); const c = await R.get('creado'); if (!c) { R.cierra(); return mal(t('cerrado')); } const h = await R.get('host'); V.G = (h && descifra(h)) || {ph: 'lobby'}; V.people = (await R.get('people')) || {}; }
+  catch (e) { if (R) R.cierra(); return mal(t('red'), true); }
+  Object.assign(V, {R: R, code: code, id: uid(), modo: '', html: {}, pv: {}, cmd: {}, botQ: {}, live: false, fuera: false, pausa: false, conf: '', menu: false, sus: {}});
+  despiertoOn = true; despierto(); document.body.classList.add('es-tv');
+  R.set('tv', V.id); R.on('tv', v => { if (v && v !== V.id && !V.fuera) { V.fuera = true; clearTimeout(V.auto); clearTimeout(V.it); calla(); pinta(); } });
+  R.on('people', v => {
+    const antes = Object.keys(V.people).length; V.people = v || {};
+    /* a cada quien le toca un animalito que no cambia */
+    const usados = {}; gente().forEach(p => { if (typeof p.e === 'number') usados[p.e] = 1; });
+    gente().forEach(p => { if (typeof p.e !== 'number') { let k = 0; while (usados[k]) k++; usados[k] = 1; V.people[p.id].e = k; R.set('people/' + p.id + '/e', k); } });
+    if (Object.keys(V.people).length > antes && V.G.ph === 'lobby') sfx('entra');
+    if (V.G.ph === 'lobby') escribe(); pinta();
+  });
+  R.hijos('act', alAct); R.get('act').then(() => { V.live = true; }).catch(() => { V.live = true; });
+  R.hijos('clm', (a, pid) => { if (!V.fuera && a && V.G.ph === 'game' && a.g === (V.G.gid || '')) aplica({by: pid, t: 'claim', r: a.r, x: a.x}); });
+  R.on('sus', v => { V.sus = v || {}; pinta(); });
+  R.hijos('fx', (v, pid) => { if (V.live && !V.fuera) ronquido(pid); });
+  escribe(); pinta(); despues(); if (V.G.ph === 'intro') introReloj();
+}
+function alAct(a, pid) {
+  if (V.fuera || !a || typeof a !== 'object') return; const G = V.G;
+  if (a.t === 'cmd') {
+    if (!V.live || pid !== elVip() || (V.cmd[pid] || 0) >= a.i) return; V.cmd[pid] = a.i;
+    if (a.x === 'start' && G.ph === 'lobby') empieza(true); else if (a.x === 'skip' && G.ph === 'intro') arranca();
+    return;
+  }
+  if (G.ph !== 'game' || a.g !== (G.gid || '') || a.k !== G.S.step || ['ready', 'nom', 'vote', 'disc', 'play', 'veto', 'vans', 'pick', 'ack'].indexOf(a.t) < 0) return;
+  aplica({by: pid, t: a.t, x: a.x});
+}
+
+/* ---------- el flujo ---------- */
+function empieza(conIntro) {
+  const l = lista(); if (l.length < 5 || activos().length > 10 || V.G.ph !== 'lobby') return;
+  audio(); V.pausa = false;
+  if (conIntro) { V.G = {ph: 'intro', i: 0, list: l}; escribe(); pinta(); introReloj(); introVoz(); } else { V.G = {ph: 'intro', i: 0, list: l}; arranca(); }
+}
+function introIr(i) { if (V.G.ph !== 'intro') return; if (i >= SL.length) return arranca(); V.G.i = Math.max(0, i); escribe(); pinta(); introReloj(); introVoz(); }
+function introReloj() { clearTimeout(V.it); if (V.pausa || V.fuera || V.G.ph !== 'intro') return; const i = V.G.i; V.it = setTimeout(() => { if (V.G.ph === 'intro' && V.G.i === i) introIr(i + 1); }, slDur(i, V.pub) * VEL); }
+function introVoz() { if (V.G.ph === 'intro') di(slTxt(V.G.i, V.pub).b); }
+function arranca() {      /* reparte roles y empieza la partida */
+  clearTimeout(V.it); calla(); const l = V.G.list && V.G.list.length >= 5 ? V.G.list : lista(); if (l.length < 5) return aSala();
+  V.G = {ph: 'game', gid: uid(), S: Eng.nuevo(l, Math.random)}; V.pv = {}; V.botQ = {};
+  if (l.every(p => p.bot)) V.G.S = Eng.paso(V.G.S, {by: 'tv', t: 'go'}, Math.random);      /* puros jugadores de prueba: nadie tiene que ver su rol */
+  V.R.rm('sus'); V.R.rm('clm'); V.R.rm('act'); V.sus = {};
+  escribe(); pinta(); sfx('poder'); di(L2(['Miren su celular. Ahí está su rol secreto.', 'Look at your phones. Your secret role is there.'])); despues();
+}
+function otra() { const l = lista(); if (l.length < 5 || activos().length > 10) return aSala(); V.G = {ph: 'intro', i: 0, list: l}; arranca(); }
+function aSala() { clearTimeout(V.auto); clearTimeout(V.it); calla(); V.G = {ph: 'lobby'}; V.pv = {}; const up = {priv: null}; V.R.up(up); escribe(); pinta(); }
+async function cerrarCuarto() { clearTimeout(V.auto); clearTimeout(V.it); calla(); const R = V.R; V.fuera = true; if (R) { R.cierra(); await R.rm(''); } V.R = null; soltar(); document.body.classList.remove('es-tv'); location.hash = ''; }
+function aplica(a) {
+  const G = V.G; if (!G || G.ph !== 'game' || V.fuera) return false;
+  const S0 = G.S, S1 = Eng.paso(S0, a, Math.random); if (!S1) return false;
+  G.S = S1; escribe(); efectos(S0, S1, a); pinta(); despues(); return true;
+}
+function despues() {      /* lo que la tele hace sola: avanzar las pantallas de resultado y mover a los jugadores de prueba */
+  clearTimeout(V.auto); const G = V.G; if (!G || G.ph !== 'game' || V.fuera) return; const S = G.S, ms = AUTO[S.ph], k = S.step;
+  if (ms) V.auto = setTimeout(() => { if (V.G.ph === 'game' && V.G.S.step === k) aplica({by: 'tv', t: 'next'}); }, ms * VEL);
+  S.ord.forEach((id, i) => {
+    if (!S.P[id].bot || V.botQ[id] === k || !Eng.jugadas(S, id).length) return; V.botQ[id] = k;
+    setTimeout(() => { const g = V.G; if (!g || g.ph !== 'game' || g.S.step !== k || V.fuera) return; const j = Eng.jugadas(g.S, id); if (j.length) aplica(j[Math.floor(Math.random() * j.length)]); }, (1300 + Math.random() * 2300 + i * 160) * VEL);
+  });
+}
+function destraba() {      /* alguien se quedó sin cel: la tele juega su turno al azar */
+  const G = V.G; if (G.ph !== 'game') return; const S = G.S;
+  if (S.ph === 'roles') return aplica({by: 'tv', t: 'go'}); if (S.ph === 'vote') return aplica({by: 'tv', t: 'close'}); if (AUTO[S.ph]) return aplica({by: 'tv', t: 'next'});
+  let js = []; S.ord.forEach(id => { js = js.concat(Eng.jugadas(S, id)); }); js = js.filter(j => j.t !== 'veto'); if (js.length) aplica(js[Math.floor(Math.random() * js.length)]);
+}
+function efectos(S0, S1, a) {
+  if (a.t === 'vote' && S1.ph === 'vote') sfx('voto'); if (a.t === 'ready') sfx('tic');
+  if (S1.step === S0.step) return;
+  const N = id => (S1.P[id] ? S1.P[id].n : ''), h = Eng.anfi(S1), o = {h: N(h), d: N(S1.dj || S1.nom), x: N(S1.pt), r: S1.rnd};
+  const d = (es, en) => di(L2([es, en]).replace(/\{(\w)\}/g, (m, k) => o[k]));
+  switch (S1.ph) {
+    case 'nominate': d('Ronda {r}. {h} es el Anfitrión y elige DJ.', 'Round {r}. {h} is the Host and picks a DJ.'); break;
+    case 'vote': sfx('tic'); d('{h} propone a {d} como DJ. Voten en su celular.', '{h} nominates {d} as DJ. Vote on your phones.'); break;
+    case 'voted': { const tr = tRes(Eng.vivos(S1).length) * 1000; sfx('redoble'); setTimeout(() => sfx(S1.res.ok ? 'pasa' : 'falla'), tr * VEL); setTimeout(() => S1.res.ok ? d('Pasó. {d} es el DJ.', 'It passed. {d} is the DJ.') : d('No pasó.', 'It failed.'), (tr + 350) * VEL); break; }
+    case 'hostDiscard': d('{h} saca tres rolas y tira una. Silencio.', '{h} draws three songs and throws one away. Quiet, please.'); break;
+    case 'djPlay': if (S0.ph === 'vetoAsk') d('El Anfitrión dijo que no. {d} tiene que poner una.', 'The Host said no. {d} must play one.'); else d('Ahora {d} recibe dos rolas y pone una.', 'Now {d} gets two songs and plays one.'); break;
+    case 'vetoAsk': sfx('poder'); di(t('vetoTv', {d: o.d, h: o.h})); break;
+    case 'vetoed': sfx('falla'); di(t('vetoHecho')); break;
+    case 'played': { const c = S1.last.c, caos = S1.last.caos; if (caos) sfx('caos'); setTimeout(() => sfx(c === 'R' ? 'rolon' : 'arrullo'), (caos ? 600 : 250) * VEL);
+      setTimeout(() => di((caos ? t('caos') + '. ' : '') + (c === 'R' ? L2(['¡Rolón! La fiesta sigue.', 'Banger! The party goes on.']) : L2(['Arrullo. A alguien ya le dio sueño.', 'Lullaby. Somebody is getting sleepy.']))), 900 * VEL); break; }
+    case 'power': sfx('poder'); di(t('t' + S1.pw, {h: o.h})); break;
+    case 'pshow': di(t('yaSabe', {h: o.h, x: o.x})); break;
+    case 'pdone': if (S1.pw === 'dormir') { sfx('duerme'); di(t('durmio', {x: o.x}) + '. ' + t('noEra')); } else di(t('dedazoHecho', {h: o.h, x: o.x})); break;
+    case 'over': { const f = S1.win.t === 'f'; if (S1.win.w === 'zz') sfx('duerme'); setTimeout(() => sfx(f ? 'ganaF' : 'ganaA'), 500 * VEL); setTimeout(() => di(t(f ? 'ganaF' : 'ganaA') + '. ' + t('w' + S1.win.w)), 1200 * VEL); break; }
+  }
+}
+function ronquido(pid) {
+  const p = V.pub && V.pub.pl && V.pub.pl[pid]; if (!p || p.al !== 0 || V.G.ph !== 'game') return; const now = Date.now(); if (now - (V.zz || 0) < 1500) return; V.zz = now; sfx('ronca');
+  const e = $('.pj[data-id="' + pid + '"]'); if (!e) return; const z = document.createElement('i'); z.className = 'zz'; z.textContent = '💤'; e.appendChild(z); setTimeout(() => z.remove(), 2200);
+}
+
+/* ---------- dibujar ---------- */
+function pon(sel, html) { if (V.html[sel] === html) return false; V.html[sel] = html; const e = $(sel); if (e) e.innerHTML = html; return true; }
+function barra() {
+  const G = V.G, p = V.pub || {};
+  return '<h1 class="logo">Agua<span>fiestas</span></h1><span class="bar-c">' + T('cuarto', {c: V.code}) + (G.ph === 'game' && p.rnd ? ' · ' + T('ronda', {r: p.rnd}) : '') + '</span><nav>'
+    + (!MUDO && (!AC || AC.state !== 'running') ? '<button class="tb av1" data-a="activar">🔈 ' + T('activar') + '</button>' : '')
+    + '<button class="tb" data-a="reglas">' + T('reglas') + '</button>'
+    + '<button class="tb ic" data-a="snd" aria-pressed="' + !MUDO + '" title="' + T('sonido') + '">' + (MUDO ? '🔇' : '🔊') + '</button>'
+    + (hayVoz() ? '<button class="tb ic" data-a="voz" aria-pressed="' + VOZ + '" title="' + T('narrador') + '">' + (VOZ ? '🗣️' : '🤐') + '</button>' : '')
+    + '<button class="tb" data-a="lang">' + (LANG === 'en' ? 'Español' : 'English') + '</button>'
+    + '<button class="tb ic" data-a="menu" aria-expanded="' + V.menu + '" title="' + T('menu') + '">☰</button>'
+    + (V.menu ? '<div class="mn">' + (G.ph === 'game' && p.ph !== 'over' ? '<button data-a="destrabar"><b>' + T('destrabar') + '</b><small>' + T('destrabarB') + '</small></button>' : '')
+      + (G.ph === 'intro' ? '<button data-a="in-skip"><b>' + T('saltar') + '</b></button>' : '')
+      + (G.ph !== 'lobby' ? '<button data-a="terminar"><b>' + (V.conf === 'terminar' ? T('seguro') : T('terminar')) + '</b></button>' : '')
+      + '<button data-a="cerrar"><b>' + (V.conf === 'cerrar' ? T('seguro') : T('cerrarCuarto')) + '</b></button></div>' : '')
+    + '</nav>';
+}
+function pinta() {
+  if (!V.G) return; const G = V.G, modo = G.ph === 'lobby' ? 'lobby' : G.ph === 'intro' ? 'intro' : 'game';
+  if (V.fuera) { V.modo = ''; app.innerHTML = '<main class="msg"><h1 class="logo">Agua<span>fiestas</span></h1><p>' + T('otraTele') + '</p><button class="btn go" data-a="tomar">' + T('usarEsta') + '</button></main>'; return; }
+  if (!V.pub) V.pub = pubDe();
+  if (V.modo !== modo || !$('#tv')) {
+    V.modo = modo; V.html = {};
+    app.innerHTML = '<div id="tv" class="tv tv-' + modo + '"><header class="bar" id="bar"></header>' + (modo === 'lobby'
+      ? '<main class="lb"><section class="lq"><h2>' + T('escanea') + '</h2><div id="qr" class="qr"></div><p class="url">' + T('oEntra') + ' <b>' + esc(location.host + location.pathname.replace(/\/$/, '')) + '</b> ' + T('conCodigo') + '</p><p class="cod">' + V.code + '</p></section><section class="lp" id="lp"></section></main>'
+      : modo === 'intro' ? '<main class="in"><section class="is" id="is"></section><footer class="ic2" id="ic"></footer></main>'
+        : '<main class="gm"><section class="bd" id="bd"></section><section class="st" id="st"></section><section class="jj" id="pp"></section><footer class="hs" id="hs"></footer></main>') + '</div>';
+    if (modo === 'lobby') qr();
+  }
+  pon('#bar', barra());
+  if (modo === 'lobby') pon('#lp', salaHTML());
+  else if (modo === 'intro') { const p = V.pub, x = slTxt(G.i, p);
+    if (pon('#is', '<div class="in-t"><span class="in-n">' + (G.i + 1) + ' / ' + SL.length + '</span><h2>' + esc(x.t) + '</h2><p>' + esc(x.b) + '</p></div><div class="in-a">' + SL[G.i].art(p) + '</div>')) { const e = $('#is'); e.classList.remove('fresh'); void e.offsetWidth; e.classList.add('fresh'); }
+    pon('#ic', '<div class="dots">' + SL.map((s, i) => '<i class="' + (i === G.i ? 'on' : i < G.i ? 'ya' : '') + '"></i>').join('') + '</div><div class="prog' + (V.pausa ? ' stop' : '') + '" data-k="' + G.i + '"><i style="animation-duration:' + Math.round(slDur(G.i, p) * VEL) + 'ms"></i></div><div class="in-b"><button class="btn sm" data-a="in-prev"' + (G.i ? '' : ' disabled') + '>◀ ' + T('atras') + '</button><button class="btn sm" data-a="in-pause">' + (V.pausa ? '▶ ' + T('sigue') : '⏸ ' + T('pausa')) + '</button><button class="btn sm" data-a="in-next">' + (G.i === SL.length - 1 ? T('aJugar') : T('sig') + ' ▶') + '</button><button class="btn go" data-a="in-skip">' + T('saltar') + ' ⏭</button></div>');
+  } else {
+    const p = V.pub;
+    pon('#bd', pistas(p) + '<div class="inf"><span>' + T('playlist') + ' <b>' + p.deck + '</b></span><span>' + T('basura') + ' <b>' + p.disc + '</b></span><span class="ale" title="' + T('aleB') + '">' + T('aleatorio') + ' ' + [0, 1, 2].map(i => '<i class="' + (i < p.fails ? 'on' : '') + '"></i>').join('') + '</span></div>');
+    const k = p.step + '|' + p.ph; if (pon('#st', escena(p))) { const e = $('#st'); e.classList.remove('fresh'); if (V.stK !== k) { V.stK = k; void e.offsetWidth; e.classList.add('fresh'); } }
+    pon('#pp', tiraJug(p)); pon('#hs', histHTML(p));
+  }
+}
+function qr() {
+  const u = location.origin + location.pathname + '#' + V.code, q = $('#qr'); if (!q) return;
+  const hazlo = n => { if (!$('#qr') || $('#qr').firstChild) return; if (window.QRCode) new QRCode($('#qr'), {text: u, width: 640, height: 640, colorDark: '#130a2e', colorLight: '#fdf8ef', correctLevel: QRCode.CorrectLevel.M}); else if (n) setTimeout(() => hazlo(n - 1), 300); };
+  hazlo(30);
+}
+function salaHTML() {
+  const g = gente(), a = activos(), n = a.length;
+  const chips = g.map(p => '<span class="chip' + (p.out ? ' out' : '') + (p.on === false && !p.bot ? ' off' : '') + '"><button class="cb" data-a="banca" data-x="' + p.id + '">' + av(p) + '<b>' + esc(p.n) + '</b>' + (p.bot ? '<i>' + T('prueba') + '</i>' : '') + (p.out ? '<i>' + T('enBanca') + '</i>' : '') + '</button><button class="cx" data-a="quitar" data-x="' + p.id + '" aria-label="' + T('quitar') + ' ' + esc(p.n) + '">✕</button></span>').join('');
+  const nota = n > 10 ? T('sobran', {n: n}) : n < 5 ? (5 - n === 1 ? T('falta1') : T('faltan', {k: 5 - n})) : '';
+  return '<h2>' + T('jugadores') + ' <b>' + n + '</b> <small>' + T('de5a10') + '</small></h2>' + (g.length ? '<div class="chips">' + chips + '</div><p class="hint">' + T('tocaBanca') + '</p>' : '<p class="vac">' + T('nadie') + '</p>')
+    + '<div class="lp-b"><button class="btn go" data-a="start"' + (n >= 5 && n <= 10 ? '' : ' disabled') + '>' + T('empezarIntro') + '</button><button class="btn" data-a="start0"' + (n >= 5 && n <= 10 ? '' : ' disabled') + '>' + T('sinIntro') + '</button></div>'
+    + (nota ? '<p class="falt">' + nota + '</p>' : '')
+    + '<div class="lp-x"><button class="btn sm" data-a="bot"' + (g.length >= 16 ? ' disabled' : '') + '>' + T('bot') + '</button><p class="hint">' + T('botNota') + '</p></div>';
+}
+function escena(p) {
+  const pl = p.pl, N = id => esc(pl[id] ? pl[id].n : ''), h = p.host, d = p.dj || p.nom, o = {h: N(h), d: N(d), x: N(p.pt)};
+  const duo = (a, b, tb) => '<div class="duo"><span class="pp2">' + av(pl[a], 'xl') + '<b>👑 ' + N(a) + '</b></span>' + (b ? '<span class="fl">➜</span><span class="pp2">' + av(pl[b], 'xl') + '<b>' + (tb || '🎧') + ' ' + N(b) + '</b></span>' : '') + '</div>';
+  const auto = () => '<div class="au"><div class="prog" data-k="' + p.step + '"><i style="animation-duration:' + Math.round(AUTO[p.ph] * VEL) + 'ms"></i></div><button class="btn sm" data-a="next">' + T('sigue') + ' ▶</button></div>';
+  const vivos = p.ord.filter(id => pl[id].al);
+  switch (p.ph) {
+    case 'roles': return '<div class="sc"><em class="ico">📱</em><h2>' + T('miren') + '</h2><p>' + T('mirenB') + '</p><div class="rdy">' + p.ord.map(id => '<span class="' + (pl[id].rd ? 'ya' : '') + '">' + av(pl[id]) + '<b>' + N(id) + '</b><i>' + (pl[id].rd ? '✓' : '…') + '</i></span>').join('') + '</div><button class="btn sm" data-a="go">' + T('continuar') + ' ▶</button></div>';
+    case 'nominate': { const no = vivos.filter(id => id !== h && p.elig.indexOf(id) < 0);
+      return '<div class="sc">' + duo(h) + '<h2>' + T('eligeTv', o) + '</h2><p>' + T('convence') + '</p>' + (no.length ? '<p class="mut">' + T('noPueden') + ' ' + no.map(id => N(id) + ' (' + T(id === p.ld ? 'fueDj' : 'fueAnf') + ')').join(', ') + '</p>' : '') + (p.fails ? '<p class="warn">' + T('fallidas', {k: p.fails}) + '</p>' : '') + '</div>'; }
+    case 'vote': { const f = vivos.filter(id => !p.votaron[id]).length;
+      return '<div class="sc">' + duo(h, p.nom) + '<h2>' + T('vaDe', o) + '</h2><p>' + T('discutan') + '</p>' + (p.bad >= Eng.MERO ? '<p class="warn">' + T('ojoMero', {b: p.bad, d: o.d}) + '</p>' : '') + '<div class="vts">' + vivos.map(id => '<span class="vt ' + (p.votaron[id] ? 'ya' : 'esp') + '">' + av(pl[id]) + '<i>' + (p.votaron[id] ? '✓' : '…') + '</i></span>').join('') + '</div><p class="mut">' + (f === 1 ? T('faltaVotar1') : T('faltaVotar', {k: f})) + '</p></div>'; }
+    case 'voted': { const y = p.res.y, n = p.res.n;
+      const tr = tRes(vivos.length);
+      return '<div class="sc sc-vt"><p class="mut">' + T('propone', o) + '</p><div class="vts big">' + vivos.map((id, i) => { const v = y.indexOf(id) >= 0 ? 'si' : n.indexOf(id) >= 0 ? 'no' : 'nada'; return '<span class="vt ' + v + '" style="animation-delay:' + (.35 + i * .12).toFixed(2) + 's">' + av(pl[id]) + '<b>' + N(id) + '</b><i>' + (v === 'si' ? T('va') : v === 'no' ? T('nel') : '—') + '</i></span>'; }).join('') + '</div><h2 class="res ' + (p.res.ok ? 'ok' : 'no') + '" style="animation-delay:' + tr + 's">' + (p.res.ok ? T('hayDj') : T('noHayDj')) + '</h2><p style="animation-delay:' + tr + 's">' + (p.res.ok ? '🎧 ' + o.d + ' · ' : '') + T('votos', {y: y.length, n: n.length}) + (!p.res.ok ? ' · <span class="warn">' + T('fallidas', {k: p.fails + 1}) + '</span>' : '') + '</p>' + auto() + '</div>'; }
+    case 'hostDiscard': return '<div class="sc">' + duo(h, p.dj) + '<div class="mano m3">' + carta('?') + carta('?') + carta('?') + '</div><h2>' + T('escoge', o) + '</h2>' + (pl[p.dj].ok && p.bad >= Eng.MERO ? '<p class="bien">✓ ' + T('noEsMero', o) + '</p>' : '') + '<p class="mut">' + T('silencio') + '</p></div>';
+    case 'djPlay': return '<div class="sc">' + duo(h, p.dj) + '<div class="mano m2">' + carta('?') + carta('?') + '</div><h2>' + T('djEscoge', o) + '</h2>' + (p.vno ? '<p class="warn">' + T('vetoNeg') + '</p>' : '') + '<p class="mut">' + T('silencio') + '</p></div>';
+    case 'vetoAsk': return '<div class="sc">' + duo(h, p.dj) + '<em class="ico">🙅</em><h2>' + T('vetoTv', o) + '</h2></div>';
+    case 'vetoed': return '<div class="sc"><em class="ico">🗑️</em><h2>' + T('vetoHecho') + '</h2><p class="warn">' + T('fallidas', {k: p.fails}) + '</p>' + auto() + '</div>';
+    case 'played': { const c = p.last.c, lh = p.last.h, ld = p.last.d;
+      return '<div class="sc sc-pl p' + c + '">' + (p.last.caos ? '<p class="warn big">🔀 ' + T('caos') + '</p>' : '') + '<div class="rev">' + carta(c, 'gr') + '</div><h2>' + T(c === 'R' ? 'sonoR' : 'sonoA') + '</h2><p>' + (p.last.caos ? T('caosB') : T('cuenten', {h: N(lh), d: N(ld)})) + '</p>' + (p.mix === p.step ? '<p class="mut">♻️ ' + T('mezcla') + '</p>' : '') + auto() + '</div>'; }
+    case 'power': return '<div class="sc">' + duo(h) + '<p class="mut">' + T('ganoPoder', o) + '</p><h2><em class="pwi">' + PW[p.pw] + '</em> ' + T('p' + p.pw) + '</h2><p>' + T('t' + p.pw, o) + '</p></div>';
+    case 'pshow': return '<div class="sc">' + duo(h, p.pt, '👀') + '<h2>' + T('yaSabe', o) + '</h2><p class="mut">' + T('seVale') + '</p></div>';
+    case 'pdone': return p.pw === 'dormir'
+      ? '<div class="sc"><span class="pp2 zzz">' + av(pl[p.pt], 'xl') + '<i>💤</i></span><h2>' + T('durmio', o) + '</h2><p>' + T('noEra') + '</p>' + auto() + '</div>'
+      : '<div class="sc">' + duo(h, p.pt, '👉') + '<h2>' + T('dedazoHecho', o) + '</h2>' + auto() + '</div>';
+    case 'over': { const f = p.win.t === 'f';
+      return '<div class="sc sc-over ' + (f ? 'wf' : 'wa') + '"><em class="ico">' + (f ? '🎉' : '😴') + '</em><h2 class="res">' + T(f ? 'ganaF' : 'ganaA') + '</h2><p>' + T('w' + p.win.w) + '</p><p class="mut">👇 ' + T('rolesFin') + '</p><div class="btns"><button class="btn go" data-a="otra">' + T('otra') + '</button><button class="btn" data-a="sala">' + T('sala') + '</button></div></div>'; }
+  }
+  return '';
+}
+function tiraJug(p) {
+  const pl = p.pl, cuenta = {}, enJuego = p.ph !== 'over' && p.ph !== 'roles';
+  p.ord.forEach(id => { const x = V.sus[id]; if (pl[id].al && x && x !== id && pl[x] && pl[x].al) cuenta[x] = (cuenta[x] || 0) + 1; });
+  if (p.ph === 'over') return p.ord.map((id, i) => { const q = pl[id]; return '<span class="pj fin r' + q.r + (q.al ? '' : ' dead') + '" data-id="' + id + '" style="animation-delay:' + (.5 + i * .14).toFixed(2) + 's">' + av(q) + (q.al ? '' : '<em>😴</em>') + '<b>' + esc(q.n) + '</b><small class="rol">' + esc(rolNom(q.r)) + '</small></span>'; }).join('');
+  return p.ord.map(id => { const q = pl[id], per = V.people[id], off = per && per.on === false && !q.bot;
+    const tag = !q.al ? '😴' : id === p.host && enJuego ? '👑' : id === p.dj && enJuego ? '🎧' : id === p.nom && p.ph === 'vote' ? '🎧?' : '';
+    const sub = !q.al ? T('dormido') : enJuego && id === p.ld && id !== p.dj ? T('fueDj') : enJuego && id === p.lh && id !== p.host && p.ord.filter(x => pl[x].al).length > 5 ? T('fueAnf') : '';
+    return '<span class="pj' + (q.al ? '' : ' dead') + (off ? ' off' : '') + (id === p.host && enJuego && q.al ? ' host' : '') + ((id === p.dj || (id === p.nom && p.ph === 'vote')) && enJuego ? ' dj' : '') + '" data-id="' + id + '">' + av(q) + (tag ? '<em>' + tag + '</em>' : '') + '<b>' + esc(q.n) + '</b><small>' + (off ? '📵 ' : '') + sub + (q.ok && q.al && enJuego ? ' ✓' : '') + '</small>' + (cuenta[id] && enJuego ? '<u>👉 ' + cuenta[id] + '</u>' : '') + '</span>'; }).join('');
+}
+function histHTML(p) {
+  const pl = p.pl, A = id => pl[id] ? av(pl[id], 'xs') : '';
+  const it = p.hist.slice(-8).map(e => {
+    if (e.k === 'caos') return '<span class="he caos">🔀 ' + mini(e.c) + '</span>';
+    const par = '<b>R' + e.r + '</b>' + A(e.h) + '<s>➜</s>' + A(e.d);
+    if (e.k === 'no') return '<span class="he no">' + par + '<i>✗ ' + e.y + '/' + e.t + '</i></span>';
+    if (e.k === 'veto') return '<span class="he no">' + par + '<i>🗑️ ' + T('hVeto') + '</i></span>';
+    return '<span class="he">' + par + mini(e.c) + (e.hc || e.dc ? '<i class="cl">' + (e.hc ? '👑 ' + minis(e.hc) : '') + (e.dc ? ' 🎧 ' + minis(e.dc) : '') + '</i>' : '') + '</span>';
+  }).join('');
+  return '<span class="hs-t">' + T('historial') + '</span><div class="hs-l">' + (it || '<span class="mut">' + T('aleB') + '</span>') + '</div>';
+}
+
+/* ---------- botones de la tele ---------- */
+const TVA = {
+  start: () => empieza(true), start0: () => empieza(false),
+  bot() { const g = gente(), usados = g.map(p => p.n), n = ROBOS.filter(x => usados.indexOf(x) < 0)[0] || 'Robo ' + (g.length + 1); V.R.set('people/' + uid(), {n: n, t: V.R.ahora, on: true, bot: 1}); },
+  banca(x) { const p = V.people[x]; if (!p) return; if (p.bot) V.R.rm('people/' + x); else V.R.set('people/' + x + '/out', p.out ? null : 1); },
+  quitar(x) { V.R.rm('people/' + x); V.R.rm('priv/' + x); },
+  go: () => aplica({by: 'tv', t: 'go'}), next: () => aplica({by: 'tv', t: 'next'}), otra: () => otra(), sala: () => aSala(),
+  reglas: () => abreReglas(), activar() { audio(); setTimeout(pinta, 250); },
+  snd() { MUDO = !MUDO; guarda('snd', MUDO ? 0 : 1); if (MUDO) calla(); else { audio(); sfx('entra'); } },
+  voz() { VOZ = !VOZ; guarda('voz', VOZ ? 1 : 0); if (!VOZ) calla(); else introVoz(); },
+  lang() { idioma(LANG === 'en' ? 'es' : 'en'); V.modo = ''; calla(); },
+  menu() { V.menu = !V.menu; V.conf = ''; return true; },
+  destrabar: () => destraba(),
+  terminar() { if (V.conf !== 'terminar') { V.conf = 'terminar'; return true; } aSala(); },
+  cerrar() { if (V.conf !== 'cerrar') { V.conf = 'cerrar'; return true; } cerrarCuarto(); },
+  'in-prev': () => introIr(V.G.i - 1), 'in-next': () => introIr(V.G.i + 1), 'in-skip': () => arranca(),
+  'in-pause'() { V.pausa = !V.pausa; if (V.pausa) { clearTimeout(V.it); calla(); } else { introReloj(); introVoz(); } },
+  tomar: () => location.reload()
+};
+function tvClick(e) {
+  const b = e.target.closest('[data-a]'); if (!V.R || !b || b.disabled) { if (V.menu && !e.target.closest('.mn')) { V.menu = false; V.conf = ''; pinta(); } return; }
+  const f = TVA[b.dataset.a]; if (!f) return; audio(); const keep = f(b.dataset.x); if (!keep) { V.menu = false; V.conf = ''; } if (V.R) pinta();
+}
+function tvTecla(e) {
+  if (!V.R || V.fuera || $('#rgdlg') || e.target.closest('input,button')) return; const G = V.G;
+  if (G.ph === 'intro') { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); introIr(G.i + 1); } else if (e.key === 'ArrowLeft') introIr(G.i - 1); else if (e.key === 's' || e.key === 'S') arranca(); }
+  else if (G.ph === 'game' && AUTO[G.S.ph] && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); aplica({by: 'tv', t: 'next'}); }
+}
+function tvSal() { if (V.R) V.R.cierra(); clearTimeout(V.auto); clearTimeout(V.it); calla(); V.R = null; V.G = null; V.pub = null; V.modo = ''; soltar(); document.body.classList.remove('es-tv'); }
+
+/* ---------- el celular: tu rol secreto y tus jugadas ---------- */
+const C = {R: null, code: '', me: '', pub: null, priv: null, yo: null, red: true, sel: null, sent: null, sentT: 0, visto: false, html: '', conf: '', sus: '', miVoto: null, zzT: 0, vez: 0, listo: false};
+const JUEGO = ['roles', 'nominate', 'vote', 'voted', 'hostDiscard', 'djPlay', 'vetoAsk', 'vetoed', 'played', 'power', 'pshow', 'pdone', 'over'];
+
+async function cel(code, aviso) {
+  const v = ++C.vez; esperar(t('entrando')); let R;
+  try {
+    R = await abre(code); const c = await R.get('creado'); if (v !== C.vez) { R.cierra(); return; } if (!c) { R.cierra(); return mal(t(aviso ? 'cerrado' : 'nohay')); }
+    const pub = lee(await R.get('pub')), id = saca('yo-' + code), per = id ? await R.get('people/' + id) : null, people = id && per && per.n ? null : (await R.get('people')) || {};
+    if (v !== C.vez) { R.cierra(); return; }
+    Object.assign(C, {R: R, code: code, pub: pub, priv: null, yo: null, sel: null, sent: null, html: '', sus: '', miVoto: null, listo: false, red: true});
+    if (people) forma(people, aviso); else { C.me = id; dentro(); }
+  } catch (e) { if (R) R.cierra(); if (v === C.vez) { C.R = null; mal(t('red'), true); } }
+}
+function forma(people, aviso) {
+  const p = C.pub, jugando = p && p.ph !== 'lobby' && p.ord, rec = jugando ? p.ord.filter(id => p.pl[id] && !p.pl[id].bot && people[id] && people[id].on === false) : [];
+  let n = ''; try { n = saca('name') || JSON.parse(localStorage.getItem('npa-name') || 'null') || ''; } catch (e) {}
+  app.innerHTML = '<main class="ent"><h1 class="logo">Agua<span>fiestas</span></h1>' + (aviso ? '<p class="err">' + esc(aviso) + '</p>' : '')
+    + '<form id="fn"><label for="nn">' + T('comoTe') + '</label><input id="nn" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="' + T('tuNombre') + '" value="' + esc(typeof n === 'string' ? n.slice(0, 14) : '') + '"><button class="btn go">' + T('entrarA', {c: C.code}) + '</button></form>'
+    + (jugando ? '<p class="mut">' + T('yaJuegan') + ' ' + T('bancaB') + '</p>' : '')
+    + (rec.length ? '<div class="rec"><p>' + T('recupera') + '</p>' + rec.map(id => '<button class="op" data-a="soy" data-x="' + id + '">' + av(p.pl[id]) + '<b>' + T('soy', {n: p.pl[id].n}) + '</b></button>').join('') + '</div>' : '')
+    + (jugando ? '<p class="mut">' + T('noSales') + '</p>' : '') + '</main>';
+  const f = $('#fn'); f.addEventListener('submit', e => { e.preventDefault(); const x = $('#nn').value.trim().replace(/\s+/g, ' ').slice(0, 14); if (!x) { $('#nn').focus(); return; } guarda('name', x); C.me = uid(); guarda('yo-' + C.code, C.me); C.R.set('people/' + C.me, {n: x, t: C.R.ahora, on: true}); dentro(); });
+}
+function dentro() {
+  const R = C.R, me = C.me; despiertoOn = true; despierto(); C.html = ''; C.conf = '';
+  app.innerHTML = '<div class="ce" id="ce"><div id="cd"></div><footer class="ce-foot" id="cf" hidden><div id="cx"></div><button class="hold" id="hold" type="button"></button></footer></div><div id="peek" class="peek" hidden></div>';
+  R.red(c => { C.red = !!c; if (c) R.get('people/' + me).then(p => { if (p && p.n && C.me === me && C.R === R) { R.alSalir('people/' + me + '/on', false); R.set('people/' + me + '/on', true); } }).catch(() => {}); pintaCel(); });
+  R.on('people/' + me, v => { if (!v || !v.n) { if (C.yo) sacado(); else if (v) R.rm('people/' + me); return; } C.yo = v; pintaCel(); });
+  R.on('pub', v => { const p = lee(v); if (!p) { if (v === null && C.listo) cerradoCel(); return; } C.listo = true; if (p.v > VER && recarga(p.v)) return; alPub(p); });
+  R.on('priv/' + me, v => { C.priv = lee(v); pintaCel(); });
+  R.get('sus/' + me).then(v => { C.sus = v || ''; pintaCel(); }).catch(() => {});
+}
+function recarga(v) { const r = QS.get('r'); if (r && +r.split('.')[0] >= v) return false; QS.set('r', v + '.' + Date.now() % 1e6); location.replace(location.pathname + '?' + QS.toString() + location.hash); return true; }
+function alPub(p) {
+  const a = C.pub; C.pub = p;
+  if (!a || a.step !== p.step || a.ph !== p.ph) {
+    C.sel = null; C.sent = null; C.miVoto = null; clearTimeout(C.sentT);
+    if (p.ph === 'roles' && (!a || a.ph !== 'roles')) { C.visto = false; C.sus = ''; }
+    const me = C.me, yo = p.pl && p.pl[me];
+    if (yo && yo.al !== 0 && ((p.ph === 'vote') || (p.host === me && ['nominate', 'hostDiscard', 'vetoAsk', 'power'].indexOf(p.ph) >= 0) || (p.dj === me && p.ph === 'djPlay') || p.ph === 'roles')) vib([60, 40, 60]);
+    if (p.ph === 'pdone' && p.pw === 'dormir' && p.pt === me) vib(400);
+    muestraRol(false);
+  }
+  pintaCel();
+}
+function sacado() { const code = C.code; celSal(true); guarda('yo-' + code, null); cel(code, t('sacado')); }      /* si el cuarto ya no existe, cel() avisa que se cerró */
+function cerradoCel() { celSal(true); mal(t('cerrado')); }
+function celSal(sinAviso) {
+  const R = C.R, me = C.me; C.vez++; if (!R) return; clearTimeout(C.sentT);
+  if (me && !sinAviso) { R.noSalir('people/' + me + '/on'); if (C.yo) R.set('people/' + me + '/on', false); } else if (me) R.noSalir('people/' + me + '/on');
+  R.cierra(); C.R = null; C.yo = null; C.priv = null; C.listo = false; soltar();
+}
+
+/* ---------- lo que se ve ---------- */
+function rolHTML() {
+  const p = C.pub, v = C.priv; if (!p || !v || !p.pl || !p.pl[C.me] || !v.r) return '';
+  let x = '<div class="rk r' + v.r + '">' + rolCarta(v.r, 'xl') + '<p>' + T('d' + v.r) + '</p>';
+  if (v.r === 'a') { x += '<p class="mate"><small>' + T('tuMero') + '</small>' + quien(p.pl[v.mero]) + '</p>'; if (v.mates.length) x += '<p class="mate"><small>' + T(v.mates.length > 1 ? 'tusComps' : 'tusComp') + '</small>' + v.mates.map(id => quien(p.pl[id])).join('') + '</p>'; }
+  if (v.r === 'm') x += v.mates.length ? '<p class="mate"><small>' + T('tuAgua') + '</small>' + v.mates.map(id => quien(p.pl[id])).join('') + '</p>' : '<p class="mate">' + T('noSabes') + '</p>';
+  return x + '<small class="suelta">' + T('soltar') + '</small></div>';
+}
+function muestraRol(on) {
+  const k = $('#peek'); if (!k) return;
+  if (on) { const h = rolHTML(); if (!h) return; k.innerHTML = h; k.hidden = false; if (C.pub.ph === 'roles') C.visto = true; }
+  else if (!k.hidden) { k.hidden = true; k.innerHTML = ''; pintaCel(); }
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#hold')) { e.preventDefault(); muestraRol(true); } });
+['pointerup', 'pointercancel', 'blur'].forEach(ev => addEventListener(ev, () => muestraRol(false)));
+document.addEventListener('visibilitychange', () => { if (document.hidden) muestraRol(false); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#hold, #peek')) e.preventDefault(); });
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.id === 'hold' && !e.repeat) { e.preventDefault(); muestraRol(true); } });
+document.addEventListener('keyup', e => { if (e.target.id === 'hold') muestraRol(false); });
+
+function pintaCel() {
+  if (!C.R || !$('#cd')) return; const p = C.pub, me = C.me, yo = p && p.pl && p.pl[me], enJuego = !!(p && yo && JUEGO.indexOf(p.ph) >= 0 && C.priv && C.priv.r);
+  CONF = ''; const h = celHTML(); if (h !== C.html) { C.html = h; $('#cd').innerHTML = h; }
+  if (C.conf !== CONF) { C.conf = CONF; $('#cx').innerHTML = CONF; }
+  const f = $('#cf'), b = $('#hold'), ver = enJuego && p.ph === 'roles' && !yo.rd;
+  f.hidden = !enJuego || p.ph === 'over'; $('#ce').dataset.rol = ver ? 'ver' : ''; const tx = '👁 ' + t('manten'); if (b.textContent !== tx) b.textContent = tx;
+}
+let CONF = '';
+function celHTML() {
+  const p = C.pub, me = C.me; if (!p) return '<section class="tj"><div class="spin"></div><p>' + T('sinTv') + '</p></section>';
+  const pl = p.pl || {}, yo = pl[me], per = yo || C.yo || {n: ''}, N = id => esc(pl[id] ? pl[id].n : ''), host = p.host === me, dj = p.dj === me, juego = JUEGO.indexOf(p.ph) >= 0;
+  const o = {h: N(p.host), d: N(p.dj || p.nom), x: N(p.pt)}, pv = C.priv && C.priv.step === p.step ? C.priv : {}, env = C.sent && C.sent.k === p.step;
+  const btn = (a, txt, cls) => '<button class="btn ' + (cls || 'go') + '" data-a="' + a + '"' + (env ? ' disabled' : '') + '>' + (env ? T('enviado') : txt) + '</button>';
+  let x = '<header class="ce-top"><span class="yo">' + av(per) + '<b>' + esc(per.n) + '</b>' + (juego && yo && p.ph !== 'over' && p.ph !== 'roles' ? (host ? '<i>👑</i>' : dj ? '<i>🎧</i>' : '') : '') + '</span><span class="cu">' + T('cuarto', {c: C.code}) + '</span><button class="ib" data-a="reglas">' + T('reglas') + '</button><button class="ib" data-a="lang">' + (LANG === 'en' ? 'ES' : 'EN') + '</button></header>' + (C.red ? '' : '<p class="off">' + T('sinred') + '</p>');
+  const soyVip = p.vip === me;
+
+  if (p.ph === 'lobby') {
+    const n = p.ord.length;
+    if (C.yo && C.yo.out) return x + '<section class="tj"><em class="ico">🪑</em><h2>' + T('banca') + '</h2><p>' + T('bancaB') + '</p></section>';
+    return x + '<section class="tj"><h2>' + T('dentro', {n: per.n}) + '</h2><p>' + T('espera') + '</p><div class="lst">' + p.ord.map(id => '<span>' + av(pl[id]) + '<b>' + N(id) + '</b></span>').join('') + '</div>'
+      + (soyVip ? '<p class="mut">' + T('vip') + '</p><button class="btn go" data-a="cmd" data-x="start"' + (n >= 5 && n <= 10 ? '' : ' disabled') + '>' + T('empezar') + '</button>' : '')
+      + (n < 5 ? '<p class="mut">' + (5 - n === 1 ? T('falta1') : T('faltan', {k: 5 - n})) + '</p>' : n > 10 ? '<p class="mut">' + T('sobran', {n: n}) + '</p>' : '') + '</section>';
+  }
+  if (p.ph === 'intro') { const s = slTxt(p.i, p);
+    return x + '<section class="tj"><em class="ico">📺</em><h2>' + T('miraTv') + '</h2><div class="slm"><small>' + (p.i + 1) + ' / ' + SL.length + '</small><b>' + esc(s.t) + '</b><p>' + esc(s.b) + '</p></div>' + (soyVip ? '<button class="btn" data-a="cmd" data-x="skip">' + T('saltar') + ' ⏭</button>' : '') + (yo ? '' : '<p class="mut">' + T('bancaB') + '</p>') + '</section>'; }
+  if (!yo) return x + '<section class="tj"><em class="ico">👀</em><h2>' + T(C.yo && C.yo.out ? 'banca' : 'viendo') + '</h2><p>' + T('bancaB') + '</p></section>' + marcador(p);
+  if (!C.priv || !C.priv.r) return x + '<section class="tj"><div class="spin"></div></section>';
+
+  x += p.ph === 'roles' || p.ph === 'over' ? '' : marcador(p);
+  const vivo = yo.al !== 0, sel = C.sel;
+  if (!vivo && p.ph !== 'over') x += '<section class="tj zz"><h2>😴 ' + T('teDurmieron') + '</h2><p>' + T('dormidoB') + '</p><button class="btn" data-a="ronca">' + T('roncar') + ' 💤</button></section>';
+  const lista = (ids, ok, por) => '<div class="ops">' + ids.map(id => { const si = ok.indexOf(id) >= 0; return '<button class="op' + (sel === id ? ' sel' : '') + '" data-a="sel" data-x="' + id + '"' + (si && !env ? '' : ' disabled') + '>' + av(pl[id]) + '<b>' + N(id) + '</b>' + (si ? '' : '<i>' + por(id) + '</i>') + '</button>'; }).join('') + '</div>';
+  const otros = p.ord.filter(id => id !== me);
+  switch (p.ph) {
+    case 'roles': x += yo.rd ? '<section class="tj"><em class="ico">✅</em><h2>' + T('listoEsp') + '</h2></section>'
+      : '<section class="tj tu"><h2>' + T('rolSecreto') + '</h2><p>' + T('nadieVea') + '</p><button class="btn go" data-a="ready"' + (C.visto && !env ? '' : ' disabled') + '>' + (C.visto ? T('yaVi') : T('primeroMira') + ' 👇') + '</button></section>'; break;
+    case 'nominate': x += host
+      ? '<section class="tj tu"><h2>👑 ' + T('eresAnf') + '</h2><p>' + T('eligeDj') + '</p>' + lista(otros, p.elig, id => T(!pl[id].al ? 'dormido' : id === p.ld ? 'fueDj' : 'fueAnf')) + '</section>' + (sel && p.elig.indexOf(sel) >= 0 ? (CONF = btn('nom', T('proponer', {n: pl[sel].n})), '') : '')
+      : '<section class="tj">' + av(pl[p.host], 'xl') + '<h2>' + T('eligiendo', o) + '</h2>' + (vivo ? '<p>' + T('convence') + '</p>' : '') + '</section>'; break;
+    case 'vote': { const mv = C.miVoto && C.miVoto.k === p.step ? C.miVoto.v : pv.vote;
+      x += '<section class="tj' + (vivo ? ' tu' : '') + '"><p class="mut">' + T('propone', o) + '</p><div class="duo2">' + av(pl[p.host], 'xl') + '<span>➜</span>' + av(pl[p.nom], 'xl') + '</div><h2>' + T('vaDe', o) + '</h2>' + (p.bad >= Eng.MERO ? '<p class="warn">' + T('ojoMero', {b: p.bad, d: o.d}) + '</p>' : '')
+        + (vivo ? '<div class="vot"><button class="vb si' + (mv === 1 ? ' on' : '') + '" data-a="vote" data-x="1">' + T('va') + '</button><button class="vb no' + (mv === 0 ? ' on' : '') + '" data-a="vote" data-x="0">' + T('nel') + '</button></div>' + (mv != null ? '<p class="mut">' + T('votaste', {v: t(mv ? 'va' : 'nel')}) + '</p>' : '') : '<p class="mut">' + T('noVotas') + '</p>') + '</section>'; break; }
+    case 'voted': x += '<section class="tj"><h2 class="' + (p.res.ok ? 'bien' : 'malo') + '">' + (p.res.ok ? T('paso', o) : T('noPaso')) + '</h2><p>' + T('votos', {y: p.res.y.length, n: p.res.n.length}) + '</p></section>'; break;
+    case 'hostDiscard': x += host && pv.hand
+      ? '<section class="tj tu"><h2>' + T('sacaste') + '</h2><p>' + T('tira', o) + '</p><div class="cts3">' + pv.hand.map((c, i) => '<button class="cbt' + (sel === i ? ' sel' : '') + '" data-a="seli" data-x="' + i + '"' + (env ? ' disabled' : '') + '>' + carta(c) + '</button>').join('') + '</div>' + (sel != null ? btn('disc', T('tirar') + ' 🗑️') : '') + '<p class="mut">' + T('nadieVea') + '</p></section>'
+      : '<section class="tj"><div class="mano m3">' + carta('?') + carta('?') + carta('?') + '</div><h2>' + (dj ? T('tePasan') : T('escoge', o)) + '</h2><p>' + T('silencio') + '</p></section>'; break;
+    case 'djPlay': x += dj && pv.pass
+      ? '<section class="tj tu"><h2>' + T('tePasaron') + '</h2><p>' + T('pon') + '</p>' + (p.vno ? '<p class="warn">' + T('vetoNeg') + '</p>' : '') + '<div class="cts3">' + pv.pass.map((c, i) => '<button class="cbt' + (sel === i ? ' sel' : '') + '" data-a="seli" data-x="' + i + '"' + (env ? ' disabled' : '') + '>' + carta(c) + '</button>').join('') + '</div>' + (sel != null ? btn('play', T('poner') + ' 🔊') : '') + (p.veto && !p.vno ? '<button class="btn" data-a="veto"' + (env ? ' disabled' : '') + '>🙅 ' + T('ninguna') + '</button>' : '') + '<p class="mut">' + T('nadieVea') + '</p></section>'
+      : '<section class="tj"><div class="mano m2">' + carta('?') + carta('?') + '</div><h2>' + T('djEscoge', o) + '</h2><p>' + T('silencio') + '</p></section>'; break;
+    case 'vetoAsk': x += host
+      ? '<section class="tj tu"><em class="ico">🙅</em><h2>' + T('pideCambio', o) + '</h2><p>' + T('vetoQ') + '</p><div class="dos"><button class="btn go" data-a="vans" data-x="1"' + (env ? ' disabled' : '') + '>' + T('vetoSi') + '</button><button class="btn" data-a="vans" data-x="0"' + (env ? ' disabled' : '') + '>' + T('vetoNo') + '</button></div></section>'
+      : '<section class="tj"><em class="ico">🙅</em><h2>' + (dj ? T('vetoEsp') : T('vetoTv', o)) + '</h2></section>'; break;
+    case 'vetoed': x += '<section class="tj"><em class="ico">🗑️</em><h2>' + T('vetoHecho') + '</h2></section>'; break;
+    case 'played': x += '<section class="tj p' + p.last.c + '"><div class="rev">' + carta(p.last.c, 'gr') + '</div><h2>' + T(p.last.c === 'R' ? 'sonoR' : 'sonoA') + '</h2><p>' + (p.last.caos ? T('caos') : T(p.last.c === 'R' ? 'sonoRb' : 'sonoAb')) + '</p></section>'; break;
+    case 'power': if (!host) { x += '<section class="tj"><em class="ico">' + PW[p.pw] + '</em><h2>' + T('p' + p.pw) + '</h2><p>' + T('t' + p.pw, o) + '</p></section>'; break; }
+      x += '<section class="tj tu"><em class="ico">' + PW[p.pw] + '</em><h2>' + T('poder') + ': ' + T('p' + p.pw) + '</h2><p>' + T('x' + p.pw) + '</p>'
+        + (p.pw === 'espiar' ? (pv.pk ? '<div class="cts3 ver">' + pv.pk.map((c, i) => '<span class="cbt"><small>' + (i + 1) + 'º</small>' + carta(c) + '</span>').join('') + '</div>' + btn('ack', T('visto')) + '<p class="mut">' + T('nadieVea') + '</p>' : '')
+          : lista(otros.filter(id => pl[id].al), p.blancos, () => T('yaChis')) + (sel && p.blancos.indexOf(sel) >= 0 ? (CONF = btn('pick', T('elegir', {n: pl[sel].n})), '') : '')) + '</section>'; break;
+    case 'pshow': x += host && pv.ck
+      ? '<section class="tj tu"><em class="ico">👀</em><p>' + T('esDe', {n: N(pv.ck.x)}) + '</p><h2 class="eq e' + pv.ck.t + '">' + T(pv.ck.t === 'f' ? 'eqf' : 'eqa') + '</h2><p>' + T('tuDecides') + '</p>' + btn('ack', T('visto')) + '</section>'
+      : '<section class="tj"><em class="ico">👀</em><h2>' + T('yaSabe', o) + '</h2></section>'; break;
+    case 'pdone': x += p.pw === 'dormir' ? '<section class="tj"><em class="ico">💤</em><h2>' + T('durmio', o) + '</h2><p>' + T('noEra') + '</p></section>' : '<section class="tj"><em class="ico">👉</em><h2>' + T('dedazoHecho', o) + '</h2></section>'; break;
+    case 'over': { const f = p.win.t === 'f', gane = (yo.r === 'f') === f;
+      x += '<section class="tj ' + (f ? 'wf' : 'wa') + '"><em class="ico">' + (f ? '🎉' : '😴') + '</em><h2>' + T(f ? 'ganaF' : 'ganaA') + '</h2><p>' + T('w' + p.win.w) + '</p><p class="res2 ' + (gane ? 'bien' : 'malo') + '">' + T(gane ? 'ganaste' : 'perdiste') + '</p><div class="fin2">' + p.ord.map(id => '<span class="r' + pl[id].r + '">' + av(pl[id]) + '<b>' + N(id) + '</b><i>' + esc(rolNom(pl[id].r)) + '</i></span>').join('') + '</div><p class="mut">' + T('esperaOtra') + '</p></section>'; break; }
+  }
+  /* lo que dices que te tocó, para el historial de la tele */
+  const L = p.last;
+  if (L && !L.caos && (L.h === me || L.d === me) && p.ph !== 'over' && p.ph !== 'roles') {
+    const e = p.hist.filter(z => z.k === 'ok' && z.r === L.r)[0], soyH = L.h === me, dicho = e ? (soyH ? e.hc : e.dc) : '';
+    if (e && dicho === undefined) x += '<section class="tj cl"><p><b>' + T('dices') + '</b> ' + T('seVale') + '</p><div class="clo">' + (soyH ? ['RRR', 'RRA', 'RAA', 'AAA'] : ['RR', 'RA', 'AA']).map(c => '<button data-a="claim" data-x="' + c + '">' + minis(c) + '</button>').join('') + '<button data-a="claim" data-x="">' + T('noDigo') + '</button></div></section>';
+    else if (dicho) x += '<p class="dij">' + T('dijiste', {x: ''}) + ' ' + minis(dicho) + '</p>';
+  }
+  if (vivo && ['nominate', 'vote', 'voted', 'hostDiscard', 'djPlay', 'vetoAsk', 'vetoed', 'played', 'power', 'pshow', 'pdone'].indexOf(p.ph) >= 0)
+    x += '<section class="chs"><p><b>👉 ' + T('chismografo') + '</b> ' + T('chismoQ') + '</p><div class="chl">' + otros.filter(id => pl[id].al).map(id => '<button class="' + (C.sus === id ? 'on' : '') + '" data-a="sus" data-x="' + id + '" aria-pressed="' + (C.sus === id) + '">' + av(pl[id]) + '<b>' + N(id) + '</b></button>').join('') + '</div></section>';
+  return x;
+}
+const marcador = p => p.good == null ? '' : '<div class="ce-mini"><span>🎉 ' + p.good + '/' + Eng.GR + '</span><span>🌙 ' + p.bad + '/' + Eng.GA + '</span><span>🔀 ' + p.fails + '/3</span><span>' + T('ronda', {r: p.rnd}) + '</span></div>';
+
+/* ---------- botones del celular ---------- */
+function manda(tp, x, callado) {
+  const p = C.pub; if (!p || !C.R) return; const a = {t: tp, k: p.step, g: p.g || '', i: Date.now()}; if (x !== undefined && x !== null) a.x = x;
+  if (!callado) { C.sent = {k: p.step}; clearTimeout(C.sentT); C.sentT = setTimeout(() => { C.sent = null; pintaCel(); }, 3500); }
+  C.R.set('act/' + C.me, a);
+}
+const CA = {
+  sel(x) { C.sel = x; }, seli(x) { C.sel = +x; },
+  nom: () => manda('nom', C.sel), disc: () => manda('disc', C.sel), play: () => manda('play', C.sel), pick: () => manda('pick', C.sel),
+  vote(x) { C.miVoto = {k: C.pub.step, v: +x}; manda('vote', x === '1', true); vib(25); },
+  veto: () => manda('veto'), vans: x => manda('vans', x === '1'), ack: () => manda('ack'), ready: () => manda('ready'),
+  cmd(x) { C.R.set('act/' + C.me, {t: 'cmd', x: x, i: Date.now()}); },
+  claim(x) { if (C.pub.last) C.R.set('clm/' + C.me, {r: C.pub.last.r, x: x, g: C.pub.g || '', i: Date.now()}); },
+  sus(x) { C.sus = C.sus === x ? '' : x; C.R.set('sus/' + C.me, C.sus || null); },
+  ronca() { const n = Date.now(); if (n - C.zzT < 2500) return; C.zzT = n; C.R.set('fx/' + C.me, n); vib(80); },
+  reglas: () => abreReglas(),
+  lang() { idioma(LANG === 'en' ? 'es' : 'en'); C.html = ''; C.conf = '-'; },
+  soy(x) { C.me = x; guarda('yo-' + C.code, x); dentro(); }
+};
+
+/* ---------- inicio y rutas: #tele1234 es la pantalla grande, #1234 es un celular ---------- */
+function esperar(txt) { app.innerHTML = '<main class="msg"><div class="spin"></div><p>' + esc(txt) + '</p></main>'; }
+function mal(txt, otraVez) { app.innerHTML = '<main class="msg"><h1 class="logo">Agua<span>fiestas</span></h1><p class="err" role="alert">' + esc(txt) + '</p>' + (otraVez ? '<button class="btn go" data-a="otravez">' + T('reintentar') + '</button>' : '') + '<a class="btn" href="#">' + T('volver') + '</a></main>'; }
+function inicio(err) {
+  app.innerHTML = '<main class="ent hm"><div class="lang" role="group" aria-label="Idioma"><button data-a="es" aria-pressed="' + (LANG !== 'en') + '">Español</button><button data-a="en" aria-pressed="' + (LANG === 'en') + '">English</button></div>'
+    + '<h1 class="logo">Agua<span>fiestas</span></h1><p class="lead">' + T('lema') + '</p>'
+    + '<button class="btn go" data-a="crea">📺 ' + T('abrirTv') + '</button>'
+    + '<form id="fc"><input id="cc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="' + T('codigo') + '" placeholder="' + T('codigo') + '"><button class="btn">' + T('entrar') + '</button></form><p class="err" role="alert">' + esc(err || '') + '</p>'
+    + '<ol><li>' + T('h1') + '</li><li>' + T('h2') + '</li><li>' + T('h3') + '</li></ol>'
+    + '<p class="pie"><button class="lk" data-a="reglas">' + T('leer') + '</button><a class="lk" href="../">' + T('todas') + '</a></p></main>';
+  $('#fc').addEventListener('submit', e => { e.preventDefault(); const v = $('#cc').value.replace(/\D/g, ''); if (v.length === 4) location.hash = v; else $('#cc').focus(); });
+}
+async function crea() {
+  esperar(t('preparando')); audio();
+  try {
+    for (let i = 0; i < 8; i++) {
+      const code = String(1000 + Math.floor(Math.random() * 9000)), R = await abre(code), c = await R.get('creado');
+      if (c && Date.now() - c < 864e5) { R.cierra(); continue; }
+      await R.todo({creado: Date.now()}); R.cierra(); location.hash = 'tele' + code; return;
+    }
+    throw new Error('red');
+  } catch (e) { mal(t('red'), true); }
+}
+function ruta() {
+  const m = /^(tele)?(\d{4})$/.exec(location.hash.slice(1));
+  tvSal(); celSal(); const d = $('#rgdlg'); if (d) d.remove();
+  if (!m) { C.vez++; return inicio(); }
+  if (m[1]) tele(m[2]); else cel(m[2]);
+}
+app.addEventListener('click', e => {
+  if (V.R) return tvClick(e);
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
+  if (a === 'crea') return crea(); if (a === 'otravez') return ruta(); if (a === 'tomar') return location.reload();
+  if (a === 'es' || a === 'en') { idioma(a); return inicio(); }
+  if (C.R && CA[a]) { CA[a](b.dataset.x); pintaCel(); return; }
+  if (a === 'reglas') abreReglas();
+});
+addEventListener('keydown', tvTecla);
+addEventListener('hashchange', ruta);
+if (window.AGUA_PRUEBA) window.AGUA_PRUEBA.x = {V: V, C: C, pinta: pinta, pintaCel: pintaCel, idioma: idioma};      /* solo existe en las pruebas locales */
+document.documentElement.lang = LANG;
+ruta();
+}
+</script>
+</body>
+</html>
