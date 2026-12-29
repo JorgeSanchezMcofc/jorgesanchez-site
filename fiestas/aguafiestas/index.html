@@ -308,7 +308,8 @@ body.es-tv{overflow:hidden}
 .hs{grid-column:1/3;display:flex;gap:calc(var(--u)*1);align-items:center;min-height:calc(var(--u)*3.2)}
 .hs-t{color:var(--mut);font-weight:800;font-size:calc(var(--u)*1.2);text-transform:uppercase;letter-spacing:.06em}
 .hs-l{display:flex;gap:calc(var(--u)*.6);overflow:hidden;flex:1;font-size:calc(var(--u)*1.2);justify-content:flex-end}
-.hs-l:has(>.mut){justify-content:flex-start}
+.hs-l{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 calc(var(--u)*3.5));mask-image:linear-gradient(90deg,transparent 0,#000 calc(var(--u)*3.5))}
+.hs-l:has(>.mut){justify-content:flex-start;-webkit-mask-image:none;mask-image:none}
 .hs-l .mut{font-weight:700}
 .he{display:inline-flex;align-items:center;gap:.35em;background:var(--pan);border-radius:999px;padding:.25em .8em;white-space:nowrap;font-weight:800;flex:none}
 .he s{text-decoration:none;color:var(--mut)}.he i{font-style:normal;color:var(--mut)}.he.no{opacity:.8}.he .cl{font-size:.88em;border-left:1px solid var(--line);padding-left:.5em}
