@@ -937,7 +937,7 @@ async function tele(code) {
   escribe(); pinta(); despues(); if (V.G.ph === 'intro') introReloj();
 }
 function alAct(a, pid) {
-  if (V.fuera || !a || typeof a !== 'object') return; const G = V.G;
+  if (V.fuera || !a || typeof a !== 'object' || !/^j[a-z0-9]{1,16}$/.test(pid)) return; const G = V.G;      /* solo jugadas de jugadores con un id como los que da esta página */
   if (a.t === 'cmd') {
     if (!V.live || pid !== elVip() || (V.cmd[pid] || 0) >= a.i) return; V.cmd[pid] = a.i;
     if (a.x === 'start' && G.ph === 'lobby') empieza(true); else if (a.x === 'skip' && G.ph === 'intro') arranca();
