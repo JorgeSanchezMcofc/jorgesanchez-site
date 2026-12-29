@@ -1211,6 +1211,7 @@ function pinta() {
   if (V.fuera) { V.modo = ''; mundo(); app.innerHTML = '<main class="msg">' + logo() + '<p>' + T('otraTele') + '</p><button class="btn go" data-a="tomar">' + T('usarEsta') + '</button></main>'; return; }
   if (!V.pub) V.pub = pubDe();
   if (V.modo !== modo || !$('#tv')) {
+    if (V.modo && V.modo !== modo) { V.menu = false; V.conf = ''; }      /* al pasar de la sala a la intro o a la partida, el menú no se queda abierto estorbando */
     V.modo = modo; V.html = {};
     app.innerHTML = '<div id="tv" class="tv tv-' + modo + '"><div class="fd" id="fd">' + (modo === 'game' ? fondo() : '') + '</div><header class="bar" id="bar"></header>' + (modo === 'lobby'
       ? '<main class="lb"><section class="lq"><h2>' + T('escanea') + '</h2><div id="qr" class="qr"></div><p class="url">' + T('oEntra') + '<b>' + donde() + '</b>' + T('conCodigo') + '</p><p class="cod">' + V.code + '</p></section><section class="lp" id="lp"></section></main>'
