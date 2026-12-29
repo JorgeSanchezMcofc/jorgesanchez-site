@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .qn{display:inline-flex;align-items:center;gap:.4em;font-weight:800}
 .reloj{display:inline-flex;align-items:center;gap:.3em;font:600 1.15em Fredoka,Nunito,sans-serif;background:var(--pan2);border-radius:999px;padding:.2em .9em;font-variant-numeric:tabular-nums}
 .reloj i{font-style:normal;min-width:2.3em;text-align:left}.reloj.poco{background:#8a2a2a;animation:late .9s ease-in-out infinite}
-.st .reloj.esq{align-self:flex-end;font-size:calc(var(--u)*2.2);margin-bottom:calc(var(--u)*-4.6)}      /* arriba a la derecha, sin gastar un renglón */
+.st .reloj.esq{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*1.7);font-size:calc(var(--u)*2.2)}      /* en la esquina de la escena, sin gastar un renglón */
 
 /* mensajes, inicio y entrada */
 .msg{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
@@ -282,7 +282,7 @@ body.es-tv{overflow:hidden}
 .gf{background:var(--pan2);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.6);display:grid;gap:calc(var(--u)*.3);font-size:calc(var(--u)*1.15);align-content:start}
 .gf b,.gf i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}.gf i{color:var(--acc);font-weight:800}
 .gf span{display:flex;gap:calc(var(--u)*.3);justify-content:center}.gf canvas{width:calc(var(--u)*7.5);height:calc(var(--u)*7.5);border-radius:calc(var(--u)*.6);min-width:0;flex:0 1 auto}
-.gfin.n3 .gf canvas{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6)}.gfin.n2 .gf canvas{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}
+.gfin.n3 .gf canvas{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6)}.gfin.n2 .gf canvas{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}.gfin.n1 .gf{font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.9)}.gfin.n1 .gf canvas{width:calc(var(--u)*10);height:calc(var(--u)*10)}
 .sc.gar.fin h2{font-size:calc(var(--u)*3.2)}
 /* Señalados */
 .barras{display:grid;gap:calc(var(--u)*.5);width:min(100%,calc(var(--u)*62))}
@@ -392,7 +392,7 @@ const TX = {
   listoEsp: ['Listo. Esperando a los demás.', 'Done. Waiting for the others.'], enviado: ['Enviado…', 'Sent…'], enviar: ['Enviar', 'Send'],
   faltanK: ['Faltan {k}', '{k} to go'], falta1K: ['Falta 1', '1 to go'], tiempo: ['Tiempo', 'Time'],
   escanea: ['Escanea para entrar', 'Scan to join'], oEntra: ['o entra a', 'or go to'], conCodigo: ['y escribe el código', 'and type the code'],
-  jugadores: ['Jugadores', 'Players'], deAa: ['de {a} a {b}', '{a} to {b}'], eligeJuego: ['Elige el juego', 'Pick the game'],
+  jugadores: ['Jugadores', 'Players'], deAa: ['de {a} a {b}', '{a} to {b}'], paraN: ['Para {a} a {b} jugadores.', 'For {a} to {b} players.'], eligeJuego: ['Elige el juego', 'Pick the game'],
   nadie: ['Todavía no entra nadie. Escaneen el QR con su celular.', 'Nobody has joined yet. Scan the QR with your phone.'],
   bot: ['+ Jugador de prueba', '+ Practice player'], botNota: ['Los de prueba juegan solos y al azar. Sirven para ensayar.', 'Practice players play by themselves at random. Good for a rehearsal.'],
   tocaBanca: ['Toca un nombre para mandarlo a la banca o regresarlo.', 'Tap a name to bench them or bring them back.'],
@@ -779,7 +779,8 @@ function pinta() {
 function ajusta() {
   const st = $('#st'), c = st && st.firstElementChild; if (!c) return; c.style.transform = ''; c.style.transformOrigin = '50% 0';
   const cs = getComputedStyle(st), pt = parseFloat(cs.paddingTop), fb = st.querySelector('.fin-b'), b = fb ? fb.offsetHeight + parseFloat(cs.paddingBottom) : 0;      /* b: lo que ocupan los botones del final */
-  const H = st.clientHeight - pt - parseFloat(cs.paddingBottom), alto = Math.max(c.offsetHeight, c.scrollHeight);
+  const H = st.clientHeight - pt - parseFloat(cs.paddingBottom); let alto = c.offsetHeight;      /* lo que mide la escena sin contar las animaciones de entrada */
+  for (const k of c.children) if (getComputedStyle(k).position !== 'absolute') alto = Math.max(alto, k.offsetTop + k.offsetHeight - c.offsetTop);
   if (!b && alto <= H + 1) return;
   const k = Math.max(.5, Math.min(1, (H - b) / alto)), y = ((H - b) - k * alto) / 2 - (c.offsetTop - pt);      /* centrada en el espacio libre, arriba de los botones */
   c.style.transform = 'translateY(' + y.toFixed(1) + 'px) scale(' + k.toFixed(3) + ')';
@@ -852,7 +853,7 @@ function abreReglas(id) {
 addEventListener('keydown', e => { if (e.key === 'Escape') { const d = $('#rgdlg'); if (d) d.remove(); } });
 
 /* ---------- dibujos (Garabatófono): trazos guardados como texto y vueltos a pintar a cualquier tamaño ---------- */
-const TINTAS = ['#fdf8ef', '#ff5fa2', '#f6c453', '#3ddc97', '#59d0ff', '#b06cff', '#ff7a59', '#17223f'], GROSOR = [10, 26];
+const TINTAS = ['#fdf8ef', '#ff5fa2', '#f6c453', '#3ddc97', '#59d0ff', '#b06cff', '#ff7a59', '#17223f'], GROSOR = [12, 28];
 const MED = {};
 function pintaTrazos(cv, txt) {
   const x = cv.getContext('2d'), w = cv.width, k = w / 1000; x.clearRect(0, 0, w, w); x.fillStyle = '#17223f'; x.fillRect(0, 0, w, w); x.lineCap = 'round'; x.lineJoin = 'round';
@@ -1507,13 +1508,13 @@ const tarj = (ico, h2, cuerpo, cls) => '<section class="tj' + (cls ? ' ' + cls :
   textos({
     snQuien: ['¿Quién es más probable que', 'Who is most likely to'],
     snVotaB: ['Señala en tu cel a quien tú creas. No se vale votar por ti.', 'Point on your phone at whoever you think. You cannot vote for yourself.'],
-    snSenalar: ['Señalar a {n}', 'Point at {n}'], snVotos: ['{k} votos', '{k} votes'], snVoto1: ['1 voto', '1 vote'],
+    snSenalar: ['Señalar a {n}', 'Point at {n}'],
     snMas: ['El más señalado: {n}', 'Most pointed at: {n}'], snMasV: ['Empate entre {n}', 'A tie between {n}'], snNadie: ['Nadie votó', 'Nobody voted'],
     snPunto: ['+1 para quienes le atinaron a la mayoría', '+1 for everyone who matched the majority'],
     snAtin: ['Fuiste con la mayoría: +1', 'You matched the majority: +1'], snNoAtin: ['Esta vez no fuiste con la mayoría', 'You did not match the majority this time'], snNoVoto: ['No alcanzaste a votar', 'You did not vote in time'],
-    snATi: ['A ti te señalaron {k}', '{k} pointed at you'], snATi0: ['Nadie te señaló', 'Nobody pointed at you'],
-    snFin: ['Los premios de la noche', 'Tonight’s awards'], snMasSen: ['El más señalado', 'Most pointed at'], snConoce: ['Quien mejor conoce al grupo', 'Knows the group best'], snVeces: ['{k} veces', '{k} times'],
-    snTuFin: ['Te señalaron {k} veces y sumaste {n} puntos', 'You were pointed at {k} times and scored {n} points']
+    snATi: ['A ti te señalaron {k} personas', '{k} people pointed at you'], snATi1: ['A ti te señaló 1 persona', '1 person pointed at you'], snATi0: ['Nadie te señaló', 'Nobody pointed at you'],
+    snFin: ['Los premios de la noche', 'Tonight’s awards'], snMasSen: ['El más señalado', 'Most pointed at'], snConoce: ['Quien mejor conoce al grupo', 'Knows the group best'], snVeces: ['Votos recibidos: {k}', 'Votes received: {k}'],
+    snTuFin: ['Votos que recibiste: {k} · Puntos: {n}', 'Votes you received: {k} · Points: {n}']
   });
   const preg = p => t('snQuien') + ' ' + L2(PACK[p.pk][p.q]) + '?', VISTAS = {fam: {}, pes: {}};
   const M = {
@@ -1577,7 +1578,7 @@ const tarj = (ico, h2, cuerpo, cls) => '<section class="tj' + (cls ? ' ' + cls :
         case 'vota': if (pv.voto != null) return tarj('✅', T('listoEsp'), '<p>' + esc(preg(p)) + '</p>');
           return tarj('', esc(preg(p)), c.lista(p.ord.filter(id => id !== me)) + (c.sel ? c.pie(c.btn('voto', T('snSenalar', {n: pl[c.sel].n}), 'sel')) : '') + c.reloj, 'tu preg');
         case 'res': { const r = p.res, k = r.c[me] || 0, si = r.g.indexOf(me) >= 0;
-          return tarj(si ? '🎯' : '👀', r.top.length === 1 ? T('snMas', {n: c.n(r.top[0])}) : r.top.length ? T('snMasV', {n: r.top.map(c.n).join(', ')}) : T('snNadie'), '<p>' + esc(preg(p)) + '</p><p class="res2 ' + (si ? 'bien' : '') + '">' + T(si ? 'snAtin' : pv.voto == null ? 'snNoVoto' : 'snNoAtin') + '</p><p>' + (k ? T('snATi', {k: k}) : T('snATi0')) + '</p>'); }
+          return tarj(si ? '🎯' : '👀', r.top.length === 1 ? T('snMas', {n: c.n(r.top[0])}) : r.top.length ? T('snMasV', {n: r.top.map(c.n).join(', ')}) : T('snNadie'), '<p>' + esc(preg(p)) + '</p><p class="res2 ' + (si ? 'bien' : '') + '">' + T(si ? 'snAtin' : pv.voto == null ? 'snNoVoto' : 'snNoAtin') + '</p><p>' + (k ? T(k === 1 ? 'snATi1' : 'snATi', {k: k}) : T('snATi0')) + '</p>'); }
         case 'over': return tarj('🏆', T('snFin'), '<p>' + T('snTuFin', {k: pl[me].rec, n: pl[me].pts}) + '</p>' + (p.win.indexOf(me) >= 0 ? '<p class="res2 bien">🧠 ' + T('snConoce') + '</p>' : '') + (p.mas.indexOf(me) >= 0 ? '<p class="res2 warn">👉 ' + T('snMasSen') + '</p>' : ''));
       }
       return '';
@@ -1594,7 +1595,7 @@ const tarj = (ico, h2, cuerpo, cls) => '<section class="tj' + (cls ? ' ' + cls :
     meEsta: ['Esta es la verdad', 'This is the truth'], meTuya: ['la tuya', 'yours'],
     meSabias: ['¡Escribiste la verdad! +3', 'You wrote the truth! +3'], meSabiasB: ['En esta ronda ya no votas. Pon cara de que no sabes nada.', 'You sit out this vote. Act like you know nothing.'],
     meVerdad: ['La verdad', 'The truth'], meDe: ['Mentira de {n}', 'Lie by {n}'], meCasa: ['Mentira de la casa', 'House lie'],
-    meTu: ['En esta ronda: +{k}', 'This round: +{k}'], meTu0: ['En esta ronda no sumaste', 'No points for you this round'], meCayeron: ['Con tu mentira cayeron {k}', 'Your lie fooled {k}'],
+    meTu: ['En esta ronda: +{k}', 'This round: +{k}'], meTu0: ['En esta ronda no sumaste', 'No points for you this round'], meCayeron: ['Tu mentira engañó a {k}', 'Your lie fooled {k}'],
     meAtin: ['Encontraste la verdad', 'You found the truth'], meCaiste: ['Caíste en la mentira de {n}', 'You fell for {n}’s lie'], meCaisteC: ['Caíste en una mentira de la casa', 'You fell for a house lie']
   });
   const votan = S => S.ord.filter(id => !S.sabe[id]), VISTAS = {es: {}, en: {}};
@@ -1694,7 +1695,7 @@ function mal(txt, otraVez) { app.innerHTML = '<main class="msg">' + logo() + '<p
 function inicio(err) {
   const jq = GAMES[QS.get('j')] ? QS.get('j') : '', j = GAMES[jq];
   app.innerHTML = '<main class="ent hm"><div class="lang" role="group" aria-label="Idioma"><button data-a="es" aria-pressed="' + (LANG !== 'en') + '">Español</button><button data-a="en" aria-pressed="' + (LANG === 'en') + '">English</button></div>'
-    + (j ? '<p class="jx big"><em>' + j.emoji + '</em></p><h1 class="logo">' + esc(L2(j.nom)) + '</h1><p class="lead">' + esc(L2(j.desc)) + ' ' + T('deAa', {a: j.min, b: j.max}) + ' ' + T('jugadores').toLowerCase() + '.</p>' : logo() + '<p class="lead">' + T('lema') + '</p>')
+    + (j ? '<p class="jx big"><em>' + j.emoji + '</em></p><h1 class="logo">' + esc(L2(j.nom)) + '</h1><p class="lead">' + esc(L2(j.desc)) + ' ' + T('paraN', {a: j.min, b: j.max}) + '</p>' : logo() + '<p class="lead">' + T('lema') + '</p>')
     + '<button class="btn go" data-a="crea">📺 ' + T('abrirTv') + '</button>'
     + '<form id="fc"><input id="cc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="' + T('codigo') + '" placeholder="' + T('codigo') + '"><button class="btn">' + T('entrar') + '</button></form><p class="err" role="alert">' + esc(err || '') + '</p>'
     + '<h2 class="hj">' + T('losJuegos') + '</h2><div class="hjs">' + ORDEN.map(id => { const g = GAMES[id]; return '<a class="hjc' + (id === jq ? ' on' : '') + '" href="?j=' + id + '"><em>' + g.emoji + '</em><span><b>' + esc(L2(g.nom)) + ' <small>' + g.min + '-' + g.max + '</small></b>' + esc(L2(g.desc)) + '</span></a>'; }).join('') + '</div>'
