@@ -1327,7 +1327,7 @@ function inicio(err) {
     + '<button class="btn go" data-a="crea">📺 ' + T('abrirTv') + '</button>'
     + '<form id="fc"><input id="cc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="' + T('codigo') + '" placeholder="' + T('codigo') + '"><button class="btn">' + T('entrar') + '</button></form><p class="err" role="alert">' + esc(err || '') + '</p>'
     + '<ol><li>' + T('h1') + '</li><li>' + T('h2') + '</li><li>' + T('h3') + '</li></ol>'
-    + '<p class="pie"><button class="lk" data-a="reglas">' + T('leer') + '</button><a class="lk" href="../">' + T('todas') + '</a></p></main>';
+    + '<p class="pie"><button class="lk" data-a="reglas">' + T('leer') + '</button><a class="lk" href="../#generales">' + T('todas') + '</a></p></main>';
   $('#fc').addEventListener('submit', e => { e.preventDefault(); const v = $('#cc').value.replace(/\D/g, ''); if (v.length === 4) location.hash = v; else $('#cc').focus(); });
 }
 async function crea() {

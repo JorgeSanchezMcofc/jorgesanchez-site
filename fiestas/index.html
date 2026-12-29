@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fiestas</title>
-<meta name="description" content="Juegos de fiesta para jugar en la tele con los celulares de todos: una pestaña por cada fiesta, Navidad y Año Nuevo.">
+<meta name="description" content="Juegos de fiesta para jugar en la tele con los celulares de todos: una pestaña para Año Nuevo, otra para Navidad y Generales para cualquier día.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#090d26">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* IDEA la puerta de las fiestas: una pestaña por fiesta, y adentro sus juegos
-   COLOUR cada pestaña trae su noche: Año Nuevo en azul medianoche con oro y rosa, Navidad en verde pino con oro y rojo
+   COLOUR cada pestaña trae su noche: Año Nuevo en azul medianoche con oro y rosa, Navidad en verde pino con oro y rojo, Generales en morado con oro y violeta
    TYPE Fredoka para títulos, Nunito para texto
    LAYOUT título, pestañas, y las tarjetas de los juegos: una columna en celular, dos o tres en pantalla ancha */
 :root{color-scheme:dark;--bg:#090d26;--pan:#141b47;--pan2:#1e2861;--ink:#fdf8ef;--mut:#b5bde0;--acc:#d42a78;--gold:#f6c453;--line:rgba(253,248,239,.16)}
 :root[data-tab=navidad]{--bg:#0b1f1a;--pan:#123a2e;--pan2:#1a4a3b;--mut:#b4cdc1;--acc:#c2282d}
+:root[data-tab=generales]{--bg:#130a2e;--pan:#211452;--pan2:#2f1e76;--mut:#c6bbf0;--acc:#7a4fe0}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -39,7 +40,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .tabs button{min-height:54px;padding:0 22px;border:0;border-radius:18px 18px 0 0;background:none;color:var(--mut);font:600 clamp(18px,2.6vw,24px) Fredoka,Nunito,sans-serif;cursor:pointer;margin-bottom:-2px;border-bottom:4px solid transparent}
 .tabs button[aria-selected=true]{color:var(--ink);background:var(--pan);border-bottom-color:var(--gold)}
 .grid{display:grid;gap:14px;margin-top:20px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}#p-generales{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
 .card{display:flex;flex-direction:column;gap:10px;background:var(--pan);border:1px solid var(--line);border-radius:24px;padding:12px 12px 16px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-3px);border-color:rgba(246,196,83,.65)}
 .card svg{width:100%;aspect-ratio:16/9;border-radius:16px;display:block}
@@ -50,8 +51,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 </style>
 <main class="wrap">
   <div class="top"><h1>Fies<span>tas</span></h1><div class="lang" role="group" aria-label="Idioma"><button data-lang="es" aria-pressed="true">Español</button><button data-lang="en" aria-pressed="false">English</button></div></div>
-  <p class="sub" data-en="Party games for the big screen, played from everyone's phone. One tab per party.">Juegos para la tele, jugados desde el celular de todos. Una pestaña por cada fiesta.</p>
-  <div class="tabs" role="tablist" aria-label="Fiestas"><button role="tab" id="t-anonuevo" data-tab="anonuevo" aria-controls="p-anonuevo" data-en="New Year">Año Nuevo</button><button role="tab" id="t-navidad" data-tab="navidad" aria-controls="p-navidad" data-en="Christmas">Navidad</button></div>
+  <p class="sub" data-en="Party games for the big screen, played from everyone's phone. One tab per party, plus one for any time of year.">Juegos para la tele, jugados desde el celular de todos. Una pestaña por cada fiesta y otra para los de todo el año.</p>
+  <div class="tabs" role="tablist" aria-label="Fiestas"><button role="tab" id="t-anonuevo" data-tab="anonuevo" aria-controls="p-anonuevo" data-en="New Year">Año Nuevo</button><button role="tab" id="t-navidad" data-tab="navidad" aria-controls="p-navidad" data-en="Christmas">Navidad</button><button role="tab" id="t-generales" data-tab="generales" aria-controls="p-generales" data-en="Any time">Generales</button></div>
 
   <section class="grid" id="p-anonuevo" role="tabpanel" aria-labelledby="t-anonuevo">
     <a class="card" href="../anonuevo/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#10173f"/><g stroke-linecap="round" stroke-width="5"><path d="M64 50l-18-14M64 50l-22 4M64 50l-6-22M64 50l14-16" stroke="#ff4f8b"/><path d="M262 44l18-14M262 44l22 4M262 44l6-22M262 44l-14-16" stroke="#9fe3ff"/><path d="M250 130l14-10M250 130l16 6M250 130l-4-16" stroke="#f6c453"/></g><circle cx="160" cy="92" r="64" fill="#f7f1e3" stroke="#f6c453" stroke-width="8"/><g stroke="#3a2f22" stroke-width="5"><path d="M160 38v11M160 135v11M106 92h11M203 92h11"/></g><path d="M160 92V48" stroke="#2a221a" stroke-width="8" stroke-linecap="round"/><path d="M160 92L155 42" stroke="#d42a78" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="92" r="6" fill="#d42a78"/></svg>
@@ -60,8 +61,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
       <h2 data-en="100 guests said">100 invitados dijeron</h2><p data-en="Men against women, in Spanish: guess what 100 party guests answered. Each team uses a phone as its buzzer.">Hombres contra mujeres: adivinen qué contestaron 100 invitados a la fiesta. Cada equipo usa un celular como botón.</p><span class="go" data-en="Open">Abrir</span></a>
     <a class="card" href="../anonuevo/#cuenta"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#10173f"/><g fill="#fff" opacity=".6"><circle cx="30" cy="30" r="2"/><circle cx="290" cy="40" r="2"/><circle cx="250" cy="150" r="2"/><circle cx="60" cy="140" r="2"/></g><text x="160" y="118" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="96" fill="#f6c453">10</text><text x="160" y="152" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="22" fill="#fdf8ef">9 · 8 · 7 · 6 …</text></svg>
       <h2 data-en="The real countdown">La cuenta regresiva de verdad</h2><p data-en="The real clock to midnight for the big screen, with fireworks at zero and a 20-second rehearsal.">El reloj de verdad para las 12 en la tele, con cohetes al llegar a cero y un ensayo de 20 segundos.</p><span class="go" data-en="Open">Abrir</span></a>
-    <a class="card" href="aguafiestas/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#17225e"/><path d="M0 0H150L172 180H0Z" fill="#3a1657"/><path d="M72 14v22" stroke="#fdf8ef" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="76" r="40" fill="#fdf8ef"/><g fill="none" stroke="#d42a78" stroke-width="3"><path d="M32 76h80M38 56h68M38 96h68"/><path d="M72 36v80M54 41c-10 22-10 48 0 70M90 41c10 22 10 48 0 70"/></g><g fill="#f6c453"><path d="M126 26l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M20 30l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g><path d="M258 30a44 44 0 1 0 32 66a36 36 0 0 1-32-66z" fill="#fdf3c4"/><g fill="#fdf8ef" font-family="Fredoka,sans-serif" font-weight="700"><text x="262" y="66" font-size="24">z</text><text x="282" y="48" font-size="16">z</text></g><text x="163" y="100" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="58" fill="#f6c453">?</text><g><circle cx="115" cy="150" r="13" fill="#ff7a59"/><circle cx="147" cy="150" r="13" fill="#b06cff"/><circle cx="179" cy="150" r="13" fill="#3ddc97"/><circle cx="211" cy="150" r="13" fill="#8fbcff"/></g></svg>
-      <h2>Aguafiestas</h2><p data-en="Secret roles for 5 to 10: some want the party to last and others secretly want everyone in bed. The TV is the board, each phone keeps a secret, and the arguing happens in person.">Roles secretos para 5 a 10: unos quieren que la fiesta dure y otros, en secreto, mandar a todos a dormir. La tele es el tablero, cada cel guarda un secreto y la discusión es en persona.</p><span class="go" data-en="Open">Abrir</span></a>
   </section>
 
   <section class="grid" id="p-navidad" role="tabpanel" aria-labelledby="t-navidad" hidden>
@@ -69,6 +68,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
       <h2>North Pole Arcade</h2><p data-en="Ten holiday games and a live party: up to 30 people join with a QR and compete from their phones.">Diez juegos navideños y fiesta en vivo: hasta 30 personas entran con un QR y compiten desde su celular.</p><span class="go" data-en="Open">Abrir</span></a>
     <a class="card" href="../navidad/100/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#0d2b22"/><path d="M0 164Q160 148 320 164V180H0Z" fill="#e8f1f5"/><rect x="70" y="78" width="180" height="88" rx="6" fill="#a35c2a" stroke="#fff" stroke-width="4"/><path d="M52 82L160 22L268 82Z" fill="#8a4a20"/><path d="M52 82L160 22L268 82" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g><rect x="84" y="94" width="70" height="26" rx="4" fill="#fff3cf"/><rect x="166" y="94" width="70" height="26" rx="4" fill="#4f2510"/><rect x="84" y="130" width="70" height="26" rx="4" fill="#4f2510"/><rect x="166" y="130" width="70" height="26" rx="4" fill="#fff3cf"/></g><g font-family="Fredoka,sans-serif" font-weight="700" font-size="19" text-anchor="middle" fill="#b3201f"><text x="119" y="114">31</text><text x="201" y="150">12</text></g><circle cx="34" cy="146" r="20" fill="#1a7a4a"/><circle cx="286" cy="146" r="20" fill="#c2282d"/></svg>
       <h2 data-en="100 elves said">100 duendes dijeron</h2><p data-en="Men against women, in Spanish: guess what 100 elves answered. Each team uses a phone as its buzzer.">Hombres contra mujeres: adivinen qué contestaron 100 duendes. Cada equipo usa un celular como botón.</p><span class="go" data-en="Open">Abrir</span></a>
+  </section>
+  <section class="grid" id="p-generales" role="tabpanel" aria-labelledby="t-generales" hidden>
     <a class="card" href="aguafiestas/"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#17225e"/><path d="M0 0H150L172 180H0Z" fill="#3a1657"/><path d="M72 14v22" stroke="#fdf8ef" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="76" r="40" fill="#fdf8ef"/><g fill="none" stroke="#d42a78" stroke-width="3"><path d="M32 76h80M38 56h68M38 96h68"/><path d="M72 36v80M54 41c-10 22-10 48 0 70M90 41c10 22 10 48 0 70"/></g><g fill="#f6c453"><path d="M126 26l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M20 30l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g><path d="M258 30a44 44 0 1 0 32 66a36 36 0 0 1-32-66z" fill="#fdf3c4"/><g fill="#fdf8ef" font-family="Fredoka,sans-serif" font-weight="700"><text x="262" y="66" font-size="24">z</text><text x="282" y="48" font-size="16">z</text></g><text x="163" y="100" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="58" fill="#f6c453">?</text><g><circle cx="115" cy="150" r="13" fill="#ff7a59"/><circle cx="147" cy="150" r="13" fill="#b06cff"/><circle cx="179" cy="150" r="13" fill="#3ddc97"/><circle cx="211" cy="150" r="13" fill="#8fbcff"/></g></svg>
       <h2>Aguafiestas</h2><p data-en="Secret roles for 5 to 10: some want the party to last and others secretly want everyone in bed. The TV is the board, each phone keeps a secret, and the arguing happens in person.">Roles secretos para 5 a 10: unos quieren que la fiesta dure y otros, en secreto, mandar a todos a dormir. La tele es el tablero, cada cel guarda un secreto y la discusión es en persona.</p><span class="go" data-en="Open">Abrir</span></a>
   </section>
@@ -83,7 +84,7 @@ const season = () => { const d = new Date(), m = d.getMonth(), n = d.getDate(); 
 function show(id, push) {
   if (!tabs.some(t => t.dataset.tab === id)) id = season();
   tabs.forEach(t => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('#p-' + t.dataset.tab).hidden = !on; });
-  document.documentElement.dataset.tab = id; $('meta[name=theme-color]').content = id === 'navidad' ? '#0b1f1a' : '#090d26';
+  document.documentElement.dataset.tab = id; $('meta[name=theme-color]').content = id === 'navidad' ? '#0b1f1a' : id === 'generales' ? '#130a2e' : '#090d26';
   if (push && location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
 }
 function lang() { document.documentElement.lang = LANG; document.querySelectorAll('[data-en]').forEach(e => { if (!e.dataset.es) e.dataset.es = e.textContent; e.textContent = e.dataset[LANG]; }); document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG))); }
