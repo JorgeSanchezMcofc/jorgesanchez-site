@@ -380,6 +380,7 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
 <body>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="../fiesta.js?v=1"></script>
 <script>
 {
 /* ---------- Sala de juegos: lo básico (constantes, guardado, idioma y textos comunes) ---------- */
@@ -448,7 +449,8 @@ const TX = {
   invitar: ['Código QR para entrar', 'QR code to join'], invitarB: ['Para quien llegó tarde. Entra en el siguiente juego.', 'For latecomers. They join the next game.'],
   enBanca: ['banca', 'bench'], prueba: ['prueba', 'practice'], sinSenal: ['sin señal', 'offline'], ajustes: ['Ajustes', 'Settings'],
   sigue: ['Seguir', 'Continue'], continuar: ['Continuar', 'Continue'], ya: ['Ya', 'Now'],
-  menu: ['Menú', 'Menu'], sonido: ['Sonido', 'Sound'], narrador: ['Narrador', 'Narrator'], si: ['sí', 'on'], no: ['no', 'off'],
+  menu: ['Menú', 'Menu'], sonido: ['Sonido', 'Sound'], musica: ['Música', 'Music'], cambiaVoz: ['Cambiar la voz', 'Change the voice'],
+  sinCO: ['Este navegador no trae voz colombiana. Abre esta pantalla en Microsoft Edge.', 'This browser has no Colombian voice. Open this screen in Microsoft Edge.'], narrador: ['Narrador', 'Narrator'], si: ['sí', 'on'], no: ['no', 'off'],
   destrabar: ['Destrabar', 'Unstick'], destrabarB: ['Si alguien se quedó sin cel, la tele juega su turno al azar.', 'If someone lost their phone, the TV plays their turn at random.'],
   terminar: ['Terminar juego', 'End game'], cerrarCuarto: ['Cerrar cuarto', 'Close room'], seguro: ['Toca otra vez para confirmar', 'Tap again to confirm'],
   otraTele: ['Este cuarto se abrió en otra pantalla. El juego sigue allá.', 'This room was opened on another screen. The game continues there.'], usarEsta: ['Usar esta pantalla', 'Use this screen'],
@@ -709,7 +711,8 @@ const PACK = {
 };
 
 /* ---------- sonido (sintetizado aquí mismo, sin archivos) y narrador ---------- */
-let AC = null, bus = null, MUDO = saca('snd') === 0, VOZ = saca('voz') !== 0;
+let AC = null, bus = null, MUDO = saca('snd') === 0, VOZ = saca('voz') !== 0, MUS = saca('mus') !== 0;
+const FI = window.Fiesta || null;      /* la música y la voz, en ../fiesta.js; sin ella el juego sigue, nada más que callado */
 function audio() {
   if (!AC) {
     try {
@@ -735,6 +738,9 @@ function ruido(t0, dur, vol, frec, q) {
   g.gain.setValueAtTime(vol || .1, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t);
 }
 const SFX = {
+  gallo() { [[62, 0, .16, 69], [69, .2, .14, 72], [71, .38, .2, 76], [76, .6, .75, 65]].forEach(x => { nota(x[0] + 7, x[1], x[2], 'sawtooth', .09, x[3] + 7); nota(x[0] + 7.2, x[1], x[2], 'square', .04, x[3] + 7); }); },
+  corte() { ruido(0, .32, .3, 1300, 2); nota(76, 0, .34, 'sawtooth', .1, 40); },
+  fanfarria() { [[67, 0], [67, .13], [67, .26], [72, .39]].forEach(x => [0, 4, 7].forEach(k => nota(x[0] + k, x[1], x[1] > .3 ? .8 : .12, 'sawtooth', .045))); ruido(.39, .5, .12, 5200, 1); },
   entra() { nota(72, 0, .1, 'triangle', .12); nota(79, .08, .16, 'triangle', .12); },
   tic() { nota(84, 0, .05, 'square', .05); },
   voto() { nota(67, 0, .07, 'triangle', .09); },
@@ -756,19 +762,18 @@ const sfx = k => { try { if (SFX[k]) SFX[k](); } catch (e) {} };
 let voces = [];
 function cargaVoces() { try { voces = speechSynthesis.getVoices() || []; } catch (e) { voces = []; } }
 try { cargaVoces(); speechSynthesis.addEventListener('voiceschanged', () => { cargaVoces(); try { if (V.R) pinta(); } catch (e) {} }); } catch (e) {}
-function vozDe() {
-  const pref = LANG === 'en' ? ['en-US', 'en-GB', 'en'] : ['es-MX', 'es-US', 'es-419', 'es'];
-  for (const p of pref) { const v = voces.filter(x => (x.lang || '').replace('_', '-').toLowerCase().indexOf(p.toLowerCase()) === 0)[0]; if (v) return v; }
-  return null;
-}
+const vocesDe = () => FI ? FI.voces(voces, LANG) : [];
+function vozDe() { const l = vocesDe(), g = saca('vz-' + LANG); return l.filter(v => v.voiceURI === g)[0] || l[0] || null; }
 const hayVoz = () => !!vozDe();
-function calla() { try { speechSynthesis.cancel(); } catch (e) {} }
-function di(txt) {
-  if (!VOZ || MUDO) return; const v = vozDe(); if (!v) return;
-  try {
-    speechSynthesis.cancel();
-    (String(txt).replace(/[“”"]/g, '').match(/[^.!?…:]+[.!?…:]*/g) || []).map(x => x.trim()).filter(Boolean).forEach(s => { const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = 1.02; u.pitch = 1; u.volume = 1; speechSynthesis.speak(u); });
-  } catch (e) {}
+function calla() { if (FI) FI.calla(); else try { speechSynthesis.cancel(); } catch (e) {} }
+function di(txt, animo) { if (!VOZ || MUDO || !FI) return; FI.di(vozDe(), txt, animo); }
+const azar = l => l[Math.floor(Math.random() * l.length)];
+const ha = (es, en, o) => azar(L2([es, en])).replace(/\{(\w)\}/g, (m, k) => o && o[k] != null ? o[k] : '');      /* una de varias frases, para que la voz no repita siempre lo mismo */
+/* la música del momento. Se llama en cada redibujo: si la pieza no cambió, no pasa nada */
+function ambiente() {
+  if (!FI) return; const G = V.G; if (!V.R || V.fuera || !G || MUDO || !MUS) return FI.para();
+  const m = G.ph === 'lobby' ? ['punchis', .5] : G.ph === 'intro' ? ['dj', .4] : J().mus ? J().mus(V.pub) : null; if (!m) return FI.para();
+  FI.toca(AC, bus, m[0], Object.assign({vol: m[1], prisa: () => !!(V.G && V.G.fin && V.G.fin - ahora() < 15000 * VEL)}, m[2]));      /* en los últimos 15 segundos la música se acelera */
 }
 
 /* ---------- el cuarto: rooms/sala<código>, en la misma base de datos que los otros juegos de fiestas ----------
@@ -878,7 +883,7 @@ const PORTADA = 6000;      /* lo que dura la portada de un juego que este cuarto
 function empieza() {      /* la intro completa sale la primera vez que el cuarto juega cada juego; después basta una portada de unos segundos */
   if (!cabe() || V.G.ph !== 'lobby') return; audio(); const rap = V.vi[V.G.j] ? 1 : 0; V.aj = false;
   V.G = {ph: 'intro', j: V.G.j, opt: V.G.opt, i: rap ? J().pasos.length - 1 : 0, rap: rap, list: lista()};
-  escribe(); pinta(); introReloj(); if (rap) di(L2(J().nom)); else introVoz();
+  escribe(); pinta(); introReloj(); if (rap) di(ha(['¡{n}! ¡Hágale pues!', '¡Vamos con {n}!'], ['{n}! Here we go!'], {n: L2(J().nom)}), 1); else introVoz();
 }
 function introReloj() {
   clearTimeout(V.it); if (V.fuera || V.G.ph !== 'intro') return; const i = V.G.i;
@@ -894,7 +899,7 @@ function arranca() {      /* empieza la partida del juego elegido */
 }
 function otra() { if (!cabe()) return aSala(); V.G = {ph: 'intro', j: V.G.j, opt: V.G.opt, i: 0, list: lista()}; arranca(); }
 function aSala() { clearTimeout(V.auto); clearTimeout(V.tfin); clearTimeout(V.it); calla(); V.G = {ph: 'lobby', j: V.G.j, opt: V.G.opt}; V.pv = {}; V.rail = {}; V.R.up({priv: null, med: null}); escribe(); pinta(); }
-async function cerrarCuarto() { clearTimeout(V.auto); clearTimeout(V.tfin); clearTimeout(V.it); calla(); const R = V.R; V.fuera = true; guarda('vi-' + V.code, null); if (R) { R.cierra(); await R.rm(''); } V.R = null; soltar(); document.body.classList.remove('es-tv'); location.hash = ''; }
+async function cerrarCuarto() { clearTimeout(V.auto); clearTimeout(V.tfin); clearTimeout(V.it); calla(); const R = V.R; V.fuera = true; guarda('vi-' + V.code, null); ambiente(); if (R) { R.cierra(); await R.rm(''); } V.R = null; soltar(); document.body.classList.remove('es-tv'); location.hash = ''; }
 function programa() { const G = V.G, lim = J().limite ? J().limite(G.S) : 0; G.fin = lim ? Math.round(ahora() + lim * 1000 * VEL) : 0; }
 function aplica(a) {
   const G = V.G; if (!G || G.ph !== 'game' || V.fuera) return false;
@@ -904,7 +909,7 @@ function aplica(a) {
   if (S1.step !== S0.step) voz(p0, V.pub); else if (a.by !== 'tv') sfx('voto');
   pinta(); despues(); return true;
 }
-function voz(p0, p1) { const j = J(); try { if (j.son) { const s = j.son(p0, p1); if (s) sfx(s); } if (j.voz) { const x = j.voz(p0, p1); if (x) setTimeout(() => di(x), 500 * VEL); } } catch (e) {} }
+function voz(p0, p1) { const j = J(); try { if (j.son) { const s = j.son(p0, p1); if (s) sfx(s); } if (j.voz) { const x = j.voz(p0, p1); if (x) { const k = V.G.gid + '.' + p1.step; setTimeout(() => { if (V.G && V.G.ph === 'game' && V.G.gid + '.' + V.pub.step === k) di(Array.isArray(x) ? x[0] : x, Array.isArray(x) ? x[1] : 0); }, 500 * VEL); } } } catch (e) {} }
 function despues() {      /* lo que la tele hace sola: avanzar pantallas, cortar el tiempo y mover a los jugadores de prueba */
   clearTimeout(V.auto); clearTimeout(V.tfin); const G = V.G; if (!G || G.ph !== 'game' || V.fuera) return; const S = G.S, k = S.step, j = J(), ms = j.auto ? j.auto(S) : 0;
   if (ms) V.auto = setTimeout(() => { if (V.G.ph === 'game' && V.G.S.step === k) aplica({by: 'tv', t: 'next'}); }, ms * VEL);
@@ -934,7 +939,7 @@ function menuHTML() {
   return '<div class="mn" role="menu">'
     + (G.ph === 'game' && G.S.ph !== 'over' ? opMenu('destrabar', T('destrabar'), T('destrabarB')) : '')
     + (G.ph === 'lobby' ? opMenu('bot', T('bot'), T('botNota')) + (gente().some(p => p.out) ? opMenu('limpia', T('limpia')) : '') : opMenu('qr', T('invitar'), T('invitarB')))
-    + opMenu('snd', T('sonido'), '', T(MUDO ? 'no' : 'si')) + (hayVoz() ? opMenu('voz', T('narrador'), '', T(VOZ ? 'si' : 'no')) : '') + opMenu('lang', LANG === 'en' ? 'Español' : 'English')
+    + opMenu('snd', T('sonido'), '', T(MUDO ? 'no' : 'si')) + (MUDO || !FI ? '' : opMenu('mus', T('musica'), '', T(MUS ? 'si' : 'no'))) + (hayVoz() ? opMenu('voz', T('narrador'), '', T(VOZ ? 'si' : 'no')) + (VOZ && !MUDO ? opMenu('cvoz', T('cambiaVoz'), LANG === 'es' && !vocesDe().some(FI.esCO) ? T('sinCO') : '', esc(FI.nomVoz(vozDe()))) : '') : '') + opMenu('lang', LANG === 'en' ? 'Español' : 'English')
     + (G.ph !== 'lobby' ? opMenu('terminar', V.conf === 'terminar' ? T('seguro') : T('terminar')) : '') + opMenu('cerrar', V.conf === 'cerrar' ? T('seguro') : T('cerrarCuarto')) + '</div>';
 }
 function barra() {
@@ -949,7 +954,8 @@ function barra() {
 }
 const reloj = () => '';      /* el reloj vive en la barra de arriba, siempre en el mismo lugar; las escenas ya no lo pintan */
 const autoBar = p => { const ms = J().auto(V.G.S); return ms ? '<button class="btn sig" data-a="next" data-k="' + p.step + '"><i class="fill" style="animation-duration:' + Math.round(ms * VEL) + 'ms"></i><span>' + T('sigue') + '</span></button>' : ''; };      /* un solo botón: se va llenando y, al llenarse, la tele sigue sola */
-function pinta() {
+function pinta() { dibuja(); ambiente(); }
+function dibuja() {
   if (!V.G) return; const G = V.G, modo = G.ph;
   if (V.fuera) { V.modo = ''; mundo(); app.innerHTML = '<main class="msg">' + logo() + '<p>' + T('otraTele') + '</p><button class="btn go" data-a="tomar">' + T('usarEsta') + '</button></main>'; return; }
   if (!V.pub) V.pub = pubDe();
@@ -1031,6 +1037,8 @@ const TVA = {
   tv(x, b) { aplica({by: 'tv', t: b.dataset.t, x: x}); },
   reglas: () => abreReglas(V.G.j), activar() { audio(); setTimeout(pinta, 250); },
   snd() { MUDO = !MUDO; guarda('snd', MUDO ? 0 : 1); if (MUDO) calla(); else { audio(); sfx('entra'); } return true; },
+  mus() { MUS = !MUS; guarda('mus', MUS ? 1 : 0); return true; },
+  cvoz() { const l = vocesDe(), i = l.indexOf(vozDe()), v = l[(i + 1) % l.length]; if (v) { guarda('vz-' + LANG, v.voiceURI); di(L2(['¡Quiubo, parce! ¡Así sueno yo!', 'Hi there! This is how I sound!']), 1); } return true; },
   voz() { VOZ = !VOZ; guarda('voz', VOZ ? 1 : 0); if (!VOZ) calla(); else introVoz(); return true; },
   lang() { idioma(LANG === 'en' ? 'es' : 'en'); V.modo = ''; calla(); escribe(); },      /* se avisa a los celulares: los que no han escogido idioma siguen al de la tele */
   menu() { V.menu = !V.menu; V.conf = ''; return true; },
@@ -1048,7 +1056,7 @@ function tvTecla(e) {
   if (G.ph === 'intro' && (e.key === 'Enter' || e.key === ' ' || e.key === 's' || e.key === 'S')) { e.preventDefault(); arranca(); }
   else if (G.ph === 'game' && J().auto(G.S) && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); aplica({by: 'tv', t: 'next'}); }
 }
-function tvSal() { if (V.R) V.R.cierra(); clearTimeout(V.auto); clearTimeout(V.tfin); clearTimeout(V.it); calla(); V.R = null; V.G = null; V.pub = null; V.modo = ''; soltar(); document.body.classList.remove('es-tv'); }
+function tvSal() { if (V.R) V.R.cierra(); clearTimeout(V.auto); clearTimeout(V.tfin); clearTimeout(V.it); calla(); V.R = null; V.G = null; V.pub = null; V.modo = ''; ambiente(); soltar(); document.body.classList.remove('es-tv'); }
 
 /* ---------- reglas: los pasos de la intro y los detalles de cada juego ---------- */
 function abreReglas(id) {
@@ -1334,15 +1342,17 @@ function celForma(f) {      /* enviar un texto: la regla del juego puede rechaza
     luz: p => ['dawn', 'day', 'vote', 'res'].indexOf(p.ph) >= 0 || (p.ph === 'over' && p.win !== 'b') ? 'dia' : '',      /* de día, toda la tele amanece */
     tira(p, id) { const q = p.pl[id], st = p.ph === 'roles' ? estado(1, q.rd) : estado((p.ph === 'night' || p.ph === 'vote') && q.al, p.hecho[id]);
       return q.r ? {st: st, cls: (q.al ? '' : 'dead ') + (p.ph === 'over' ? 'fin ' : '') + 'r' + q.r, tag: q.al ? '' : '👋', sub: T('pbR' + q.r), rol: 'r' + q.r, del: p.ph === 'over' ? (.4 + p.ord.indexOf(id) * .12).toFixed(2) : null} : {st: st}; },
-    son(p0, p1) { return p1.ph === 'night' ? 'arrullo' : p1.ph === 'dawn' ? (p1.noche.out ? 'duerme' : 'pasa') : p1.ph === 'vote' ? 'tic' : p1.ph === 'res' ? 'redoble' : p1.ph === 'over' ? (p1.win === 'p' ? 'ganaF' : p1.win === 'x' ? 'pasa' : 'ganaA') : ''; },
+    /* de día se discute en persona: la música queda apenas de fondo */
+    mus: p => p.ph === 'day' ? ['pensar', .22] : p.ph === 'vote' ? ['tension', .7] : p.ph === 'dawn' ? ['tension', .4, {seco: 1, tras: 2}] : p.ph === 'res' ? ['tension', .4] : p.ph === 'over' ? (p.win === 'b' ? ['vaquero', .9, {tras: 2.4}] : ['cumbia', .9, {tras: 1.4}]) : ['vaquero', p.ph === 'night' ? .8 : .5],
+    son(p0, p1) { return p1.ph === 'night' ? '' : p1.ph === 'dawn' ? 'gallo' : p1.ph === 'vote' ? 'tic' : p1.ph === 'res' ? 'redoble' : p1.ph === 'over' ? (p1.win === 'p' ? 'ganaF' : p1.win === 'x' ? 'pasa' : 'ganaA') : ''; },
     voz(p0, p) { const N = id => p.pl[id].n;
-      if (p.ph === 'roles') return t('pbRoles') + '. ' + t('pbRolesB');
-      if (p.ph === 'night') return t('pbNoche', {d: p.dia}) + '. ' + t('pbNocheB');
-      if (p.ph === 'dawn') return t('pbAman') + '. ' + (p.noche.out ? t('pbSeFue', {x: N(p.noche.out)}) + '. ' + t('pbEra', {r: t('pbR' + p.pl[p.noche.out].r)}) : t(p.noche.salvo ? 'pbSalvo' : 'pbTranq')) + '.';
-      if (p.ph === 'day') return t('pbDia', {d: p.dia}) + ' ' + t('pbDiaB');
-      if (p.ph === 'vote') return t('pbVota');
-      if (p.ph === 'res') return p.res.out ? t('pbCorren', {x: N(p.res.out)}) + '. ' + t('pbEra', {r: t('pbR' + p.pl[p.res.out].r)}) + '.' : t('pbNadie') + '.';
-      if (p.ph === 'over') return t(p.win === 'p' ? 'pbGanaP' : p.win === 'x' ? 'pbTablas' : 'pbGanaB'); return ''; },
+      if (p.ph === 'roles') return [ha(['¡Quiubo, pueblo! Miren su rol en el cel, y que nadie se asome.'], ['Welcome to town! Check your role on your phone, and do not let anyone peek.']), 1];
+      if (p.ph === 'night') return [ha(['Cae la noche en Pueblo Chico. Todos al cel, calladitos.', 'Otra noche en Pueblo Chico. Shhh. Los Bandidos andan sueltos.', 'Se apagan las luces. Todos a su cel, y ojo con los Bandidos.'], ['Night falls on Pueblo Chico. Everyone to your phones, quietly.', 'Another night in town. Shhh. The Bandits are out.']), -1];
+      if (p.ph === 'dawn') return [ha(['¡Amaneció, pueblo!', '¡Arriba, dormilones, que ya amaneció!'], ['Rise and shine, folks!']) + ' ' + (p.noche.out ? ha(['¡Ay, no! ¡{x} ya no está!', '¡Uy! ¡Corrieron a {x}!'], ['Oh no! {x} is gone!'], {x: N(p.noche.out)}) + ' ' + t('pbEra', {r: t('pbR' + p.pl[p.noche.out].r)}) + '.' : t(p.noche.salvo ? 'pbSalvo' : 'pbTranq') + '.'), 1];
+      if (p.ph === 'day') return [ha(['¡A discutir, pues! ¿Quién tiene cara de Bandido?', '¡Hablen ahora! ¿Quién durmió con las botas puestas?', '¡Aquí hay un mentiroso! ¡A discutir!'], ['Time to argue! Who looks like a Bandit?', 'Somebody here is lying! Talk it out!']), 1];
+      if (p.ph === 'vote') return [ha(['¡A votar! ¿A quién corremos del pueblo?', '¡Llegó la hora! ¡Voten, pues!'], ['Time to vote! Who are we running out of town?']), 1];
+      if (p.ph === 'res') return p.res.out ? [ha(['¡El pueblo corre a {x}!', '¡{x}, agarre sus maletas y chao!'], ['The town runs {x} out!'], {x: N(p.res.out)}) + ' ' + t('pbEra', {r: t('pbR' + p.pl[p.res.out].r)}) + '.', 1] : t('pbNadie') + '.';
+      if (p.ph === 'over') return [t(p.win === 'p' ? 'pbGanaP' : p.win === 'x' ? 'pbTablas' : 'pbGanaB'), 1]; return ''; },
     /* ----- celular ----- */
     toca: (p, me) => p.pl[me].al && (p.ph === 'night' || p.ph === 'vote' || p.ph === 'roles'),
     verPrimero: p => p.ph === 'roles',
@@ -1464,8 +1474,10 @@ function celForma(f) {      /* enviar un texto: la regla del juego puede rechaza
     },
     meta: p => p.r && p.ph !== 'over' ? t('rondaDe', {r: p.r, n: p.R}) : '',
     tira(p, id) { const q = p.pl[id], cap = p.cap.indexOf(id) >= 0; return {st: estado(p.ph === 'pista' ? cap : p.ph === 'adivina' && !cap, p.hecho[id]), cls: 'e' + q.eq, tag: cap && p.ph !== 'equipos' && p.ph !== 'over' ? '🧭' : '', sub: sig(q.eq) + ' ' + T(EQ[q.eq][1])}; },
-    son(p0, p1) { return p1.ph === 'pista' ? 'poder' : p1.ph === 'adivina' ? 'tic' : p1.ph === 'res' ? 'pasa' : p1.ph === 'over' ? 'ganaF' : ''; },
-    voz(p0, p) { return p.ph === 'equipos' ? t('ciEq') + '. ' + t('ciEqB') : p.ph === 'pista' ? t('rondaDe', {r: p.r, n: p.R}) + '. ' + t('ciPista') + '.' : p.ph === 'adivina' ? t('ciSol') + ': ' + p.pista[0] + '. ' + t('ciLuna') + ': ' + p.pista[1] + '. ' + t('ciAdivB') : p.ph === 'over' ? (p.win < 0 ? t('empate') : t('ciGana', {e: t(EQ[p.win][1])})) : ''; },
+    mus: p => p.ph === 'pista' ? ['pensar', .7] : p.ph === 'adivina' ? ['dj', .5] : p.ph === 'res' ? ['punchis', .6, {tras: 1.1}] : p.ph === 'over' ? ['punchis', 1, {tras: 1.6}] : ['punchis', .5],
+    son(p0, p1) { return p1.ph === 'pista' ? 'poder' : p1.ph === 'adivina' ? 'tic' : p1.ph === 'res' ? 'fanfarria' : p1.ph === 'over' ? 'ganaF' : ''; },
+    voz(p0, p) { return p.ph === 'equipos' ? [t('ciEq') + '. ' + t('ciEqB'), 1] : p.ph === 'pista' ? [ha(['¡Ronda {r}! Capitanes, piensen su pista. ¡Los demás, calladitos!', '¡Ronda {r}! ¡Capitanes, a lucirse con esa pista!'], ['Round {r}! Captains, think of your clue! Everyone else, quiet!'], {r: p.r}), 1]
+      : p.ph === 'adivina' ? [t('ciSol') + ': ¡' + p.pista[0] + '! ' + t('ciLuna') + ': ¡' + p.pista[1] + '! ' + ha(['¡Corran, busquen sus palabras!'], ['Go find your words!']), 1] : p.ph === 'res' ? [ha(['¡A ver cómo les fue!', '¡Uy, uy, uy! ¡Miren esos puntos!'], ['Let us see how you did!']), 1] : p.ph === 'over' ? [p.win < 0 ? t('empate') : t('ciGana', {e: t(EQ[p.win][1])}), 1] : ''; },
     /* ----- celular ----- */
     toca: (p, me) => (p.ph === 'pista' && p.cap.indexOf(me) >= 0) || (p.ph === 'adivina' && p.cap.indexOf(me) < 0),
     cel(p, pv, c) {
@@ -1579,9 +1591,14 @@ function celForma(f) {      /* enviar un texto: la regla del juego puede rechaza
     },
     meta: p => p.ph === 'over' ? '' : t('rondaDe', {r: p.r, n: p.R}),
     tira(p, id) { return {pts: p.pl[id].pts, mas: p.ph === 'res' && p.res.g[id] ? '+' + p.res.g[id] : '', st: p.ph === 'ver' ? estado(1, p.pl[id].rd) : p.ph === 'voto' ? estado(1, p.hecho[id]) : p.ph === 'adiv' ? estado(p.col === id, 0) : '', cls: (p.ph === 'preg' && (p.turno.a === id || p.turno.b === id) ? 'host ' : '') + (p.col === id ? 'dj' : ''), tag: p.col === id ? '🥸' : p.ph === 'preg' && p.turno.a === id ? '❓' : ''}; },
-    son(p0, p1) { return p1.ph === 'preg' ? 'poder' : p1.ph === 'voto' ? 'tic' : p1.ph === 'adiv' ? 'redoble' : p1.ph === 'res' ? (p1.res.caz && !p1.res.atino ? 'ganaF' : 'ganaA') : p1.ph === 'over' ? 'ganaF' : ''; },
+    /* la cumbia es la fiesta: baja mientras se preguntan en persona y se corta de golpe cuando cachan al colado */
+    mus: p => p.ph === 'preg' ? ['cumbia', .24] : p.ph === 'voto' ? ['tension', .7] : p.ph === 'adiv' ? ['tension', .8, {seco: 1, tras: 1.1}] : p.ph === 'over' ? ['cumbia', 1, {tras: 1.5}] : ['cumbia', p.ph === 'res' ? .7 : .75, p.ph === 'res' ? {tras: 1.8} : null],
+    son(p0, p1) { return p1.ph === 'preg' ? (p0 && p0.ph === 'preg' ? 'tic' : 'poder') : p1.ph === 'voto' ? 'tic' : p1.ph === 'adiv' ? 'corte' : p1.ph === 'res' ? (p1.res.caz && !p1.res.atino ? 'ganaF' : 'ganaA') : p1.ph === 'over' ? 'ganaF' : ''; },
     voz(p0, p) { const N = id => p.pl[id].n;
-      return p.ph === 'ver' ? t('coVer') + '. ' + t('coVerB') : p.ph === 'preg' ? t('coPreg', {a: N(p.turno.a), b: N(p.turno.b)}) + '. ' + t('coPregB') : p.ph === 'voto' ? t('coVoto') : p.ph === 'adiv' ? t('coCaz', {x: N(p.col)}) + ' ' + t('coCazB') : p.ph === 'res' ? t(!p.res.caz ? 'coEscapo' : p.res.atino ? 'coSalvo' : 'coPerdio', {x: N(p.col)}) + '. ' + t('coEra', {f: F(p.lugar, LANG)}) : p.ph === 'over' ? (p.win.length === 1 ? t('coGana', {n: N(p.win[0])}) : t('empate')) : ''; },
+      return p.ph === 'ver' ? [ha(['¡Llegó la fiesta! Miren en su cel en cuál están. ¡Uno de ustedes se coló!', '¡Otra fiesta, otro colado! ¡Miren su cel!'], ['Party time! Check your phone to see which party it is. One of you snuck in!']), 1]
+        : p.ph === 'preg' ? (p0 && p0.ph === 'preg' ? ha(['¡{a}, pregúntele a {b}!', '¡Le toca a {a}! ¡Pregunta para {b}!'], ['{a}, ask {b}!'], {a: N(p.turno.a), b: N(p.turno.b)}) : [ha(['¡A preguntar! ¡{a}, pregúntele a {b}! Pero ojo, no digan de más.'], ['Question time! {a}, ask {b}! Careful, do not say too much.'], {a: N(p.turno.a), b: N(p.turno.b)}), 1])
+        : p.ph === 'voto' ? [ha(['¿Quién se coló? ¡Voten!', '¡Señalen al colado!'], ['Who snuck in? Vote!']), 1] : p.ph === 'adiv' ? [ha(['¡Paren la música! ¡Cacharon a {x}! ¿Sabrá en qué fiesta estaba?'], ['Stop the music! You caught {x}! Do they know which party it was?'], {x: N(p.col)}), 1]
+        : p.ph === 'res' ? [t(!p.res.caz ? 'coEscapo' : p.res.atino ? 'coSalvo' : 'coPerdio', {x: N(p.col)}) + '. ' + t('coEra', {f: F(p.lugar, LANG)}), 1] : p.ph === 'over' ? [p.win.length === 1 ? t('coGana', {n: N(p.win[0])}) : t('empate'), 1] : ''; },
     /* ----- celular ----- */
     toca: (p, me) => p.ph === 'ver' || p.ph === 'voto' || (p.ph === 'preg' && p.turno.a === me) || (p.ph === 'adiv' && p.col === me),
     verPrimero: p => p.ph === 'ver',
@@ -1693,11 +1710,14 @@ function celForma(f) {      /* enviar un texto: la regla del juego puede rechaza
       return '<div class="gi ' + (it.t === 'd' ? 'gd' : 'gt') + (nuevo ? ' nuevo' : '') + '"><small>' + av(q, 'xs') + ' ' + T(it.t === 'd' ? 'gaDibujo' : i ? 'gaAdivino' : 'gaEscribio', {n: q ? q.n : ''}) + '</small>' + (it.t === 'd' ? '<canvas width="420" height="420" data-m="' + ci + '_' + i + '"></canvas>' + (it.v ? '<i>' + T('gaSinDib') + '</i>' : '') : '<p>' + esc(it.x || '???') + '</p>') + '</div>'; },
     clave: p => p.ph === 'revela' ? 'c' + p.rv.c : p.step,      /* al revelar, la escena solo entra de nuevo cuando cambia la cadena */
     tira(p, id) { if (EN[p.ph]) return {st: estado(1, p.hecho[id])}; if (p.ph === 'revela') { const it = p.cad[p.rv.c].it[p.rv.i]; return {cls: it && it.by === id ? 'host' : ''}; } return {}; },
+    mus: p => p.ph === 'revela' ? ['traviesa', .45] : p.ph === 'over' ? ['punchis', 1, {tras: 1.6}] : ['traviesa', .8],
     son(p0, p1) { return p1.ph === 'escribe' ? 'poder' : p1.ph === 'dibuja' ? 'pasa' : p1.ph === 'adivina' ? 'tic' : p1.ph === 'revela' ? (p1.rv.i ? 'voto' : 'redoble') : p1.ph === 'over' ? 'ganaF' : ''; },
     voz(p0, p) {
-      if (p.ph === 'escribe') return t('gaEscribe') + '. ' + t('gaEscribeB'); if (p.ph === 'dibuja') return t('gaDibujen') + ' ' + t('gaDibujenB'); if (p.ph === 'adivina') return t('gaAdivinen') + ' ' + t('gaAdivinenB');
+      if (p.ph === 'escribe') return [ha(['¡A escribir! Entre más loca la frase, mejor.'], ['Start writing! The crazier the sentence, the better.']), 1];
+      if (p.ph === 'dibuja') return [ha(['¡A dibujar, artistas! ¡Se vale hacerlo feo!', '¡Saquen al Botero que llevan dentro! ¡A dibujar!'], ['Draw, artists! Ugly is fine!']), 1];
+      if (p.ph === 'adivina') return [ha(['¿Y esto qué es? ¡Adivinen!', '¡Ay, qué obra de arte! ¿Qué será?'], ['What on earth is this? Guess!']), 1];
       if (p.ph === 'revela') { const c = p.cad[p.rv.c], it = c.it[p.rv.i], q = p.pl[it.by], n = q ? q.n : ''; return (p.rv.i ? '' : t('gaCadena', {n: p.pl[c.o].n}) + '. ') + (it.t === 'd' ? t('gaDibujo', {n: n}) + '.' : t(p.rv.i ? 'gaAdivino' : 'gaEscribio', {n: n}) + ': ' + (it.x || '') + '.'); }
-      return p.ph === 'over' ? t('gaFin') : '';
+      return p.ph === 'over' ? [t('gaFin'), 1] : '';
     },
     /* ----- celular ----- */
     toca: p => !!EN[p.ph],
@@ -1787,9 +1807,10 @@ function celForma(f) {      /* enviar un texto: la regla del juego puede rechaza
     },
     meta: p => p.ph === 'over' ? '' : t('rondaDe', {r: p.r, n: p.R}),
     tira(p, id) { const top = p.ph === 'res' && p.res.top.indexOf(id) >= 0; return {pts: p.pl[id].pts, mas: p.ph === 'res' && p.res.g.indexOf(id) >= 0 ? '+1' : '', st: estado(p.ph === 'vota', p.hecho[id]), tag: top ? '👉' : '', cls: top ? 'host' : ''}; },
+    mus: p => p.ph === 'vota' ? ['dj', .6] : p.ph === 'res' ? ['reggaeton', .8, {tras: 1.1}] : ['reggaeton', 1, {tras: 1.6}],
     son(p0, p1) { return p1.ph === 'vota' ? 'poder' : p1.ph === 'res' ? 'redoble' : p1.ph === 'over' ? 'ganaF' : ''; },
     voz(p0, p) { const n = id => p.pl[id].n;
-      return p.ph === 'vota' ? preg(p) : p.ph === 'res' ? (p.res.top.length === 1 ? t('snMas', {n: n(p.res.top[0])}) : p.res.top.length ? t('snMasV', {n: p.res.top.map(n).join(', ')}) : t('snNadie')) : p.ph === 'over' ? t('snFin') + (p.mas.length ? '. ' + t('snMasSen') + ': ' + p.mas.map(n).join(', ') : '') : ''; },
+      return p.ph === 'vota' ? [preg(p), 1] : p.ph === 'res' ? [p.res.top.length === 1 ? ha(['¡{n}! ¡Todos lo sabíamos!', '¡Uy, {n}, la pillaron, parce!', '¡Y el dedo cae en {n}!'], ['{n}! We all knew it!', 'All fingers point at {n}!'], {n: n(p.res.top[0])}) : p.res.top.length ? t('snMasV', {n: p.res.top.map(n).join(', ')}) : t('snNadie'), 1] : p.ph === 'over' ? [t('snFin') + (p.mas.length ? '. ' + t('snMasSen') + ': ' + p.mas.map(n).join(', ') : ''), 1] : ''; },
     /* ----- celular ----- */
     toca: p => p.ph === 'vota',
     cel(p, pv, c) {
@@ -1886,11 +1907,12 @@ function celForma(f) {      /* enviar un texto: la regla del juego puede rechaza
     },
     meta: p => p.ph === 'over' ? '' : t('rondaDe', {r: p.r, n: p.R}),
     tira(p, id) { const gano = p.ph === 'over' && p.win.indexOf(id) >= 0; return {pts: p.pl[id].pts, mas: p.ph === 'res' && p.res.g[id] ? '+' + p.res.g[id] : '', st: estado(p.ph === 'escribe' || p.ph === 'vota', p.hecho[id]), tag: gano ? '🏆' : '', cls: gano ? 'host' : ''}; },
+    mus: p => p.ph === 'res' ? ['concurso', .7, {tras: 1.1}] : p.ph === 'over' ? ['punchis', 1, {tras: 1.6}] : ['concurso', p.ph === 'escribe' ? .55 : .45],
     son(p0, p1) { return p1.ph === 'escribe' ? 'poder' : p1.ph === 'vota' ? 'pasa' : p1.ph === 'res' ? 'redoble' : p1.ph === 'over' ? 'ganaF' : ''; },
     voz(p0, p) { const n = id => p.pl[id].n;
-      if (p.ph === 'escribe') return p.q + ' ' + t('meEscribe') + '.'; if (p.ph === 'vota') return t('meVota') + ' ' + p.ops.map((o, i) => LET[i] + ': ' + o.x).join('. ') + '.';
-      if (p.ph === 'res') { const v = p.ops.filter(o => o.v)[0]; return t('meVerdad') + ': ' + (v ? v.x : '') + '.'; }
-      return p.ph === 'over' ? (p.win.length === 1 ? t('gana', {n: n(p.win[0])}) : t('empate')) : ''; },
+      if (p.ph === 'escribe') return [p.q + ' ' + ha(['¡Invéntense una buena!', '¡Échenle mentiras!'], ['Make up a good one!']), 1]; if (p.ph === 'vota') return [ha(['¡A ver, a ver! ¿Cuál es la verdad?'], ['So, which one is true?']) + ' ' + p.ops.map((o, i) => LET[i] + ': ' + o.x).join('. ') + '.', 0];
+      if (p.ph === 'res') { const v = p.ops.filter(o => o.v)[0]; return [t('meVerdad') + ': ¡' + (v ? v.x : '') + '!', 1]; }
+      return p.ph === 'over' ? [p.win.length === 1 ? t('gana', {n: n(p.win[0])}) : t('empate'), 1] : ''; },
     /* ----- celular ----- */
     toca: (p, me) => p.ph === 'escribe' || p.ph === 'vota',
     cel(p, pv, c) {
