@@ -216,6 +216,7 @@ body.es-tv .dlg{font-size:calc(var(--u)*1.6)}
 
 /* el reloj de la discusión */
 .rj{font:900 84px/1 var(--dis);font-variant-numeric:tabular-nums;color:var(--gold);min-height:1em}.rj.poco{color:var(--no)}
+.dcn{display:flex;gap:calc(var(--u)*1.4);font:700 calc(var(--u)*1.9)/1 var(--tex)}.dcn span{display:inline-flex;align-items:center;gap:.25em;background:var(--f2);border-radius:999px;padding:.45em 1em}.dcn svg{width:1.4em;height:1.4em}
 .tv .rj{font-size:calc(var(--u)*10.5);line-height:.95}.sc-dz h2{font-size:calc(var(--u)*3.6)}
 
 /* ---------- pantalla grande ---------- */
@@ -436,6 +437,7 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
   const baraja = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   const anfi = S => S.sp || S.ord[S.hi];
   const vivos = S => S.ord.filter(id => S.P[id].al);
+  const votan = S => vivos(S).filter(id => id !== anfi(S));      /* quien propone al DJ no vota */
   const elegibles = S => { const h = anfi(S), v = vivos(S); return v.filter(id => id !== h && id !== S.ld && !(v.length > 5 && id === S.lh)); };
   const blancos = S => { const h = anfi(S); return vivos(S).filter(id => id !== h && !(S.pw === 'chisme' && S.P[id].inv)); };
 
@@ -469,7 +471,7 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
     };
     const caos = () => suena(S.deck.pop(), true);
     const cierra = () => {
-      const v = vivos(S), y = v.filter(id => S.votes[id] === 1), no = v.filter(id => S.votes[id] === 0);
+      const v = votan(S), y = v.filter(id => S.votes[id] === 1), no = v.filter(id => S.votes[id] === 0);
       S.res = {y: y, n: no, ok: y.length > v.length / 2 ? 1 : 0}; return ir('voted');
     };
 
@@ -477,12 +479,12 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
       case 'ready': if (S.ph !== 'roles' || !P[by] || P[by].rd) return null; P[by].rd = 1; return S.ord.every(id => P[id].rd) ? ir('nominate') : S;
       case 'go': return S.ph === 'roles' && by === 'tv' ? ir('nominate') : null;
       case 'nom': if (S.ph !== 'nominate' || by !== h || elegibles(S).indexOf(a.x) < 0) return null; S.nom = a.x; S.votes = {}; return ir('vote');
-      case 'vote': if (S.ph !== 'vote' || !P[by] || !P[by].al) return null; { const v = a.x ? 1 : 0; if (S.votes[by] === v) return null; S.votes[by] = v; }
-        return vivos(S).every(id => S.votes[id] === 0 || S.votes[id] === 1) ? cierra() : S;
+      case 'vote': if (S.ph !== 'vote' || !P[by] || !P[by].al || by === h) return null; { const v = a.x ? 1 : 0; if (S.votes[by] === v) return null; S.votes[by] = v; }
+        return votan(S).every(id => S.votes[id] === 0 || S.votes[id] === 1) ? cierra() : S;
       case 'close': return S.ph === 'vote' && by === 'tv' ? cierra() : null;
       case 'next': if (by !== 'tv') return null;
         if (S.ph === 'voted') {
-          if (!S.res.ok) { S.hist.push({r: S.rnd, k: 'no', h: h, d: S.nom, y: S.res.y.length, t: vivos(S).length}); S.fails++; return S.fails >= 3 ? caos() : fin(); }
+          if (!S.res.ok) { S.hist.push({r: S.rnd, k: 'no', h: h, d: S.nom, y: S.res.y.length, t: votan(S).length}); S.fails++; return S.fails >= 3 ? caos() : fin(); }
           if (S.bad >= MERO && P[S.nom].r === 'm') { S.dj = S.nom; return gana('a', 'dj'); }
           S.dj = S.nom; S.lh = h; S.ld = S.dj;
           S.hand = [S.deck.pop(), S.deck.pop(), S.deck.pop()]; return ir('hostDiscard');
@@ -510,7 +512,7 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
         if (S.pw === 'dedazo') { S.pend = a.x; return fin(); }      /* no se anuncia: se nota cuando le toca */
         P[a.x].al = 0; return P[a.x].r === 'm' ? gana('f', 'zz') : ir('pdone');
       case 'ack': return by === h && ((S.ph === 'power' && S.pw === 'espiar') || S.ph === 'pshow') ? fin() : null;
-      case 'claim': {      /* lo que el Anfitrión o el DJ DICEN que les tocó; no cambia el juego, solo el historial */
+      case 'claim': if (S.ph !== 'discuss' || a.r !== S.rnd) return null; {      /* lo que el Anfitrión o el DJ DICEN que les tocó; no cambia el juego, solo el historial */
         const e = S.hist.filter(x => x.k === 'ok' && x.r === a.r)[0], ok = e && typeof a.x === 'string';
         if (ok && e.h === by && /^(R{0,3}A{0,3})$/.test(a.x) && (a.x.length === 3 || a.x === '') && e.hc !== a.x) { e.hc = a.x; return S; }
         if (ok && e.d === by && /^(R{0,2}A{0,2})$/.test(a.x) && (a.x.length === 2 || a.x === '') && e.dc !== a.x) { e.dc = a.x; return S; }
@@ -525,7 +527,7 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
     const p = S.P[id], h = anfi(S), o = []; if (!p) return o;
     if (S.ph === 'roles' && !p.rd) o.push({t: 'ready'});
     if (S.ph === 'nominate' && id === h) elegibles(S).forEach(x => o.push({t: 'nom', x: x}));
-    if (S.ph === 'vote' && p.al && S.votes[id] == null) o.push({t: 'vote', x: true}, {t: 'vote', x: true}, {t: 'vote', x: false});
+    if (S.ph === 'vote' && p.al && id !== h && S.votes[id] == null) o.push({t: 'vote', x: true}, {t: 'vote', x: true}, {t: 'vote', x: false});
     if (S.ph === 'hostDiscard' && id === h) o.push({t: 'disc', x: 0}, {t: 'disc', x: 1}, {t: 'disc', x: 2});
     if (S.ph === 'djPlay' && id === S.dj) { o.push({t: 'play', x: 0}, {t: 'play', x: 1}); if (S.bad >= VETO && !S.vno) o.push({t: 'veto'}); }
     if (S.ph === 'vetoAsk' && id === h) o.push({t: 'vans', x: true}, {t: 'vans', x: false});
@@ -535,16 +537,16 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
   }
 
   /* lo que ve todo el mundo (pub) y lo que solo ve cada quien en su celular (priv).
-     Cómo votó cada quien no sale en ninguno de los dos, solo el total. Los poderes van nada más en el priv de quien los tiene:
-     pub solo dice que hay un poder en uso, no cuál es ni sobre quién. */
+     Cómo votó cada quien no sale en ninguno de los dos, solo el total. El tablero dice qué poder hay
+     y quién lo tiene; sobre quién lo usa y qué descubre va nada más en el priv de esa persona. */
   function vista(S) {
     const h = anfi(S), n = S.ord.length, c = SETUP[n], pl = {}, priv = {}, over = S.ph === 'over';
     S.ord.forEach(id => { const p = S.P[id]; pl[id] = {n: p.n, e: p.e, bot: p.bot, al: p.al, rd: p.rd}; if (over) pl[id].r = p.r; });
     const votaron = {}; if (S.ph === 'vote') Object.keys(S.votes).forEach(id => { votaron[id] = 1; });
     const pub = {ph: S.ph === 'pshow' ? 'power' : S.ph, step: S.step, rnd: S.rnd, n: n, nf: c[0], na: c[1], ord: S.ord, pl: pl, host: h, sp: S.sp ? 1 : 0, nom: S.nom, dj: S.dj, lh: S.lh, ld: S.ld,
       elig: S.ph === 'nominate' ? elegibles(S) : [], good: S.good, bad: S.bad, fails: S.fails, deck: S.deck.length, disc: S.disc.length, votaron: votaron, res: S.res ? {ok: S.res.ok, y: S.res.y.length, n: S.res.n.length} : null,
-      last: S.last, pt: S.ph === 'pdone' ? S.pt : '', veto: S.bad >= VETO ? 1 : 0, vno: S.vno,
-      win: S.win, hist: S.hist, mix: S.mix};
+      last: S.last, pw: S.ph === 'power' || S.ph === 'pshow' ? S.pw : '', pws: poderes(n), pt: S.ph === 'pdone' ? S.pt : '', veto: S.bad >= VETO ? 1 : 0, vno: S.vno,
+      win: S.win, hist: S.hist.map(e => { if (S.ph === 'discuss' && e.r === S.rnd) return e; const x = Object.assign({}, e); delete x.hc; delete x.dc; return x; }), mix: S.mix};
     S.ord.forEach(id => {
       const p = S.P[id], v = {step: S.step, r: p.r, mates: [], mero: ''};
       if (p.r === 'a') { v.mates = S.ord.filter(x => x !== id && S.P[x].r === 'a'); v.mero = S.ord.filter(x => S.P[x].r === 'm')[0]; }
@@ -566,7 +568,7 @@ button.pj{border-radius:calc(var(--u)*1.2);padding-top:calc(var(--u)*.3);margin-
 })(typeof module !== 'undefined' && module.exports ? module.exports : (window.Eng = {}));
 
 /* ---------- lo básico: constantes, guardado, idioma y textos ---------- */
-const VER = 3;      /* subir cuando cambien las reglas o las pantallas: las páginas viejas se recargan solas */
+const VER = 4;      /* subir cuando cambien las reglas o las pantallas: las páginas viejas se recargan solas */
 const SITE = 'https://jorgesanchez.me/fiestas/aguafiestas/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -653,6 +655,7 @@ const TX = {
   propone: ['{h} propone a {d} como DJ', '{h} nominates {d} as DJ'],
   va: ['¡Va!', 'Yes!'], nel: ['Nel', 'Nope'],
   votaste: ['Tu voto: {v}', 'Your vote: {v}'], cambiarlo: ['Puedes cambiarlo mientras falten votos.', 'You can change it while votes are missing.'],
+  anfNoVota: ['Tú lo propusiste, así que no votas. Convéncelos.', 'You nominated them, so you do not vote. Go convince everyone.'],
   noVotas: ['Estás dormido: no votas.', 'You are asleep: no vote for you.'],
   paso: ['Pasó: {d} es DJ', 'Passed: {d} is the DJ'], noPaso: ['No pasó', 'It failed'],
   votos: ['{y} ¡Va! contra {n} Nel', '{y} Yes against {n} Nope'],
@@ -682,7 +685,7 @@ const TX = {
   cuenten: ['{h} y {d}: cuenten qué rolas les tocaron. ¿Les creen?', '{h} and {d}: tell everyone which songs you got. Do you believe them?'],
   mezcla: ['Se revolvió la playlist con la basura.', 'The playlist was reshuffled with the trash.'],
   ojoMero: ['Ojo: ya hay {b} arrullos. Si {d} es el Mero Mero, ganan los Aguafiestas en cuanto pase la votación.', 'Careful: there are already {b} lullabies. If {d} is the Boss, the Party Poopers win as soon as the vote passes.'],
-  dices: ['Para el marcador de la tele: ¿qué dices que te tocó?', 'For the scoreboard on the TV: what do you say you got?'],
+  dices: ['¿Qué dices que te tocó? Sale en la tele durante la discusión.', 'What do you say you got? It shows on the TV during the discussion.'], dice: ['{n} dice', '{n} says'],
   seVale: ['Se vale mentir.', 'Lying is allowed.'], noDigo: ['No digo', 'No comment'],
   dijiste: ['Dijiste:', 'You said:'], unR: ['rolón', 'banger'], unA: ['arrullo', 'lullaby'],
 
@@ -697,8 +700,12 @@ const TX = {
   esDe: ['{n} es del equipo', '{n} is on team'], tuDecides: ['Tú decides qué le cuentas a la mesa.', 'What you tell the table is up to you.'],
   yaChis: ['ya lo chismearon', 'already gossiped'],
   durmio: ['{x} se fue a dormir', '{x} went to bed'], noEra: ['El juego sigue.', 'The game goes on.'],
-  secreto: ['Shhh… hay un poder en juego', 'Shhh… a power is in play'], secretoB: ['Alguien lo está usando en su cel. Cuál es, solo esa persona lo sabe.', 'Someone is using it on their phone. Only they know which one it is.'],
-  soloTu: ['Solo tú sabes que te tocó este poder.', 'Only you know you got this power.'], loQueSabes: ['Lo que supiste con tu poder', 'What your power told you'],
+  tchisme: ['{h} puede ver de qué equipo es alguien.', '{h} gets to see which team someone is on.'],
+  tespiar: ['{h} está viendo las 3 rolas que siguen.', '{h} is looking at the next 3 songs.'],
+  tdedazo: ['{h} elige quién será el siguiente Anfitrión.', '{h} picks who will be the next Host.'],
+  tdormir: ['{h} va a mandar a alguien a dormir.', '{h} is going to send someone to bed.'],
+  ganoPoder: ['Ese arrullo le dio un poder a {h}', 'That lullaby gave {h} a power'],
+  soloTu: ['Solo tú ves esta pantalla. No la enseñes.', 'Only you can see this screen. Do not show it.'], loQueSabes: ['Lo que supiste con tu poder', 'What your power told you'],
 
   /* discusión */
   adiscutir: ['A discutir', 'Time to argue'], quienMiente: ['¿Quién está mintiendo? ¿A quién le creen?', 'Who is lying? Who do you believe?'],
@@ -911,10 +918,29 @@ function banda(ac, sale, t0) {
       const t = t0 + x, o = ac.createOscillator(), o2 = ac.createOscillator(), w = ac.createWaveShaper(), f = ac.createBiquadFilter(), g = env(t, .006, d, v); w.curve = curva; f.type = 'lowpass'; f.frequency.value = 620; f.Q.value = 3;
       o.type = 'sawtooth'; o2.type = 'sine'; [o, o2].forEach((k, i) => { k.frequency.setValueAtTime(hz(n + (i ? 0 : 12)), t); k.frequency.setValueAtTime(hz(n + (i ? 0 : 12)), t + d * .6); k.frequency.exponentialRampToValueAtTime(hz(n - 3 + (i ? 0 : 12)), t + d); k.connect(w); k.start(t); k.stop(t + d + .02); });
       w.connect(f); f.connect(g); g.connect(sale);
+    },
+    raya(x, d, v) {      /* scratch: la aguja va y regresa */
+      const t = t0 + x, s = ac.createBufferSource(), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = env(t, .008, d, v); s.buffer = rn; o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 3;
+      f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(3400, t + d * .45); f.frequency.exponentialRampToValueAtTime(600, t + d); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(620, t + d * .45); o.frequency.exponentialRampToValueAtTime(110, t + d);
+      s.connect(f); o.connect(f); f.connect(g); g.connect(sale); s.start(t); s.stop(t + d + .02); o.start(t); o.stop(t + d + .02);
     }
   };
 }
 const ROLA = {
+  dj(b) {      /* mientras escogen rolas: base de DJ con scratches, 104 por minuto, 8 compases que se repiten */
+    const s = 60 / 104 / 4, bajo = {0: 0, 3: 0, 6: 3, 7: 5, 10: 0, 13: -2}, raiz = [40, 40, 45, 43], ac = [[64, 67, 71, 74], [64, 67, 71, 74], [64, 67, 69, 72], [62, 66, 67, 71]];
+    for (let c = 0; c < 8; c++) for (let i = 0; i < 16; i++) {
+      const x = (c * 16 + i + (i % 2 ? .18 : 0)) * s, r = raiz[c % 4];
+      if (i === 0 || i === 7 || i === 10) b.bombo(x, .5);
+      if (i === 4 || i === 12) { b.golpe(x, .16, .3, 'bandpass', 1900); b.golpe(x, .1, .1, 'highpass', 5000); }
+      if (i % 2 === 0 || i === 15) b.golpe(x, i === 14 ? .13 : .035, .07, 'highpass', 8000);
+      if (bajo[i] != null) b.tono(x, r + bajo[i], s * 2.3, .3, 'sawtooth', 700);
+      if (i === 2 || i === 9) ac[c % 4].forEach(n => b.tono(x, n, .3, .05, 'triangle'));
+      if (c % 4 === 3 && [8, 10, 11, 12, 14].indexOf(i) >= 0) b.raya(x, s * (i === 12 || i === 8 ? 1.8 : .95), .2);
+      if (c % 4 === 1 && (i === 13 || i === 14)) b.raya(x, s * .95, .15);
+    }
+    return 128 * s;
+  },
   punchis(b) {      /* 130 por minuto, 8 compases */
     const q = 60 / 130, raiz = [45, 45, 41, 43], riff = [12, 0, 15, 12, 0, 19, 0, 15, 12, 0, 15, 17, 0, 15, 12, 10];
     for (let c = 0; c < 8; c++) for (let i = 0; i < 16; i++) {
@@ -947,11 +973,13 @@ const ROLA = {
     return x * q;
   }
 };
-const NIVEL = {punchis: .7, reggaeton: .55, arrullo: 1};      /* para que ninguna sature la bocina */
+const NIVEL = {dj: .55, punchis: .7, reggaeton: .55, arrullo: 1};      /* para que ninguna sature la bocina */
 let MUS = saca('mus') !== 0, pista = null, abajo = false, nVoz = 0, tVoz = 0;
-function toca(k) {
+function toca(k, repite) {
   para(); if (MUDO || !MUS || !audio() || AC.state !== 'running') return;
-  try { const g = AC.createGain(); g.gain.value = abajo ? .4 : 1; const m = AC.createGain(); m.gain.value = NIVEL[k]; g.connect(m); m.connect(bus); pista = g; const d = ROLA[k](banda(AC, g, AC.currentTime + .06)); setTimeout(() => { if (pista === g) pista = null; try { g.disconnect(); } catch (e) {} }, (d + 2) * 1000); } catch (e) {}
+  try { const g = AC.createGain(); g.gain.value = abajo ? .4 : 1; const m = AC.createGain(); m.gain.value = NIVEL[k]; g.connect(m); m.connect(bus); pista = g; let t0 = AC.currentTime + .06; const d = ROLA[k](banda(AC, g, t0));
+    if (repite) { const otra = () => { if (pista !== g) return; t0 += d; ROLA[k](banda(AC, g, Math.max(t0, AC.currentTime))); setTimeout(otra, (t0 + d - AC.currentTime - 1) * 1000); }; setTimeout(otra, (d - 1) * 1000); return; }
+    setTimeout(() => { if (pista === g) pista = null; try { g.disconnect(); } catch (e) {} }, (d + 2) * 1000); } catch (e) {}
 }
 function para() {      /* se va bajando, no se corta de golpe */
   const g = pista; if (!g) return; pista = null; const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .18); setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 1200);
@@ -976,11 +1004,11 @@ function vozDe() { const l = vocesDe(), g = saca('vz-' + LANG); return l.filter(
 const nomVoz = v => String(v.name).replace(/^(Microsoft|Google)\s+/i, '').replace(/\s*(Online)?\s*\((Natural|Enhanced|Premium)\).*$/i, '').replace(/\s+-\s+.*$/, '') + ' (' + region(v).slice(3).toUpperCase() + ')';
 const hayVoz = () => !!vozDe();
 function calla() { try { speechSynthesis.cancel(); } catch (e) {} baja(false); }
-function di(txt) {
+function di(txt, animo) {      /* animo: 1 emocionado, -1 con sueño */
   if (!VOZ || MUDO) return; const v = vozDe(); if (!v) return;
   try {
     speechSynthesis.cancel(); baja(true); let ult = null;
-    (natural(v) === 2 && txt.length < 240 ? [String(txt).replace(/[“”"]/g, '')] : String(txt).replace(/[“”"]/g, '').match(/[^.!?…:]+[.!?…:]*/g) || []).map(x => x.trim()).filter(Boolean).forEach(s => { const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = natural(v) === 2 ? 1.04 : .98; u.pitch = 1; u.volume = 1; ult = u; speechSynthesis.speak(u); });
+    (natural(v) === 2 && txt.length < 240 ? [String(txt).replace(/[“”"]/g, '')] : String(txt).replace(/[“”"]/g, '').match(/[^.!?…:]+[.!?…:]*/g) || []).map(x => x.trim()).filter(Boolean).forEach(s => { const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = animo < 0 ? .84 : animo ? 1.16 : 1.1; u.pitch = animo < 0 ? .85 : animo ? 1.3 : 1.15; u.volume = 1; ult = u; speechSynthesis.speak(u); });
     const yo = ++nVoz, listo = () => { if (yo === nVoz) baja(false); }; if (ult) { ult.onend = listo; ult.onerror = listo; V.uVoz = ult; } else listo();
     clearTimeout(tVoz); tVoz = setTimeout(listo, 1500 + String(txt).length * 95);      /* por si el navegador no avisa que terminó de hablar */
   } catch (e) {}
@@ -1045,7 +1073,7 @@ const SL = [
     b: () => ['Al empezar, tu cel te dice qué eres. Mantenlo presionado para verlo y no se lo enseñes a nadie. De palabra puedes decir lo que quieras.', 'When the game starts, your phone tells you what you are. Press and hold to see it, and never show it to anyone. Out loud, you can say whatever you want.'],
     art: () => '<div class="ia ia3"><div class="pm"><span class="pm-t">' + T('rolSecreto') + '</span><div class="pm-r">' + rolCarta('f') + '</div><span class="pm-b">' + T('manten') + '</span><span class="pm-f"></span></div></div>'},
   {t: ['Anfitrión y DJ', 'Host and DJ'],
-    b: () => ['Cada ronda hay un Anfitrión, que va rotando. El Anfitrión propone un DJ y todos votan en secreto en su cel: ¡Va! o Nel. Si más de la mitad dice ¡Va!, ya hay DJ.', 'Each round has a Host, and the job rotates. The Host nominates a DJ and everyone votes in secret on their phone: Yes or Nope. If more than half say Yes, the DJ is in.'],
+    b: () => ['Cada ronda hay un Anfitrión, que va rotando. El Anfitrión propone un DJ y los demás votan en secreto en su cel: ¡Va! o Nel. Si más de la mitad dice ¡Va!, ya hay DJ.', 'Each round has a Host, and the job rotates. The Host nominates a DJ and everyone else votes in secret on their phone: Yes or Nope. If more than half say Yes, the DJ is in.'],
     art: G => { const a = G.pl[G.ord[0]], b = G.pl[G.ord[1 % G.ord.length]], v = [1, 1, 0, 1, 0];
       return '<div class="ia ia4"><div class="par"><span class="pp">' + av(a) + rot('corona', t('anfitrion')) + '</span><span class="fl">' + ico('flecha') + '</span><span class="pp pdj">' + av(b) + rot('audif', t('dj')) + '</span></div><div class="vts">' + v.map((x, i) => '<span class="vt ' + (x ? 'si' : 'no') + '" style="animation-delay:' + (1 + i * .35) + 's">' + T(x ? 'va' : 'nel') + '</span>').join('') + '</div><span class="sello" style="animation-delay:3.1s">' + T('hayDj') + '</span></div>'; }},
   {t: ['La playlist', 'The playlist'],
@@ -1053,9 +1081,9 @@ const SL = [
     art: () => '<div class="ia ia5"><div class="col">' + rot('corona', t('anfitrion')) + '<div class="cts">' + carta('R', 'p1') + carta('A', 'p2') + carta('A', 'p3 fuera') + '</div><i>' + (LANG === 'en' ? 'draws 3, throws 1 away' : 'saca 3, tira 1') + '</i></div><span class="fl f1">' + ico('flecha') + '</span><div class="col c2">' + rot('audif', t('dj')) + '<div class="cts">' + carta('R', 'p4 fuera2') + carta('A', 'p5') + '</div><i>' + (LANG === 'en' ? 'gets 2, plays 1' : 'recibe 2, pone 1') + '</i></div><span class="fl f2">' + ico('flecha') + '</span><div class="col c3">' + rot('bocina', LANG === 'en' ? 'It plays' : 'Suena') + '<div class="cts">' + carta('A', 'p6') + '</div><i>' + (LANG === 'en' ? 'everyone sees this one' : 'esta sí la ven todos') + '</i></div></div>'},
   {t: ['Rolones contra arrullos', 'Bangers versus lullabies'],
     b: () => ['La playlist trae ' + Eng.NR + ' rolones y ' + Eng.NA + ' arrullos. Con 5 rolones la fiesta llega al amanecer y ganan los Fiesteros. Con 6 arrullos, todos a dormir: ganan los Aguafiestas.', 'The playlist has ' + Eng.NR + ' bangers and ' + Eng.NA + ' lullabies. With 5 bangers the party makes it to sunrise and the Partygoers win. With 6 lullabies everybody goes to bed: the Party Poopers win.'],
-    art: G => '<div class="ia6"><div class="mar">' + tablero({good: 3, bad: 4, demo: 1}) + '</div></div>'},
+    art: G => '<div class="ia6"><div class="mar">' + tablero({good: 3, bad: 4, pws: Eng.poderes(G.n), demo: 1}) + '</div></div>'},
   {t: ['Los arrullos traen poderes', 'Lullabies bring powers'],
-    b: () => ['Algunos arrullos le dan un poder al Anfitrión de esa ronda: chismear de qué equipo es alguien, espiar la playlist, elegir al siguiente Anfitrión o mandar a alguien a dormir. El poder solo sale en su cel.', 'Some lullabies give that round’s Host a power: gossip about someone’s team, peek at the playlist, pick the next Host, or send someone to bed. The power only shows on their phone.'],
+    b: () => ['Algunos arrullos le dan un poder al Anfitrión de esa ronda: chismear de qué equipo es alguien, espiar la playlist, elegir al siguiente Anfitrión o mandar a alguien a dormir. Lo que descubra, solo lo ve en su cel.', 'Some lullabies give that round’s Host a power: gossip about someone’s team, peek at the playlist, pick the next Host, or send someone to bed. What they find out only shows on their phone.'],
     art: () => '<div class="ia ia7">' + ['chisme', 'espiar', 'dedazo', 'dormir'].map((p, i) => '<span class="pt" style="animation-delay:' + (.3 + i * .4) + 's"><em>' + ico(PWG[p]) + '</em><b>' + T('p' + p) + '</b><i>' + esc(L2(PDESC[p])) + '</i></span>').join('') + '</div>'},
   {t: ['Cuidado con el Mero Mero', 'Watch out for the Boss'],
     b: () => ['Si ya hay 3 arrullos y eligen DJ al Mero Mero, los Aguafiestas ganan en ese instante. Pero si lo mandan a dormir, ganan los Fiesteros.', 'Once there are 3 lullabies, if the Boss is elected DJ, the Party Poopers win on the spot. But if the Boss is sent to bed, the Partygoers win.'],
@@ -1075,18 +1103,18 @@ const slDur = (i, G) => Math.max(8000, Math.min(24000, 3400 + slTxt(i, G).b.leng
 /* la portada: lo que sale en lugar de la intro cuando este cuarto ya la vio */
 const portada = G => ({t: t('hoySon', {n: G.n}), b: L2([G.nf + ' Fiesteros, ' + G.na + ' Aguafiestas y el Mero Mero, que es su jefe.', G.nf + ' Partygoers, ' + G.na + ' Party Pooper' + (G.na > 1 ? 's' : '') + ' and the Boss, their leader.'])});
 
-/* el marcador: la pista de baile y la hora de dormir. Cada rola que sonó guarda quién la puso (Anfitrión y DJ) y, debajo, lo que dijeron que les tocó.
+/* el marcador: la pista de baile y la hora de dormir. Cada rola que sonó guarda quién la puso (Anfitrión y DJ). Lo que dicen que les tocó sale solo en la discusión.
    También lo usa la intro como ejemplo. */
 function tablero(p) {
   const pl = p.pl || {}, jug = (p.hist || []).filter(e => e.k === 'ok' || e.k === 'caos'), hR = jug.filter(e => e.c === 'R'), hA = jug.filter(e => e.c === 'A'), nuevo = p.last && p.ph === 'played' ? p.last.c : '';
   const quien = e => !e ? '' : '<span class="pr">' + (e.k === 'caos' ? ico('azar') : av(pl[e.h]) + ico('der') + av(pl[e.d])) + '</span>';
-  const dicho = e => e && (e.hc || e.dc) ? (e.hc ? '<i>' + minis(e.hc) + '</i>' : '') + (e.dc ? '<i>' + minis(e.dc) + '</i>' : '') : '';
   const hueco = (c, i, n, e, vacio, cls, del) => { const on = i < n;
-    return '<span class="slc"><span class="sl sl' + c + (on ? ' on' : '') + (nuevo === c && i === n - 1 ? ' new' : '') + (p.demo && on ? ' dm' : '') + (cls || '') + '"' + (p.demo ? ' style="animation-delay:' + del + 's"' : '') + '>' + (on ? IC[c] + quien(e) : vacio) + '</span><span class="dc">' + (on ? dicho(e) : '') + '</span></span>'; };
+    return '<span class="slc"><span class="sl sl' + c + (on ? ' on' : '') + (nuevo === c && i === n - 1 ? ' new' : '') + (p.demo && on ? ' dm' : '') + (cls || '') + '"' + (p.demo ? ' style="animation-delay:' + del + 's"' : '') + '>' + (on ? IC[c] + quien(e) : vacio) + '</span></span>'; };
   const r = [], a = [];
   for (let i = 0; i < Eng.GR; i++) r.push(hueco('R', i, p.good, hR[i], i === Eng.GR - 1 ? '<em>' + ico('alba') + '</em>' : '', '', (.3 + i * .3).toFixed(1)));
   for (let i = 0; i < Eng.GA; i++) { 
-    a.push(hueco('A', i, p.bad, hA[i], i === Eng.GA - 1 ? '<em>' + ico('zzz') + '</em>' : '', i === Eng.MERO - 1 ? ' mero' : '', (1.3 + i * .3).toFixed(1))); }
+    const pw = (p.pws || [])[i] || '';
+    a.push(hueco('A', i, p.bad, hA[i], i === Eng.GA - 1 ? '<em>' + ico('zzz') + '</em>' : pw ? '<em>' + ico(PWG[pw]) + '</em><u>' + T('s' + pw) + '</u>' : '', i === Eng.MERO - 1 ? ' mero' : '', (1.3 + i * .3).toFixed(1))); }
   return '<div class="trk-h tR"><h3>' + T('pista') + '</h3><p>' + T('pistaB') + '</p></div><span></span><div class="trk-h tA"><p>' + T('camaB') + '</p><h3>' + T('cama') + '</h3></div>'
     + '<div class="sls sR">' + r.join('') + '</div>'
     + '<div class="mid">' + (p.demo ? '' : '<span class="ale" title="' + T('aleB') + '">' + ico('azar') + [0, 1, 2].map(i => '<i class="' + (i < p.fails ? 'on' : '') + '"></i>').join('') + '</span><small>' + T('aleatorio') + '</small><small>' + T('playlist') + ' <b>' + p.deck + '</b></small><small>' + T('basura') + ' <b>' + p.disc + '</b></small>') + '</div>'
@@ -1097,21 +1125,23 @@ function tablero(p) {
 function reglasHTML() {
   const en = LANG === 'en', P = (a, b) => '<p>' + esc(en ? b : a) + '</p>', H = (a, b) => '<h3>' + esc(en ? b : a) + '</h3>', li = (a, b) => '<li>' + esc(en ? b : a) + '</li>', lg = (g, a, b) => '<li>' + ico(g) + '<span>' + esc(en ? b : a) + '</span></li>';
   const filas = Object.keys(Eng.SETUP).map(n => '<tr><td>' + n + '</td><td>' + Eng.SETUP[n][0] + '</td><td>' + Eng.SETUP[n][1] + '</td><td>1</td></tr>').join('');
+  const ord = en ? ['1st', '2nd', '3rd', '4th', '5th'] : ['1º', '2º', '3º', '4º', '5º'];
+  const pw = n => Eng.poderes(n).map((p, i) => p ? ico(PWG[p]) + ord[i] + ' ' + T('p' + p) : '').filter(Boolean).join(' ');
   return '<div class="rg">'
     + H('La idea', 'The idea') + P('Es una fiesta que tiene que durar hasta el amanecer. Los Fiesteros quieren que suenen rolones. Los Aguafiestas, en secreto, quieren que suenen arrullos para mandar a todos a dormir. Su jefe es el Mero Mero.', 'This party has to last until sunrise. The Partygoers want bangers to play. The Party Poopers secretly want lullabies, to send everyone to bed. Their leader is the Boss.')
     + H('Equipos', 'Teams') + '<table><tr><th>' + T('jugadores') + '</th><th>' + T('eqf') + '</th><th>' + T('eqa') + '</th><th>' + T('rm') + '</th></tr>' + filas + '</table>'
     + P('Los Aguafiestas saben quiénes son y quién es el Mero Mero. Con 5 o 6 jugadores, el Mero Mero también conoce a su Aguafiestas. Con 7 o más, no.', 'The Party Poopers know each other and know who the Boss is. With 5 or 6 players, the Boss also knows the Party Pooper. With 7 or more, the Boss does not.')
     + H('Una ronda', 'A round') + '<ol>'
     + li('El Anfitrión, que va rotando, propone un DJ.', 'The Host, a job that rotates, nominates a DJ.')
-    + li('Todos votan en secreto en su cel. La tele solo dice cuántos votos hubo de cada lado. Con más de la mitad en ¡Va!, hay DJ. El empate no pasa.', 'Everyone votes in secret on their phone. The TV only says how many votes each side got. With more than half on Yes, the DJ is in. A tie fails.')
+    + li('Los demás votan en secreto en su cel; el Anfitrión no vota. La tele solo dice cuántos votos hubo de cada lado. Con más de la mitad en ¡Va!, hay DJ. El empate no pasa.', 'Everyone else votes in secret on their phone; the Host does not vote. The TV only says how many votes each side got. With more than half on Yes, the DJ is in. A tie fails.')
     + li('El Anfitrión saca 3 rolas y tira una en secreto. El DJ recibe 2, pone una y tira la otra.', 'The Host draws 3 songs and secretly throws one away. The DJ gets 2, plays one and throws the other away.')
     + li('La rola que suena se queda en el marcador.', 'The song that plays stays on the scoreboard.')
     + li('A discutir: 90 segundos, y cualquiera puede extenderlos desde su cel. Anfitrión y DJ cuentan qué les tocó. Se vale mentir. También se discute cuando una votación no pasa.', 'Time to argue: 90 seconds, and anyone can extend them from their phone. Host and DJ say what they got. Lying is allowed. You also argue when a vote fails.')
     + '</ol>'
     + H('Quién no puede ser DJ', 'Who cannot be DJ') + P('El DJ de la ronda anterior no puede repetir. Si hay más de 5 despiertos, tampoco el Anfitrión anterior.', 'The DJ from the previous round cannot repeat. If more than 5 players are awake, neither can the previous Host.')
     + H('Bocina en aleatorio', 'Shuffle mode') + P('Si 3 votaciones seguidas no pasan, suena sola la siguiente rola de la playlist. No da poder, y después cualquiera puede volver a ser DJ.', 'If 3 votes in a row fail, the next song in the playlist plays by itself. It gives no power, and afterwards anyone can be DJ again.')
-    + H('Poderes', 'Powers') + P('Algunos arrullos le dan un poder al Anfitrión de esa ronda. Solo le sale a esa persona, en su cel: la tele no dice cuál es ni sobre quién lo usó. Son estos:', 'Some lullabies give that round’s Host a power. It only shows on that person’s phone: the TV does not say which one it is or who it was used on. These are the powers:')
-    + '<ul>'
+    + H('Poderes', 'Powers') + P('Algunos arrullos le dan un poder al Anfitrión de esa ronda. El tablero dice cuál es; lo que descubre solo lo ve esa persona en su cel. Depende de cuántos juegan:', 'Some lullabies give that round’s Host a power. The board says which one; what they find out only shows on their phone. It depends on how many are playing:')
+    + '<table><tr><td>5-6</td><td>' + pw(5) + '</td></tr><tr><td>7-8</td><td>' + pw(7) + '</td></tr><tr><td>9-10</td><td>' + pw(9) + '</td></tr></table><ul>'
     + lg('ojo', 'Chisme: ves en tu cel de qué equipo es alguien. El Mero Mero sale como Aguafiestas. A cada quien solo lo pueden chismear una vez.', 'Gossip: see on your phone which team someone is on. The Boss shows up as a Party Pooper. Each player can only be gossiped about once.')
     + lg('lupa', 'Espiar la playlist: ves las 3 rolas que siguen.', 'Peek at the playlist: see the next 3 songs.')
     + lg('dedo', 'Dedazo: eliges al siguiente Anfitrión. Después, el turno regresa a donde iba.', 'Hand-pick: choose the next Host. After that, the turn goes back to where it was.')
@@ -1121,7 +1151,7 @@ function reglasHTML() {
     + H('Ninguna de las dos', 'Neither of them') + P('Con 5 arrullos en el marcador, el DJ puede pedir no poner ninguna. Si el Anfitrión acepta, las dos se tiran y cuenta como votación fallida.', 'With 5 lullabies on the scoreboard, the DJ may ask to play neither song. If the Host accepts, both are thrown away and it counts as a failed vote.')
     + H('Cómo se gana', 'How to win') + '<ul class="pl">' + li('Fiesteros: 5 rolones, o mandar a dormir al Mero Mero.', 'Partygoers: 5 bangers, or send the Boss to bed.') + li('Aguafiestas: 6 arrullos, o que elijan DJ al Mero Mero con 3 arrullos o más.', 'Party Poopers: 6 lullabies, or get the Boss elected DJ with 3 or more lullabies.') + '</ul>'
     + H('En la mesa', 'At the table') + P('No enseñes tu cel. Mientras escogen rolas, Anfitrión y DJ no se hablan ni se hacen señas. Los dormidos no dan pistas.', 'Never show your phone. While they pick songs, Host and DJ may not talk or signal each other. Sleepers give no hints.')
-    + H('Lo que lleva la tele', 'What the TV keeps track of') + P('En la fila de jugadores, la corona es del Anfitrión y los audífonos del DJ. Cada rola del marcador guarda quién la puso; Anfitrión y DJ pueden registrar en su cel qué dicen que les tocó y sale debajo de la rola. Chismógrafo: en tu cel marcas de quién sospechas y la tele muestra cuántos dedos apuntan a cada quien, sin decir de quién son.', 'In the player row, the crown marks the Host and the headphones mark the DJ. Each song on the scoreboard keeps who played it; Host and DJ can record on their phones what they say they got, and it shows under the song. Suspicion meter: mark on your phone who you suspect, and the TV shows how many fingers point at each player, without saying whose they are.')
+    + H('Lo que lleva la tele', 'What the TV keeps track of') + P('En la fila de jugadores, la corona es del Anfitrión y los audífonos del DJ. Cada rola del marcador guarda quién la puso; En la discusión, Anfitrión y DJ escogen en su cel qué dicen que les tocó; sale en la tele y se borra al empezar la siguiente ronda. Chismógrafo: en tu cel marcas de quién sospechas y la tele muestra cuántos dedos apuntan a cada quien, sin decir de quién son.', 'In the player row, the crown marks the Host and the headphones mark the DJ. Each song on the scoreboard keeps who played it; During the discussion, Host and DJ pick on their phones what they say they got; it shows on the TV and is cleared when the next round starts. Suspicion meter: mark on your phone who you suspect, and the TV shows how many fingers point at each player, without saying whose they are.')
     + '</div>';
 }
 function abreReglas() {
@@ -1260,23 +1290,24 @@ function destraba() {      /* alguien se quedó sin cel: la tele juega su turno 
 function efectos(S0, S1, a) {
   if (a.t === 'vote' && S1.ph === 'vote') sfx('voto'); if (a.t === 'ready') sfx('tic');
   if (S1.step === S0.step) return;
-  para();      /* cada momento trae su propia música, o silencio */
+  const ESCOGEN = ['hostDiscard', 'djPlay', 'vetoAsk'], esc1 = ESCOGEN.indexOf(S1.ph) >= 0;
+  if (!esc1) para(); else if (ESCOGEN.indexOf(S0.ph) < 0) toca('dj', true);      /* mientras escogen rolas la base sigue sin cortarse; fuera de eso, cada momento trae su propia música, o silencio */
   const N = id => (S1.P[id] ? S1.P[id].n : ''), h = Eng.anfi(S1), o = {h: N(h), d: N(S1.dj || S1.nom), x: N(S1.pt), r: S1.rnd};
-  const d = (es, en) => di(L2([es, en]).replace(/\{(\w)\}/g, (m, k) => o[k]));
+  const d = (es, en, an) => di(L2([es, en]).replace(/\{(\w)\}/g, (m, k) => o[k]), an);
   switch (S1.ph) {
-    case 'nominate': toca('punchis'); d('Ronda {r}, parceros. {h} es el Anfitrión. Hágale pues, escoja DJ.', 'Round {r}. {h} is the Host and picks a DJ.'); break;
-    case 'vote': sfx('tic'); d('{h} propone a {d} como DJ. Voten en su celular.', '{h} nominates {d} as DJ. Vote on your phones.'); break;
-    case 'voted': { const tr = tRes * 1000; sfx('redoble'); setTimeout(() => sfx(S1.res.ok ? 'pasa' : 'falla'), tr * VEL); setTimeout(() => S1.res.ok ? d('Pasó. {d} es el DJ.', 'It passed. {d} is the DJ.') : d('No pasó.', 'It failed.'), (tr + 350) * VEL); break; }
-    case 'hostDiscard': d('{h} saca tres rolas y tira una. Silencio.', '{h} draws three songs and throws one away. Quiet, please.'); break;
-    case 'djPlay': if (S0.ph === 'vetoAsk') d('El Anfitrión dijo que no. {d} tiene que poner una.', 'The Host said no. {d} must play one.'); else d('Ahora {d} recibe dos rolas y pone una.', 'Now {d} gets two songs and plays one.'); break;
+    case 'nominate': toca('punchis'); d('¡Ronda {r}, parceros! ¡{h} es el Anfitrión! ¡Hágale pues, escoja DJ!', 'Round {r}! {h} is the Host! Pick your DJ!', 1); break;
+    case 'vote': sfx('tic'); d('¡{h} quiere a {d} de DJ! ¿Le copian o no le copian? ¡Voten, pues!', '{h} wants {d} as DJ! Yes or no? Vote on your phones!', 1); break;
+    case 'voted': { const tr = tRes * 1000; sfx('redoble'); setTimeout(() => sfx(S1.res.ok ? 'pasa' : 'falla'), tr * VEL); setTimeout(() => S1.res.ok ? d('¡Eso es! ¡{d} es el DJ! ¡Dale, pues!', 'Yes! {d} is the DJ!', 1) : d('¡Uy, no! ¡No pasó!', 'Oh no! It failed!', 1), (tr + 350) * VEL); break; }
+    case 'hostDiscard': d('¡{h} saca tres rolas y tira una! ¡Calladitos, pues!', '{h} draws three songs and throws one away! Quiet, please!'); break;
+    case 'djPlay': if (S0.ph === 'vetoAsk') d('El Anfitrión dijo que no. {d} tiene que poner una.', 'The Host said no. {d} must play one.'); else d('¡Y ahora, en la consola, {d}! ¡Dos rolas, y suena una!', 'And now, on the decks, {d}! Two songs, and one will play!', 1); break;
     case 'vetoAsk': sfx('poder'); di(t('vetoTv', {d: o.d, h: o.h})); break;
     case 'vetoed': sfx('falla'); di(t('vetoHecho')); break;
     case 'played': { const c = S1.last.c, caos = S1.last.caos; if (caos) sfx('caos'); const k = S1.step; setTimeout(() => { if (V.G && V.G.ph === 'game' && V.G.S.step === k) toca(c === 'R' ? 'reggaeton' : 'arrullo'); }, (caos ? 600 : 100) * VEL);
-      setTimeout(() => di((caos ? t('caos') + '. ' : '') + (c === 'R' ? L2(['¡Uy, qué rolón tan bacano, parce! La fiesta sigue.', 'Banger! The party goes on.']) : L2(['Ay, no, qué pereza. Un arrullo. A alguien ya le dio sueño.', 'Lullaby. Somebody is getting sleepy.']))), 900 * VEL); break; }
-    case 'power': sfx('poder'); di(t('secreto')); break;
+      setTimeout(() => di((caos ? t('caos') + '. ' : '') + (c === 'R' ? L2(['¡Uy, qué rolón tan bacano, parce! ¡Que siga la fiesta!', 'Banger! The party goes on.']) : L2(['Ay, no, qué pereza. Un arrullo. A alguien ya le dio sueño.', 'Lullaby. Somebody is getting sleepy.'])), c === 'R' ? 1 : -1), 900 * VEL); break; }
+    case 'power': sfx('poder'); di(t('t' + S1.pw, {h: o.h}), 1); break;
     case 'pdone': sfx('duerme'); di(t('durmio', {x: o.x}) + '. ' + t('noEra')); break;
-    case 'discuss': sfx('entra'); d('Bueno pues, a discutir. Tienen noventa segundos.', 'Time to argue. You have ninety seconds.'); break;
-    case 'over': { const f = S1.win.t === 'f'; if (S1.win.w === 'zz') sfx('duerme'); const k = S1.step; setTimeout(() => sfx(f ? 'ganaF' : 'ganaA'), 500 * VEL); setTimeout(() => { if (V.G && V.G.ph === 'game' && V.G.S.step === k) toca(f ? 'reggaeton' : 'arrullo'); }, 3000 * VEL); setTimeout(() => di(t(f ? 'ganaF' : 'ganaA') + '. ' + t('w' + S1.win.w)), 1200 * VEL); break; }
+    case 'discuss': sfx('entra'); d('¡Bueno pues, a discutir! ¡Tienen noventa segundos! ¿Quién está diciendo mentiras?', 'Time to argue! You have ninety seconds! Who is lying?', 1); break;
+    case 'over': { const f = S1.win.t === 'f'; if (S1.win.w === 'zz') sfx('duerme'); const k = S1.step; setTimeout(() => sfx(f ? 'ganaF' : 'ganaA'), 500 * VEL); setTimeout(() => { if (V.G && V.G.ph === 'game' && V.G.S.step === k) toca(f ? 'reggaeton' : 'arrullo'); }, 3000 * VEL); setTimeout(() => di(t(f ? 'ganaF' : 'ganaA') + '. ' + t('w' + S1.win.w), f ? 1 : -1), 1200 * VEL); break; }
   }
 }
 function ronquido(pid) {
@@ -1372,6 +1403,7 @@ function filaSala() {
 }
 /* de qué se discute: si en esta ronda sonó una rola, Anfitrión y DJ tienen que explicar qué les tocó */
 const tema = p => p.last && !p.last.caos && p.last.r === p.rnd ? T('cuenten', {h: p.pl[p.last.h].n, d: p.pl[p.last.d].n}) : T('quienMiente');
+const dicen = p => { const e = p.hist.filter(x => x.k === 'ok' && x.r === p.rnd)[0]; return e && (e.hc || e.dc) ? '<div class="dcn">' + [[e.h, e.hc], [e.d, e.dc]].filter(x => x[1]).map(x => '<span>' + T('dice', {n: p.pl[x[0]].n}) + ' ' + minis(x[1]) + '</span>').join('') + '</div>' : ''; };
 /* la escena: lo que está pasando ahorita. Quién falta por jugar se ve abajo, en la fila de jugadores */
 function escena(p) {
   const pl = p.pl, N = id => esc(pl[id] ? pl[id].n : ''), h = p.host, d = p.dj || p.nom, o = {h: N(h), d: N(d), x: N(p.pt)};
@@ -1383,7 +1415,7 @@ function escena(p) {
   switch (p.ph) {
     case 'roles': return '<div class="sc sc-roles">' + icoE('cel') + '<h2>' + T('miren') + '</h2><p>' + T('mirenB') + '</p><div class="fila">' + falta(p.ord.filter(id => !pl[id].rd).length, 'falta1K', 'faltanK') + '<button class="btn q" data-a="go">' + T('sinEsperar') + '</button></div></div>';
     case 'nominate': return '<div class="sc">' + duo(h) + '<h2>' + T('eligeTv', o) + '</h2><p>' + T('convence') + '</p>' + (p.fails ? '<p class="warn">' + T('fallidas', {k: p.fails}) + '</p>' : '') + '</div>';
-    case 'vote': return '<div class="sc">' + duo(h, p.nom) + '<h2>' + T('vaDe', o) + '</h2><div class="fila"><p>' + T('discutan') + '</p>' + falta(vivos.filter(id => !p.votaron[id]).length, 'faltaVotar1', 'faltaVotar') + '</div>' + (p.bad >= Eng.MERO ? '<p class="warn aviso">' + ico('corona') + '<span>' + T('ojoMero', {b: p.bad, d: o.d}) + '</span></p>' : '') + '</div>';
+    case 'vote': return '<div class="sc">' + duo(h, p.nom) + '<h2>' + T('vaDe', o) + '</h2><div class="fila"><p>' + T('discutan') + '</p>' + falta(vivos.filter(id => id !== h && !p.votaron[id]).length, 'faltaVotar1', 'faltaVotar') + '</div>' + (p.bad >= Eng.MERO ? '<p class="warn aviso">' + ico('corona') + '<span>' + T('ojoMero', {b: p.bad, d: o.d}) + '</span></p>' : '') + '</div>';
     case 'voted': { const tr = tRes;      /* el voto es secreto: solo salen el resultado y los totales */
       return '<div class="sc sc-vt"><p class="mut">' + T('propone', o) + '</p><h2 class="res ' + (p.res.ok ? 'ok' : 'no') + '" style="animation-delay:' + tr + 's">' + (p.res.ok ? T('hayDj') : T('noHayDj')) + '</h2><p style="animation-delay:' + tr + 's">' + T('votos', {y: p.res.y, n: p.res.n}) + '</p>' + (!p.res.ok ? '<p class="warn" style="animation-delay:' + tr + 's">' + T('fallidas', {k: p.fails + 1}) + '</p>' : '') + autoBar(p) + '</div>'; }
     case 'hostDiscard': return '<div class="sc"><div class="duo">' + yo(h, 'corona') + mano(3) + fl + yo(p.dj, 'audif') + '</div><h2>' + T('escoge', o) + '</h2>' + '<p class="mut">' + T('silencio') + '</p></div>';
@@ -1392,9 +1424,9 @@ function escena(p) {
     case 'vetoed': return '<div class="sc">' + icoE('basura') + '<h2>' + T('vetoHecho') + '</h2><p class="warn">' + T('fallidas', {k: p.fails}) + '</p>' + autoBar(p) + '</div>';
     case 'played': { const c = p.last.c;
       return '<div class="sc col2 sc-pl p' + c + '"><div class="rev">' + carta(c, 'gr') + '</div><div>' + (p.last.caos ? '<p class="warn">' + ico('azar') + ' ' + T('caos') + '</p>' : '') + '<h2>' + T(c === 'R' ? 'sonoR' : 'sonoA') + '</h2><p>' + (p.last.caos ? T('caosB') : T(c === 'R' ? 'sonoRb' : 'sonoAb')) + '</p>' + (p.mix === p.step ? '<p class="mut">' + T('mezcla') + '</p>' : '') + autoBar(p) + '</div></div>'; }
-    case 'power': return '<div class="sc">' + icoE('cel') + '<h2>' + T('secreto') + '</h2><p>' + T('secretoB') + '</p></div>';
+    case 'power': return '<div class="sc">' + duo(h) + '<p class="mut">' + T('ganoPoder', o) + '</p><h2 class="pwt">' + ico(PWG[p.pw]) + T('p' + p.pw) + '</h2><p>' + T('t' + p.pw, o) + '</p></div>';
     case 'pdone': return '<div class="sc">' + yo(p.pt, 'zzz', 'zzz') + '<h2>' + T('durmio', o) + '</h2><p>' + T('noEra') + '</p>' + autoBar(p) + '</div>';
-    case 'discuss': return '<div class="sc sc-dz"><h2>' + T('adiscutir') + '</h2><div class="rj" role="timer"></div><p>' + tema(p) + '</p><div class="btns"><button class="btn go" data-a="ext">' + T('extender') + '</button><button class="btn" data-a="next">' + T('sigRonda') + '</button></div></div>';
+    case 'discuss': return '<div class="sc sc-dz"><h2>' + T('adiscutir') + '</h2><div class="rj" role="timer"></div><p>' + tema(p) + '</p>' + dicen(p) + '<div class="btns"><button class="btn go" data-a="ext">' + T('extender') + '</button><button class="btn" data-a="next">' + T('sigRonda') + '</button></div></div>';
     case 'over': { const f = p.win.t === 'f';
       return '<div class="sc col2 sc-over ' + (f ? 'wf' : 'wa') + '"><div class="rev">' + carta(f ? 'R' : 'A', 'gr') + '</div><div><h2>' + T(f ? 'ganaF' : 'ganaA') + '</h2><p>' + T('w' + p.win.w) + '</p><p class="mut">' + ico('abajo') + T('rolesFin') + '</p><div class="btns"><button class="btn go" data-a="otra">' + T('otra') + '</button><button class="btn" data-a="sala">' + T('sala') + '</button></div></div></div>'; }
   }
@@ -1409,8 +1441,8 @@ function tiraJug(p) {
   const h = p.ord.map(id => { const q = pl[id], per = V.people[id], off = per && per.on === false && !q.bot, host = id === p.host && enJuego && q.al, dj = id === p.dj && enJuego, nom = id === p.nom && ph === 'vote';
     let st = '';
     if (q.al) {
-      if (ph === 'roles') st = q.rd ? 'ya' : 'esp'; else if (ph === 'vote') st = p.votaron[id] ? 'ya' : 'esp';
-      else if ((host && ['nominate', 'hostDiscard', 'vetoAsk'].indexOf(ph) >= 0) || (dj && ph === 'djPlay')) st = 'esp';
+      if (ph === 'roles') st = q.rd ? 'ya' : 'esp'; else if (ph === 'vote') st = host ? '' : p.votaron[id] ? 'ya' : 'esp';
+      else if ((host && ['nominate', 'hostDiscard', 'vetoAsk', 'power'].indexOf(ph) >= 0) || (dj && ph === 'djPlay')) st = 'esp';
     }
     act[id] = st;
     const tag = !q.al ? 'zzz' : host ? 'corona' : dj || nom ? 'audif' : '';
@@ -1502,7 +1534,7 @@ function alPub(p) {
     C.sel = null; C.sent = null; C.miVoto = null; clearTimeout(C.sentT);
     if (p.ph === 'roles' && (!a || a.ph !== 'roles')) { C.visto = false; C.sus = ''; }
     const me = C.me, yo = p.pl && p.pl[me];
-    if (yo && yo.al !== 0 && ((p.ph === 'vote') || (p.host === me && ['nominate', 'hostDiscard', 'vetoAsk', 'power'].indexOf(p.ph) >= 0) || (p.dj === me && p.ph === 'djPlay') || p.ph === 'roles')) vib([60, 40, 60]);
+    if (yo && yo.al !== 0 && ((p.ph === 'vote' && p.host !== me) || (p.host === me && ['nominate', 'hostDiscard', 'vetoAsk', 'power'].indexOf(p.ph) >= 0) || (p.dj === me && p.ph === 'djPlay') || p.ph === 'roles')) vib([60, 40, 60]);
     if (p.ph === 'pdone' && p.pt === me) vib(400);
     muestraRol(false);
   }
@@ -1582,9 +1614,9 @@ function celHTML() {
     case 'nominate': miTurno = host; x += host
       ? '<section class="tj tu"><h2>' + T('eresAnf') + '</h2><p class="cta">' + T('eligeDj') + '</p>' + lista(otros, p.elig, id => T(!pl[id].al ? 'dormido' : id === p.ld ? 'fueDj' : 'fueAnf')) + '</section>' + (sel && p.elig.indexOf(sel) >= 0 ? (CONF = btn('nom', T('proponer', {n: pl[sel].n})), '') : '')
       : '<section class="tj">' + av(pl[p.host], 'xl') + '<h2>' + T('eligiendo', o) + '</h2>' + (vivo ? '<p>' + T('convence') + '</p>' : '') + '</section>'; break;
-    case 'vote': { const mv = C.miVoto && C.miVoto.k === p.step ? C.miVoto.v : pv.vote; miTurno = vivo && mv == null;
-      x += '<section class="tj' + (vivo ? ' tu' : '') + '"><div class="duo2">' + av(pl[p.host], 'xl') + ico('flecha') + av(pl[p.nom], 'xl') + '</div><p class="mut">' + T('propone', o) + '</p><h2>' + T('vaDe', o) + '</h2>' + (p.bad >= Eng.MERO ? '<p class="warn">' + T('ojoMero', {b: p.bad, d: o.d}) + '</p>' : '')
-        + (vivo ? '<div class="vot"><button class="vb si' + (mv === 1 ? ' on' : '') + '" data-a="vote" data-x="1" aria-pressed="' + (mv === 1) + '">' + T('va') + '</button><button class="vb no' + (mv === 0 ? ' on' : '') + '" data-a="vote" data-x="0" aria-pressed="' + (mv === 0) + '">' + T('nel') + '</button></div>' + (mv != null ? '<p class="mut"><b>' + T('votaste', {v: t(mv ? 'va' : 'nel')}) + '</b><br>' + T('cambiarlo') + '</p>' : '') : '<p class="mut">' + T('noVotas') + '</p>') + '</section>'; break; }
+    case 'vote': { const mv = C.miVoto && C.miVoto.k === p.step ? C.miVoto.v : pv.vote; miTurno = vivo && !host && mv == null;
+      x += '<section class="tj' + (vivo && !host ? ' tu' : '') + '"><div class="duo2">' + av(pl[p.host], 'xl') + ico('flecha') + av(pl[p.nom], 'xl') + '</div><p class="mut">' + T('propone', o) + '</p><h2>' + T('vaDe', o) + '</h2>' + (p.bad >= Eng.MERO ? '<p class="warn">' + T('ojoMero', {b: p.bad, d: o.d}) + '</p>' : '')
+        + (host ? '<p>' + T('anfNoVota') + '</p>' : vivo ? '<div class="vot"><button class="vb si' + (mv === 1 ? ' on' : '') + '" data-a="vote" data-x="1" aria-pressed="' + (mv === 1) + '">' + T('va') + '</button><button class="vb no' + (mv === 0 ? ' on' : '') + '" data-a="vote" data-x="0" aria-pressed="' + (mv === 0) + '">' + T('nel') + '</button></div>' + (mv != null ? '<p class="mut"><b>' + T('votaste', {v: t(mv ? 'va' : 'nel')}) + '</b><br>' + T('cambiarlo') + '</p>' : '') : '<p class="mut">' + T('noVotas') + '</p>') + '</section>'; break; }
     case 'voted': x += '<section class="tj"><h2 class="' + (p.res.ok ? 'bien' : 'malo') + '">' + (p.res.ok ? T('paso', o) : T('noPaso')) + '</h2><p>' + T('votos', {y: p.res.y, n: p.res.n}) + '</p></section>'; break;
     case 'hostDiscard': miTurno = host; x += host && pv.hand
       ? '<section class="tj tu"><h2>' + T('sacaste') + '</h2><p class="cta">' + T('tira', o) + '</p><div class="cts3">' + pv.hand.map((c, i) => '<button class="cbt' + (sel === i ? ' sel' : '') + '" data-a="seli" data-x="' + i + '"' + (env ? ' disabled' : '') + ' aria-pressed="' + (sel === i) + '">' + carta(c) + '</button>').join('') + '</div>' + (sel != null ? btn('disc', T('tirar')) : '') + '<p class="mut">' + T('nadieVea') + '</p></section>'
@@ -1597,7 +1629,7 @@ function celHTML() {
       : tarj('no', dj ? T('vetoEsp') : T('vetoTv', o)); break;
     case 'vetoed': x += tarj('basura', T('vetoHecho')); break;
     case 'played': x += '<section class="tj p' + p.last.c + '"><div class="rev">' + carta(p.last.c, 'gr') + '</div><h2>' + T(p.last.c === 'R' ? 'sonoR' : 'sonoA') + '</h2><p>' + (p.last.caos ? T('caos') : T(p.last.c === 'R' ? 'sonoRb' : 'sonoAb')) + '</p></section>'; break;
-    case 'power': if (!host || !(pv.pw || pv.ck)) { x += tarj('cel', T('secreto'), '<p>' + T('secretoB') + '</p>'); break; }      /* el poder solo lo ve quien lo tiene */
+    case 'power': if (!host || !(pv.pw || pv.ck)) { x += tarj(PWG[p.pw], T('p' + p.pw), '<p>' + T('t' + p.pw, o) + '</p>'); break; }      /* lo que descubre solo lo ve quien tiene el poder */
       miTurno = true;
       if (pv.ck) { x += '<section class="tj tu">' + icoE('ojo') + '<p>' + T('esDe', {n: N(pv.ck.x)}) + '</p><h2 class="eq e' + pv.ck.t + '">' + T(pv.ck.t === 'f' ? 'eqf' : 'eqa') + '</h2><p>' + T('tuDecides') + '</p>' + btn('ack', T('visto')) + '</section>'; break; }
       x += '<section class="tj tu">' + icoE(PWG[pv.pw]) + '<h2>' + T('poder') + ': ' + T('p' + pv.pw) + '</h2><p class="cta">' + T('x' + pv.pw) + '</p>'
@@ -1610,7 +1642,7 @@ function celHTML() {
   }
   /* lo que dices que te tocó, para el marcador de la tele */
   const L = p.last;
-  if (L && !L.caos && (L.h === me || L.d === me) && p.ph !== 'over' && p.ph !== 'roles' && !miTurno) {
+  if (L && !L.caos && (L.h === me || L.d === me) && p.ph === 'discuss' && L.r === p.rnd) {
     const e = p.hist.filter(z => z.k === 'ok' && z.r === L.r)[0], soyH = L.h === me, dicho = e ? (soyH ? e.hc : e.dc) : '';
     if (e && dicho === undefined) { miTurno = true; x += '<section class="tj cl"><p><b>' + T('dices') + '</b> ' + T('seVale') + '</p><div class="clo">' + (soyH ? ['RRR', 'RRA', 'RAA', 'AAA'] : ['RR', 'RA', 'AA']).map(c => '<button data-a="claim" data-x="' + c + '" aria-label="' + esc(dichoTxt(c)) + '">' + minis(c) + '</button>').join('') + '<button data-a="claim" data-x="">' + T('noDigo') + '</button></div></section>'; }
     else if (dicho) x += '<p class="dij">' + T('dijiste') + ' ' + minis(dicho) + '</p>';
