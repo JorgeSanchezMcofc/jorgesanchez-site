@@ -270,6 +270,10 @@ body.es-tv{overflow:hidden}body.es-tv::before{background:var(--f2)!important}
 .rl-t{color:var(--mut);font:600 calc(var(--u)*1.5) var(--tex)}
 .rl-c{display:flex;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*1.42)}
 .lp-b{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*2);margin-top:auto;padding-bottom:calc(var(--u)*.6)}.lp-b .btn{flex:none}
+/* jugadores de prueba: menos, cuántos van, más */
+.bts{display:flex;align-items:center;gap:calc(var(--u)*.9);color:var(--mut);font:600 calc(var(--u)*1.5) var(--tex)}
+.bts b{min-width:1.3em;text-align:center;color:var(--paper);font:400 calc(var(--u)*2.8)/1 var(--dis)}
+.tv .bts .btn{width:calc(var(--u)*4.4);min-height:calc(var(--u)*4.4);padding:0;flex:none}
 .falt{color:var(--paper);font-size:calc(var(--u)*1.5);line-height:1.3;max-width:calc(var(--u)*36)}
 
 /* intro: a la izquierda lo que se explica, a la derecha su dibujo; abajo, por dónde va y cómo saltarla */
@@ -740,6 +744,7 @@ const TX = {
   limpia: ['Sacar a los de la banca', 'Remove everyone on the bench'], bancaDe: ['{n}: mandar a la banca o regresar', '{n}: bench or bring back'],
   invitar: ['Código QR para entrar', 'QR code to join'], invitarB: ['Para quien llegó tarde. Entra en la siguiente partida.', 'For latecomers. They join the next game.'],
   verIntro: ['Empezar con la intro completa', 'Start with the full intro'], verIntroB: ['Para cuando llega alguien que no la vio.', 'For when someone joins who has not seen it.'],
+  probar: ['Jugadores de prueba', 'Practice players'], quitaBot: ['Quitar un jugador de prueba', 'Remove a practice player'],
   enBanca: ['banca', 'bench'], prueba: ['prueba', 'practice'], sinSenal: ['sin señal', 'offline'],
   si: ['sí', 'on'], no: ['no', 'off'],
   sig: ['Siguiente', 'Next'], atras: ['Atrás', 'Back'], pausa: ['Pausa', 'Pause'], sigue: ['Seguir', 'Continue'], aJugar: ['¡A jugar!', 'Let’s play!'], deN: ['{i} de {n}', '{i} of {n}'],
@@ -1177,6 +1182,10 @@ addEventListener('resize', medir); medir();
 
 const gente = () => Object.keys(V.people).map(id => Object.assign({id: id}, V.people[id])).filter(p => p && p.n).sort((a, b) => (a.t || 0) - (b.t || 0) || (a.id < b.id ? -1 : 1));
 const activos = () => gente().filter(p => !p.out);
+const masBots = k => {      /* agrega k jugadores de prueba, sin pasar de los 10 que caben */
+  const usados = gente().map(p => p.n); k = Math.min(k, 10 - activos().length);
+  for (let i = 0; i < k; i++) { let n = ROBOS.filter(x => usados.indexOf(x) < 0)[0], j = 11; if (!n) { while (usados.indexOf('Robo ' + j) >= 0) j++; n = 'Robo ' + j; } usados.push(n); V.R.set('people/' + uid(), {n: n, t: V.R.ahora, on: true, bot: 1}); }
+};
 const cabe = () => { const n = activos().length; return n >= 5 && n <= 10; };
 const elVip = () => { const a = gente().filter(p => !p.bot && !p.out)[0]; return a ? a.id : ''; };
 function lista() {      /* quiénes juegan esta partida, con nombres que no se repitan */
@@ -1389,15 +1398,17 @@ function qr(sel) {
   hazlo(30);
 }
 /* la sala: a la izquierda cómo entrar; a la derecha de qué se trata, cuántos de cada rol habría con los que ya llegaron, y el botón de empezar */
+const botsHTML = n => { const k = gente().filter(p => p.bot).length;      /* menos y más, para ensayar con los que uno quiera */
+  return '<div class="bts"><span>' + T('probar') + '</span><button class="btn" data-a="menosBot" aria-label="' + T('quitaBot') + '"' + (k ? '' : ' disabled') + '>−</button><b aria-live="polite">' + k + '</b><button class="btn" data-a="bot" aria-label="' + T('bot') + '"' + (n < 10 ? '' : ' disabled') + '>+</button></div>'; };
 function salaHTML() {
   const n = activos().length, c = Eng.SETUP[n];
   const txt = n > 10 ? (n - 10 === 1 ? T('sobra1') : T('sobranK', {k: n - 10})) : n < 5 ? (5 - n === 1 ? T('falta1') : T('faltan', {k: 5 - n})) : T('empezar');      /* el botón mismo dice por qué todavía no se puede */
   return '<h2>' + T('pregunta') + '</h2><p class="jd">' + T('resumen') + '</p>'
     + '<div class="rls"><p class="rl-t">' + (c ? T('conN', {n: n}) : T('de5a10')) + '</p><div class="rl-c">' + rolCarta('f', 'n', c ? c[0] : null) + rolCarta('a', 'n', c ? c[1] : null) + rolCarta('m', 'n') + '</div></div>'
-    + '<div class="lp-b">' + (n > 10 ? '<p class="falt">' + T('sobran') + '</p>' : '<span></span>') + '<button class="btn go xl" data-a="start"' + (c ? '' : ' disabled') + '>' + txt + '</button></div>';
+    + '<div class="lp-b">' + (n > 10 ? '<p class="falt">' + T('sobran') + '</p>' : botsHTML(n)) + '<button class="btn go xl" data-a="start"' + (c ? '' : ' disabled') + '>' + txt + '</button></div>';
 }
 function filaSala() {
-  const g = gente(); if (!g.length) return '<p class="vac">' + T('nadie') + ' <button class="lk" data-a="bot">' + T('ensayar') + '</button></p>';
+  const g = gente(); if (!g.length) return '<p class="vac">' + T('nadie') + ' <button class="lk" data-a="bots5">' + T('ensayar') + '</button></p>';
   return g.map(p => { const nw = !V.vistos[p.id], off = p.on === false && !p.bot; V.vistos[p.id] = 1;
     return '<button class="pj' + (nw ? ' nw' : '') + (p.out ? ' out' : '') + (off ? ' off' : '') + '" data-a="banca" data-x="' + p.id + '" aria-label="' + T('bancaDe', {n: p.n}) + '">' + av(p) + '<b>' + esc(p.n) + '</b><small>' + (p.out ? T('enBanca') : p.bot ? T('prueba') : off ? T('sinSenal') : '') + '</small></button>'; }).join('');
 }
@@ -1457,7 +1468,9 @@ function tiraJug(p) {
 /* ---------- botones de la tele ---------- */
 const TVA = {
   start: () => empieza(), start1: () => empieza(true),
-  bot() { const g = gente(), usados = g.map(p => p.n), n = ROBOS.filter(x => usados.indexOf(x) < 0)[0] || 'Robo ' + (g.length + 1); if (g.length < 16) V.R.set('people/' + uid(), {n: n, t: V.R.ahora, on: true, bot: 1}); return V.menu; },      /* desde el menú se pueden agregar varios seguidos */
+  bot() { masBots(1); return V.menu; },      /* se pueden agregar varios seguidos */
+  bots5() { masBots(Math.max(1, 5 - activos().length)); },      /* los que falten para poder empezar */
+  menosBot() { const b = gente().filter(p => p.bot).pop(); if (b) V.R.rm('people/' + b.id); },
   limpia() { gente().filter(p => p.out).forEach(p => TVA.quitar(p.id)); }, qr: () => abreQR(),
   banca(x) { const p = V.people[x]; if (!p) return; if (p.bot) V.R.rm('people/' + x); else V.R.set('people/' + x + '/out', p.out ? null : 1); },
   quitar(x) { V.R.rm('people/' + x); V.R.rm('priv/' + x); },
